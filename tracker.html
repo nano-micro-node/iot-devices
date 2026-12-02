@@ -3337,6 +3337,70 @@
     .cap-hidden-item {
       display: none !important;
     }
+    .cap-tier-locked {
+      opacity: 0.48 !important;
+      position: relative;
+      filter: saturate(0.55);
+      border-style: dashed !important;
+    }
+    .cap-tier-locked::after {
+      content: "LOCKED (" attr(data-req-tier) ")";
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.54rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .spa-tier-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.64rem;
+    }
+    .tier-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.72);
+      color: #94a3b8;
+    }
+    .tier-chip.active-basic { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    .tier-chip.active-admin { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+    .tier-chip.active-dpc { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.45); color: #34d399; }
+    .tier-chip.active-root { background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.5); color: #d8b4fe; }
+    .tier-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .tier-matrix-col {
+      background: #0b131d;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      transition: border-color 0.15s ease;
+    }
+    .tier-matrix-col.current-tier {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
     .spa-workspace-bar {
       display: flex;
       flex-direction: column;
@@ -4115,6 +4179,23 @@
         display: none;
       }
     }
+    .auto-panel-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-height: none !important;
+      overflow-y: auto !important;
+      background: #070d14 !important;
+      padding: 18px 22px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-sizing: border-box !important;
+    }
+    .auto-panel-fullscreen #autoSimTraceOutput {
+      max-height: 45vh !important;
+    }
   </style>
 </head>
 <body>
@@ -4345,13 +4426,15 @@
           </select>
         </div>
 
-        <!-- Quick Filter Pills -->
+        <!-- Quick Filter Pills (Status, 4 Privilege Tiers & Form Factor) -->
         <div class="left-filter-pills" id="leftFilterPillsBar">
           <button type="button" class="left-filter-pill active" id="pillFltAll" onclick="setFleetFilter('all')">All (<span id="fltCntAll">0</span>)</button>
-          <button type="button" class="left-filter-pill" id="pillFltOnline" onclick="setFleetFilter('online')">🟢 Online (<span id="fltCntOnline">0</span>)</button>
+          <button type="button" class="left-filter-pill" id="pillFltOnline" onclick="setFleetFilter('online')">🟢 On (<span id="fltCntOnline">0</span>)</button>
           <button type="button" class="left-filter-pill" id="pillFltOffline" onclick="setFleetFilter('offline')">🔴 Off (<span id="fltCntOffline">0</span>)</button>
           <button type="button" class="left-filter-pill" id="pillFltRooted" onclick="setFleetFilter('rooted')">⚡ Root (<span id="fltCntRoot">0</span>)</button>
-          <button type="button" class="left-filter-pill" id="pillFltDpc" onclick="setFleetFilter('dpc')">🛡️ DPC (<span id="fltCntDpc">0</span>)</button>
+          <button type="button" class="left-filter-pill" id="pillFltDpc" onclick="setFleetFilter('dpc')">🛡️ DPM/MDM (<span id="fltCntDpc">0</span>)</button>
+          <button type="button" class="left-filter-pill" id="pillFltAdmin" onclick="setFleetFilter('admin')">🔑 Admin (<span id="fltCntAdmin">0</span>)</button>
+          <button type="button" class="left-filter-pill" id="pillFltBasic" onclick="setFleetFilter('basic')">📱 Basic (<span id="fltCntBasic">0</span>)</button>
           <button type="button" class="left-filter-pill" id="pillFltSelected" onclick="setFleetFilter('selected')">☑️ (<span id="fltCntSel">0</span>)</button>
           <button type="button" class="left-filter-pill" id="pillFltPhone" onclick="setFleetFilter('phone')">📱 Phone (<span id="fltCntPhone">0</span>)</button>
           <button type="button" class="left-filter-pill" id="pillFltTablet" onclick="setFleetFilter('tablet')">📟 Tablet (<span id="fltCntTablet">0</span>)</button>
@@ -4444,10 +4527,19 @@
               <button type="button" class="spa-mode-btn" id="btnTopUiNormal" onclick="setDeviceUserUiRole(false)"><i class="bi bi-person-fill"></i> Normal User</button>
               <button type="button" class="spa-mode-btn" id="btnTopUiAdvanced" onclick="setDeviceUserUiRole(true)"><i class="bi bi-layout-wtf"></i> Advanced User (5-Tab)</button>
             </div>
-            <button type="button" class="btn-ctrl btn-outline compact" id="btnToggleStrictCapFilter" onclick="toggleStrictCapabilityFilter()" style="font-size:0.65rem;" title="Automatically show only controls supported by selected device mode">
+            <button type="button" class="btn-ctrl btn-outline compact" id="btnToggleStrictCapFilter" onclick="toggleStrictCapabilityFilter()" style="font-size:0.65rem;" title="Automatically hide controls unsupported by selected device tier">
               <i class="bi bi-funnel-fill"></i> Mode Filter: ON
             </button>
+            <button type="button" class="btn-ctrl btn-outline compact" id="btnToggleTierCompare" onclick="toggleTierCompareMode()" style="font-size:0.65rem;" title="Show locked controls dimmed with required tier tags (Root / DPM-MDM / Admin / Basic)">
+              <i class="bi bi-layers-half"></i> Tier Compare: OFF
+            </button>
           </div>
+        </div>
+        <div class="spa-tier-bar" id="spaTierMatrixBar">
+          <span class="tier-chip" id="chipTierRoot"><i class="bi bi-lightning-fill"></i> Root (su): --</span>
+          <span class="tier-chip" id="chipTierDpc"><i class="bi bi-shield-lock-fill"></i> Non-Root DPM/MDM: --</span>
+          <span class="tier-chip" id="chipTierAdmin"><i class="bi bi-key-fill"></i> Device Admin: --</span>
+          <span class="tier-chip" id="chipTierBasic"><i class="bi bi-phone"></i> Basic Core: --</span>
         </div>
       </div>
 
@@ -4629,8 +4721,10 @@
             <span class="badge-mini success" id="badgeMdmOpMode">DEVICE OWNER</span>
           </div>
           <p class="card-desc" style="margin-bottom:8px;">
-            <strong>Mode 1 (Non-Root DPC):</strong> Official Android Enterprise DevicePolicyManager (34+ Restrictions, Keyguard, Kiosk, PackageInstaller, Security/Net Logs). &nbsp;|&nbsp;
-            <strong>Mode 2 (Root <code style="color:#38bdf8;">su</code> Hybrid):</strong> Direct Radio Force, UID Firewall, Silent APK Install, Screenshot, Audio, Processes, Files &amp; Root Shell.
+            <strong>Rooted (<code style="color:#d8b4fe;">su</code>):</strong> Direct OS restrictions (<code>pm set-user-restriction</code>), ColorOS Reset UI block, Radios, Firewall, Silent Downgrade APK &amp; Shell (DPM not required). &nbsp;|&nbsp;
+            <strong>Non-Root DPM &amp; MDM:</strong> Device Owner APIs (<code>DISALLOW_*</code>, FRP, Logs, Screenshots, OTA, VPN). &nbsp;|&nbsp;
+            <strong>Admin:</strong> Lock, Wipe, Camera, Keyguard &amp; Timeout. &nbsp;|&nbsp;
+            <strong>Basic:</strong> GPS, Geofence, Alerts, Comms, Sensors &amp; Overlay Lock.
           </p>
 
           <!-- Top Status Summary Badges -->
@@ -4665,6 +4759,19 @@
                 </button>
                 <button class="btn-ctrl btn-outline compact" onclick="publishRemoteCommand('GET_FEATURES')">
                   <i class="bi bi-arrow-repeat"></i> Sync
+                </button>
+                <input type="file" id="inpPushSimtoolFile" accept=".simtool,.json,*/*" style="display:none" onchange="onAdminSimtoolFileSelected(this)">
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="openAdminPushSimtoolPicker(false)" title="Select setting.simtool file and push directly to selected device">
+                  <i class="bi bi-file-earmark-arrow-up-fill"></i> Push setting.simtool
+                </button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="pullDeviceSimtoolSettingsBundle()" title="Download device settings as setting.simtool">
+                  <i class="bi bi-download"></i> Export setting.simtool
+                </button>
+                <button type="button" class="btn-ctrl btn-danger compact" onclick="clearDeviceAllSettingsCommand(false)" title="Clear all rules, safety locks & MDM settings on device">
+                  <i class="bi bi-trash3-fill"></i> Clear Settings
+                </button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="runLiveDiagnosticsCommand()" title="Run end-to-end non-destructive device control & error self-test on target device">
+                  <i class="bi bi-heart-pulse"></i> Live Test
                 </button>
               </div>
             </div>
@@ -4801,6 +4908,7 @@
             </div>
 
             <div id="rootNoDpcNoticeBanner" style="display:none; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.35); border-radius:9px; padding:10px 12px; margin-bottom:12px; font-size:0.72rem; color:#fde68a; line-height:1.45;"></div>
+            <div id="nonRootTierGuidanceBanner" style="display:none; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:9px; padding:10px 12px; margin-bottom:12px; font-size:0.72rem; color:#e2e8f0; line-height:1.45;"></div>
 
             <div id="dpcPolicyGroupsContainer">
               <!-- Populated dynamically via DPC_POLICY_GROUPS -->
@@ -4925,6 +5033,87 @@
               <div class="control-row" style="margin:0;" data-cap="DPC_OR_ROOT">
                 <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="setUsbDataSignalingCommand(false)"><i class="bi bi-usb-drive-fill"></i> Disable USB Data (12+ / Root)</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setUsbDataSignalingCommand(true)">Enable USB Data</button>
+              </div>
+            </div>
+
+            <!-- Tier 2 (Device Admin — No DO Required): Security Escalation Policy -->
+            <div class="mdm-sub-heading" data-cap="ADMIN_OR_ROOT"><i class="bi bi-shield-exclamation" style="color:#38bdf8;"></i> Admin Security Escalation Policy (Inactivity Lock, Wipe Cap &amp; Cooldown)
+              <span class="bin-status-pill unk" id="st_adminMaxLock">AUTO-LOCK: --</span>
+              <span class="bin-status-pill unk" id="st_adminMaxWipe">MAX FAILS: --</span>
+              <span class="bin-status-pill unk" id="st_adminCooldown">COOLDOWN: OFF</span>
+            </div>
+            <div id="adminSecurityEscalationCard" data-cap="ADMIN_OR_ROOT" style="background:#070d14; border:1px solid rgba(56,189,248,0.25); border-radius:9px; padding:10px; margin-bottom:10px;">
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:8px;">
+                <div class="control-row" style="margin:0;">
+                  <label style="font-size:0.68rem; color:#94a3b8; white-space:nowrap;">Max Lock (sec):</label>
+                  <input type="number" id="inpAdminMaxLockSec" class="form-control compact" value="60" min="5" max="86400">
+                </div>
+                <div class="control-row" style="margin:0;">
+                  <label style="font-size:0.68rem; color:#94a3b8; white-space:nowrap;">Wipe Fails (0=Off):</label>
+                  <input type="number" id="inpAdminMaxFailedWipe" class="form-control compact" value="0" min="0" max="50">
+                </div>
+                <div class="control-row" style="margin:0;">
+                  <label style="font-size:0.68rem; color:#cbd5e1; display:flex; align-items:center; gap:5px; cursor:pointer; margin:0;">
+                    <input type="checkbox" id="chkAdminLockCooldown"> Cooldown lockNow() @ Fails &ge;
+                  </label>
+                  <input type="number" id="inpAdminCooldownThreshold" class="form-control compact" value="3" min="1" max="20" style="max-width:65px;">
+                </div>
+              </div>
+              <button type="button" class="btn-ctrl btn-primary compact" onclick="applyAdminSecurityPolicyCommand()"><i class="bi bi-shield-check"></i> Apply Admin Security Policy</button>
+            </div>
+
+            <!-- Tier 3 (Device Owner / DPC): Managed App Configs, Permitted IME/A11y & Structured Audit Logs -->
+            <div id="dpcEnterpriseExtrasCard" data-cap="DPC">
+              <div class="mdm-sub-heading" data-cap="DPC"><i class="bi bi-sliders2" style="color:#34d399;"></i> DPC Managed App Restrictions &amp; Input / Accessibility Allowlists (Device Owner)</div>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:8px; margin-bottom:10px;">
+                <div style="background:#070d14; border:1px solid rgba(52,211,153,0.22); border-radius:8px; padding:8px;">
+                  <div style="font-size:0.68rem; color:#34d399; font-weight:700; margin-bottom:5px;">Managed App Configuration (Bundle JSON)</div>
+                  <div class="control-row" style="margin-bottom:6px;">
+                    <input type="text" id="inpManagedCfgPkg" class="form-control compact" placeholder="Target package (e.g. com.android.chrome)">
+                  </div>
+                  <div class="control-row" style="margin:0;">
+                    <input type="text" id="inpManagedCfgJson" class="form-control compact" value='{"HomepageLocation":"https://company.local"}' placeholder='{"key":"value"}'>
+                    <button type="button" class="btn-ctrl btn-success compact" onclick="applyManagedAppConfigCommand()">Push Config</button>
+                  </div>
+                </div>
+                <div style="background:#070d14; border:1px solid rgba(52,211,153,0.22); border-radius:8px; padding:8px;">
+                  <div style="font-size:0.68rem; color:#34d399; font-weight:700; margin-bottom:5px;">
+                    Permitted Keyboards (IME) &amp; Accessibility Allowlist
+                    <span class="badge-mini info" id="st_permittedInputAccessBadge">ALL ALLOWED</span>
+                  </div>
+                  <div class="control-row" style="margin-bottom:6px;">
+                    <select id="selPermittedKind" class="form-control compact" style="max-width:140px;">
+                      <option value="IME">Input Method (IME)</option>
+                      <option value="ACCESSIBILITY">Accessibility (A11y)</option>
+                    </select>
+                    <input type="text" id="inpPermittedPkgsCsv" class="form-control compact" placeholder="Packages CSV (e.g. com.google.android.inputmethod.latin)">
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn-ctrl btn-primary compact" onclick="applyPermittedInputAccessCommand(false)">Enforce Allowlist</button>
+                    <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPermittedInputAccessCommand(true)">Reset All Allowed</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mdm-sub-heading" data-cap="DPC"><i class="bi bi-journal-code" style="color:#38bdf8;"></i> DPC Security &amp; Network Audit Logs Stream
+                <span class="bin-status-pill unk" id="st_dpcSecLogBadge">SECLOG: --</span>
+                <span class="bin-status-pill unk" id="st_dpcNetLogBadge">NETLOG: --</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="fetchDpcAuditLogsCommand({})"><i class="bi bi-arrow-repeat"></i> Fetch Audit Logs</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="fetchDpcAuditLogsCommand({ enableSecurity: true })">Enable SecLog</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="fetchDpcAuditLogsCommand({ enableSecurity: false })">Disable SecLog</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="fetchDpcAuditLogsCommand({ enableNetwork: true })">Enable NetLog</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="fetchDpcAuditLogsCommand({ enableNetwork: false })">Disable NetLog</button>
+                <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="fetchDpcAuditLogsCommand({ clear: true })">Clear Buffer</button>
+              </div>
+              <div class="mdm-table-scroll" style="max-height:150px;">
+                <table class="perm-table" style="margin:0;">
+                  <thead><tr><th>Time</th><th>Channel</th><th>Details</th></tr></thead>
+                  <tbody id="dpcAuditLogsBody">
+                    <tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:10px;">Click "Fetch Audit Logs" to inspect structured DPC SecurityLog &amp; NetworkLog events.</td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -5088,6 +5277,37 @@
               <button class="btn-ctrl btn-success compact" onclick="enterpriseInstallApkCommand()"><i class="bi bi-download"></i> Silent Install (Auto DPC/Root)</button>
             </div>
 
+            <!-- Tier 1 (BASIC — Works on ALL Phones): Per-App Split-Tunnel VPN Firewall & Daily Screen-Time -->
+            <div id="basicVpnUsageCard" data-cap="NORMAL" style="background:#070d14; border:1px solid rgba(251,191,36,0.28); border-radius:9px; padding:10px; margin-bottom:10px;">
+              <div class="mdm-sub-heading" style="margin-top:0; border:0;" data-cap="NORMAL">
+                <i class="bi bi-shield-shaded" style="color:#fbbf24;"></i> Basic Tier: Per-App Split-Tunnel VPN Firewall &amp; App Usage Screen-Time (No Root/DO Required)
+                <span class="bin-status-pill unk" id="st_vpnSplitStatus">SPLIT-TUNNEL: IDLE</span>
+                <span class="bin-status-pill info" id="st_dailyScreenTime">SCREEN-TIME: --</span>
+              </div>
+              <div class="control-row" style="margin-bottom:6px;">
+                <input type="text" id="inpVpnBlockPkg" class="form-control compact" placeholder="Package to sinkhole via VPN (e.g. com.instagram.android)">
+                <button type="button" class="btn-ctrl btn-danger compact" onclick="toggleVpnAppBlock(null, true)">VPN Block App</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleVpnAppBlock(null, false)">Allow App</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="clearVpnSplitTunnelBlocklist()">Clear Blocklist</button>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="publishRemoteCommand('GET_APP_INTERNET_POLICY')"><i class="bi bi-arrow-repeat"></i> VPN Status</button>
+              </div>
+              <div id="vpnBlockedAppsChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; font-size:0.68rem; color:#94a3b8;">
+                No apps in Split-Tunnel VPN blocklist (SIM Tool always bypassed).
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; border-top:1px solid rgba(255,255,255,0.06); padding-top:8px;">
+                <span style="font-size:0.7rem; color:#cbd5e1; font-weight:700;"><i class="bi bi-clock-history" style="color:#38bdf8;"></i> Today's App Usage / Screen-Time Breakdown</span>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="fetchDailyAppUsageCommand()"><i class="bi bi-bar-chart-fill"></i> Fetch Daily Usage Stats</button>
+              </div>
+              <div class="mdm-table-scroll" style="max-height:155px;">
+                <table class="perm-table" style="margin:0;">
+                  <thead><tr><th>App / Package</th><th>Foreground Time</th><th style="text-align:right;">Last Active</th></tr></thead>
+                  <tbody id="appUsageStatsBody">
+                    <tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:10px;">Click "Fetch Daily Usage Stats" to inspect screen time per app (requires Usage Access permission on Basic).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <div class="mdm-sub-heading" style="margin-top:8px;"><i class="bi bi-git"></i> SIM Tool OTA &amp; Version Control (Upgrade &amp; Downgrade)</div>
             <div style="background:#070d14; border:1px solid rgba(56,189,248,0.22); border-radius:9px; padding:10px; margin-bottom:6px;">
               <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
@@ -5221,12 +5441,71 @@
             </div>
 
             <div class="mdm-sub-heading" data-cap="ROOT"><i class="bi bi-power"></i> Kernel Power &amp; Boot Targets</div>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:6px;" data-cap="ROOT">
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:6px; margin-bottom:10px;" data-cap="ROOT">
               <button class="btn-ctrl btn-secondary compact" onclick="powerControlCommand('REBOOT')"><i class="bi bi-arrow-clockwise"></i> Silent Reboot</button>
               <button class="btn-ctrl btn-secondary compact" onclick="powerControlCommand('SOFT_REBOOT')"><i class="bi bi-lightning"></i> Soft Zygote Reboot</button>
               <button class="btn-ctrl btn-secondary compact" onclick="powerControlCommand('REBOOT_RECOVERY')"><i class="bi bi-arrow-repeat"></i> Reboot Recovery</button>
               <button class="btn-ctrl btn-secondary compact" onclick="powerControlCommand('REBOOT_BOOTLOADER')"><i class="bi bi-terminal"></i> Reboot Fastboot</button>
               <button class="btn-ctrl btn-danger-outline compact" onclick="powerControlCommand('SHUTDOWN')"><i class="bi bi-power"></i> Power Off Device</button>
+            </div>
+
+            <!-- Tier 4 (Root): Battery Charge Limiter, Dual-SIM Data Switcher, Per-Interface Firewall & GPS Integrity -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap:8px; margin-bottom:10px;">
+              <div id="rootChargeLimiterCard" data-cap="ROOT" style="background:#070d14; border:1px solid rgba(52,211,153,0.28); border-radius:9px; padding:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="font-size:0.73rem; color:#34d399;"><i class="bi bi-battery-charging"></i> Battery Charge Limiter (Sysfs)</strong>
+                  <span class="bin-status-pill unk" id="st_chargeLimit">OFF</span>
+                </div>
+                <div class="control-row" style="margin-bottom:6px;">
+                  <label style="font-size:0.68rem; color:#94a3b8; white-space:nowrap;">Cap %:</label>
+                  <input type="number" id="inpChargeLimitPct" class="form-control compact" value="80" min="45" max="100" style="max-width:75px;">
+                  <button type="button" class="btn-ctrl btn-success compact" onclick="applyChargeLimitCommand(true)">Enable Cap</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="applyChargeLimitCommand(false)">Resume</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="publishRemoteCommand('GET_BATTERY_HEALTH_SYSFS')">Health</button>
+                </div>
+                <div id="st_batteryHealthSysfs" style="font-size:0.66rem; color:#94a3b8;">Sysfs node &amp; cycle health: Click Health to probe.</div>
+              </div>
+
+              <div id="rootDataSimCard" data-cap="ROOT" style="background:#070d14; border:1px solid rgba(168,85,247,0.28); border-radius:9px; padding:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="font-size:0.73rem; color:#d8b4fe;"><i class="bi bi-sim-fill"></i> Default Data SIM Slot Switcher (Root)</strong>
+                  <span class="bin-status-pill unk" id="st_defaultDataSimStatus">AUTO</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                  <button type="button" class="btn-ctrl btn-primary compact" onclick="switchDefaultDataSimCommand(0)">Switch Data &rarr; SIM 1</button>
+                  <button type="button" class="btn-ctrl btn-secondary compact" onclick="switchDefaultDataSimCommand(1)">Switch Data &rarr; SIM 2</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="switchDefaultDataSimCommand(-1)">Query SIMs</button>
+                </div>
+                <div id="defaultDataSimDetails" style="font-size:0.66rem; color:#94a3b8;">Dual-SIM default data slot control via su/cmd phone.</div>
+              </div>
+
+              <div id="rootIfFirewallCard" data-cap="ROOT" style="background:#070d14; border:1px solid rgba(248,113,113,0.28); border-radius:9px; padding:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="font-size:0.73rem; color:#f87171;"><i class="bi bi-bricks"></i> Root Per-Interface Firewall (Wi-Fi vs Cell)</strong>
+                  <span class="bin-status-pill unk" id="st_ifFirewallCount">RULES: 0</span>
+                </div>
+                <div class="control-row" style="margin-bottom:6px;">
+                  <input type="text" id="inpIfFwPkg" class="form-control compact" placeholder="Package (e.g. com.android.chrome)">
+                  <label style="font-size:0.66rem; color:#cbd5e1; display:flex; align-items:center; gap:3px; white-space:nowrap;"><input type="checkbox" id="chkIfFwWifi"> Drop Wi-Fi</label>
+                  <label style="font-size:0.66rem; color:#cbd5e1; display:flex; align-items:center; gap:3px; white-space:nowrap;"><input type="checkbox" id="chkIfFwCellular" checked> Drop Cell</label>
+                </div>
+                <div style="display:flex; gap:6px; margin-bottom:5px;">
+                  <button type="button" class="btn-ctrl btn-danger compact" onclick="applyRootInterfaceFirewallInput()">Apply Rule</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="publishRemoteCommand('ROOT_INTERFACE_FIREWALL', { actionType: 'GET' })">List Rules</button>
+                </div>
+                <div id="ifFirewallRulesChips" style="display:flex; flex-wrap:wrap; gap:4px; font-size:0.65rem; color:#94a3b8;">No per-interface rules active.</div>
+              </div>
+
+              <div id="rootLocationIntegrityCard" data-cap="NORMAL" style="background:#070d14; border:1px solid rgba(56,189,248,0.28); border-radius:9px; padding:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="font-size:0.73rem; color:#38bdf8;"><i class="bi bi-radar"></i> GPS Anti-Spoof &amp; Mock-Location Auditor</strong>
+                  <span class="bin-status-pill unk" id="st_locIntegrityRisk">UNCHECKED</span>
+                </div>
+                <div style="display:flex; gap:6px; margin-bottom:6px;">
+                  <button type="button" class="btn-ctrl btn-primary compact" onclick="publishRemoteCommand('GET_LOCATION_INTEGRITY')"><i class="bi bi-shield-check"></i> Audit Mock GPS</button>
+                </div>
+                <div id="locIntegrityDetails" style="font-size:0.66rem; color:#94a3b8;">Checks Location.isMock(), legacy settings &amp; (with Root) <code>appops mock_location</code> allowlist.</div>
+              </div>
             </div>
           </div>
 
@@ -5236,7 +5515,10 @@
           <div class="mdm-tab-pane" id="paneMdmSurveillance">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <span class="mdm-sub-heading" style="margin:0; border:0;"><i class="bi bi-motherboard"></i> Live Hardware, Memory &amp; Network HUD</span>
-              <button class="btn-ctrl btn-outline compact" onclick="publishRemoteCommand('GET_HARDWARE_INFO')"><i class="bi bi-arrow-repeat"></i> Refresh HW</button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-ctrl btn-outline compact" onclick="publishRemoteCommand('GET_VIRTUAL_DISPLAY_STATUS')"><i class="bi bi-cast"></i> Display Guard</button>
+                <button class="btn-ctrl btn-outline compact" onclick="publishRemoteCommand('GET_HARDWARE_INFO')"><i class="bi bi-arrow-repeat"></i> Refresh HW</button>
+              </div>
             </div>
             <div class="mdm-hw-grid" id="hwTelemetryGrid">
               <div class="mdm-hw-chip"><div class="lbl">RAM (Avail / Total)</div><div class="val" id="hwRamVal">--</div></div>
@@ -5245,6 +5527,7 @@
               <div class="mdm-hw-chip"><div class="lbl">CPU Temp / Kernel</div><div class="val" id="hwCpuVal">--</div></div>
               <div class="mdm-hw-chip"><div class="lbl">Wi-Fi SSID / IP</div><div class="val" id="hwWifiVal">--</div></div>
               <div class="mdm-hw-chip"><div class="lbl">Root Provider / SELinux</div><div class="val" id="hwRootVal">--</div></div>
+              <div class="mdm-hw-chip"><div class="lbl">Screen-Cast / Virtual Display</div><div class="val" id="hwVirtualDisplayVal">--</div></div>
             </div>
 
             <div class="mdm-sub-heading" style="margin-top:4px;"><i class="bi bi-camera-reels-fill"></i> Remote Camera Photo Capture &amp; Wrong-Password Intruder Trap</div>
@@ -5833,6 +6116,8 @@
                 <button type="button" class="btn-ctrl btn-secondary compact" data-cap="DPC_OR_ROOT" onclick="dispatchCentralCommand('REBOOT', {}, true)"><i class="bi bi-arrow-clockwise"></i> DPC / Root Reboot</button>
                 <button type="button" class="btn-ctrl btn-danger compact" data-cap="DPC" onclick="confirmReleaseDeviceOwner()"><i class="bi bi-box-arrow-right"></i> Release DPC</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="switchRailPage('features')"><i class="bi bi-sliders"></i> App Settings</button>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="openAdminPushSimtoolPicker(true)"><i class="bi bi-file-earmark-arrow-up-fill"></i> Push setting.simtool</button>
+                <button type="button" class="btn-ctrl btn-danger compact" onclick="clearDeviceAllSettingsCommand(true)"><i class="bi bi-trash3-fill"></i> Clear Settings</button>
               </div>
             </div>
 
@@ -5855,6 +6140,18 @@
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPowerOffGuardCommand(false)"><i class="bi bi-shield-slash"></i> Disable Guard</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleLostModeCommand(false)"><i class="bi bi-check-circle"></i> Clear Lost Mode</button>
               </div>
+            </div>
+
+            <!-- Tile 5B: 4-Tier Privilege Capability Comparison Matrix (Always visible across all tiers & modes) -->
+            <div class="control-card" id="tierComparisonMatrixCard" data-cap="POWER_SAVING_OK" style="padding:12px; margin:0; background:#070d14; border-color:rgba(56,189,248,0.32); grid-column: 1 / -1;">
+              <div class="card-header-line" style="margin-bottom:8px;">
+                <div class="card-title" style="font-size:0.86rem;">
+                  <i class="bi bi-layers-half" style="color:#38bdf8;"></i> 4-Tier Device Privilege Capability Matrix
+                  <span class="badge-mini info" id="matrixActiveTierBadge">SELECT DEVICE</span>
+                </div>
+                <span style="font-size:0.66rem; color:#94a3b8;">Rooted Device vs Non-Rooted DPM &amp; MDM vs Device Admin vs Basic</span>
+              </div>
+              <div class="tier-matrix-grid" id="tierComparisonMatrixGrid"></div>
             </div>
 
             <!-- Tile 6: Smart TV Remote Controller & Controls Over TV (Root + Non-Root Media/Vol/Launcher/Accessibility) -->
@@ -6758,8 +7055,11 @@
               </div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-ctrl btn-success compact" onclick="resetAutomationRuleBuilder(true)">
-                <i class="bi bi-plus-circle-fill"></i> + New Rule
+              <button type="button" class="btn-ctrl btn-success compact" onclick="resetAutomationRuleBuilder(true); toggleAutoPanelFullscreen('autoBuilderPanel', document.getElementById('btnAutoBuilderFullscreen'), true)">
+                <i class="bi bi-plus-circle-fill"></i> + New Rule (Full Screen)
+              </button>
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleAutoPanelFullscreen('autoSimulatorPanel', document.getElementById('btnAutoSimFullscreen'), true)">
+                <i class="bi bi-arrows-fullscreen"></i> ▶ Full Screen Simulator
               </button>
               <button type="button" class="btn-ctrl btn-primary compact" onclick="fetchDeviceAutomationRulesNow()">
                 <i class="bi bi-arrow-repeat"></i> Sync Rules
@@ -6770,31 +7070,17 @@
             </div>
           </div>
 
-          <!-- Template Chips -->
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px; padding:8px; background:#070d14; border:1px solid rgba(56,189,248,0.18); border-radius:8px;">
-            <span style="font-size:0.68rem; font-weight:700; color:#94a3b8;">LOAD TEMPLATE:</span>
-            <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.66rem;" onclick="loadAutomationPresetIntoBuilder('commute')">
-              <i class="bi bi-car-front-fill"></i> Commute Urgent Auto-Reply
-            </button>
-            <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.66rem;" onclick="loadAutomationPresetIntoBuilder('battery')">
-              <i class="bi bi-battery-charging"></i> Battery Emergency Guard
-            </button>
-            <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.66rem;" onclick="loadAutomationPresetIntoBuilder('quiet')">
-              <i class="bi bi-moon-stars-fill"></i> Quiet-Hours Filter
-            </button>
-            <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.66rem; border-color:rgba(192,132,252,0.5); color:#c084fc;" onclick="loadAutomationPresetIntoBuilder('multi')">
-              <i class="bi bi-diagram-3-fill"></i> Multi-Event (MQTT / Sensor / Call / App)
-            </button>
-          </div>
-
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:12px;">
             <!-- Left: Visual + Rule Builder -->
-            <div style="background:#070d14; border:1px solid rgba(56,189,248,0.24); border-radius:10px; padding:12px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div id="autoBuilderPanel" style="background:#070d14; border:1px solid rgba(56,189,248,0.24); border-radius:10px; padding:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
                 <span id="lblAutoBuilderTitle" style="font-size:0.82rem; font-weight:800; color:#7dd3fc;">
                   <i class="bi bi-plus-circle-fill"></i> Create / Edit Automation Rule
                 </span>
-                <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.64rem; padding:2px 8px;" onclick="resetAutomationRuleBuilder(true)">Reset</button>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button type="button" id="btnAutoBuilderFullscreen" class="btn-ctrl btn-outline compact" style="font-size:0.64rem; padding:2px 8px;" onclick="toggleAutoPanelFullscreen('autoBuilderPanel', this)">⛶ Full Screen</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.64rem; padding:2px 8px;" onclick="resetAutomationRuleBuilder(true)">Reset</button>
+                </div>
               </div>
               <input type="hidden" id="inpAutoEditRuleId" value="">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
@@ -6885,10 +7171,11 @@
             <!-- Right: Device Simulator + Saved Rules List -->
             <div style="display:flex; flex-direction:column; gap:12px;">
               <!-- Remote Event Simulator -->
-              <div style="background:#070d14; border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:12px;">
+              <div id="autoSimulatorPanel" style="background:#070d14; border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;">
                   <span style="font-size:0.82rem; font-weight:800; color:#34d399;"><i class="bi bi-play-circle-fill"></i> Remote Device Rule Simulator</span>
-                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" id="btnAutoSimFullscreen" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 8px;" onclick="toggleAutoPanelFullscreen('autoSimulatorPanel', this)">⛶ Full Screen</button>
                     <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 6px;" onclick="fillAutoSimPreset('urgent_drive')">Urgent Drive</button>
                     <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 6px;" onclick="fillAutoSimPreset('low_bat')">Low Bat</button>
                     <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 6px;" onclick="fillAutoSimPreset('promo')">Promo</button>
@@ -7595,7 +7882,19 @@
           </div>
           <div class="fleet-stat-badge dpc">
             <i class="bi bi-shield-check"></i>
-            <span>DPC Locked: <strong id="statFleetDpc">0</strong></span>
+            <span>DPM/MDM: <strong id="statFleetDpc">0</strong></span>
+          </div>
+          <div class="fleet-stat-badge" style="border-color:rgba(168,85,247,0.35); color:#d8b4fe;">
+            <i class="bi bi-lightning-fill"></i>
+            <span>Root: <strong id="statFleetRoot">0</strong></span>
+          </div>
+          <div class="fleet-stat-badge" style="border-color:rgba(245,158,11,0.35); color:#fbbf24;">
+            <i class="bi bi-key-fill"></i>
+            <span>Admin: <strong id="statFleetAdmin">0</strong></span>
+          </div>
+          <div class="fleet-stat-badge" style="border-color:rgba(56,189,248,0.35); color:#7dd3fc;">
+            <i class="bi bi-phone"></i>
+            <span>Basic: <strong id="statFleetBasic">0</strong></span>
           </div>
         </div>
 
@@ -8086,6 +8385,12 @@
 
         <!-- TAB 2: LIVE FEATURE & CONTROL MATRIX (ENABLE / DISABLE FOR SELECTED DEVICE) -->
         <div id="rightPaneControls" style="display:none; flex-direction:column; gap:8px;">
+          <div id="rightPrivilegeSummaryBar" style="background:rgba(15,23,42,0.82); border:1px solid var(--border-color); border-radius:8px; padding:6px 8px; display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+            <span class="tier-chip" id="rightTierRoot">⚡ Root: --</span>
+            <span class="tier-chip" id="rightTierDpc">🛡️ DPM/DO: --</span>
+            <span class="tier-chip" id="rightTierAdmin">🔑 Admin: --</span>
+            <span class="tier-chip active-basic" id="rightTierBasic">📱 Basic: ON</span>
+          </div>
           <div style="background:rgba(15,23,42,0.75); border:1px solid var(--border-color); border-radius:8px; padding:7px;">
             <div style="font-size:0.62rem; font-weight:800; color:#94a3b8; margin-bottom:5px; letter-spacing:0.4px;">APP MODE SETTING (1 / 2 / 3)</div>
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;">
@@ -8127,7 +8432,7 @@
               <button type="button" class="btn-ctrl btn-primary compact" style="flex:1;" onclick="openAdminMessageModal([currentTargetImei], 'NOTIFICATION')">Send Alert</button>
               <button type="button" class="btn-ctrl btn-secondary compact" style="flex:1;" onclick="openAdminMessageModal([currentTargetImei], 'LOCK_SCREEN')">Remote Lock</button>
               <button type="button" class="btn-ctrl btn-outline compact" onclick="switchRailPage('notifications')" title="Open Notification Manager"><i class="bi bi-bell-fill"></i></button>
-              <button type="button" class="btn-ctrl btn-danger compact" onclick="rebootDeviceCommand()" title="Reboot Device"><i class="bi bi-arrow-clockwise"></i></button>
+              <button type="button" class="btn-ctrl btn-danger compact" data-cap="DPC_OR_ROOT" onclick="rebootDeviceCommand()" title="Reboot Device (DPC or Root)"><i class="bi bi-arrow-clockwise"></i></button>
             </div>
           </div>
           <div style="background:rgba(16,185,129,0.06); border:1px solid rgba(52,211,153,0.28); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:5px;" data-cap="ROOT">
@@ -8904,13 +9209,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.4.6)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.5.2)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.4.6.apk" target="_blank" download="simtool_5.4.6.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.4.6.apk (v5.4.6 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.5.2.apk" target="_blank" download="simtool_5.5.2.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.5.2.apk (v5.5.2 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -8921,8 +9226,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.4.6.zip" target="_blank" download="simtool_magisk_privapp_5.4.6.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.4.6.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.5.2.zip" target="_blank" download="simtool_magisk_privapp_5.5.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.5.2.zip
+            </a>
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.5.2.zip" target="_blank" download="simtool_magisk_uninstall_5.5.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.5.2.zip
             </a>
           </div>
         </div>
@@ -11846,9 +12154,10 @@
         modeBadge.className = 'badge-mini info';
         modeBadge.textContent = '--';
       } else {
-        const opMode = d.operationMode || (d.isDeviceOwner && d.isRooted ? 'ROOT_HYBRID' : (d.isDeviceOwner ? 'NON_ROOT_DPC' : (d.isRooted && d.isSystemPrivApp ? 'ROOT_PRIV_APP' : (d.isRooted ? 'ROOT_ONLY' : (d.isSystemPrivApp ? 'PRIV_APP' : 'ADMIN')))));
-        modeBadge.className = `badge-mini ${(opMode === 'ROOT_HYBRID' || opMode === 'ROOT_PRIV_APP') ? 'purple' : (opMode === 'NON_ROOT_DPC' ? 'success' : (opMode === 'ROOT_ONLY' ? 'warning' : 'info'))}`;
-        modeBadge.textContent = opMode === 'ROOT_HYBRID' ? 'HYBRID' : (opMode === 'ROOT_PRIV_APP' ? 'PRIV-APP' : (opMode === 'PRIV_APP' ? 'PRIV' : (opMode === 'NON_ROOT_DPC' ? 'DPC' : (opMode === 'ROOT_ONLY' ? 'ROOT' : 'ADMIN'))));
+        const pt = resolveDevicePrivilegeTier(d);
+        modeBadge.className = `badge-mini ${pt.badgeClass}`;
+        modeBadge.textContent = pt.shortBadge;
+        modeBadge.title = pt.title;
       }
     }
 
@@ -12106,6 +12415,8 @@
       offline: 'pillFltOffline',
       rooted: 'pillFltRooted',
       dpc: 'pillFltDpc',
+      admin: 'pillFltAdmin',
+      basic: 'pillFltBasic',
       selected: 'pillFltSelected',
       phone: 'pillFltPhone',
       tablet: 'pillFltTablet',
@@ -12141,13 +12452,16 @@
       const tagName = getDeviceTagName(id);
       const model = (d.diagnostics && d.diagnostics.deviceInfo && d.diagnostics.deviceInfo.model) ? d.diagnostics.deviceInfo.model : '';
       const ff = resolveDeviceFormFactor(d);
-      if (query && !id.toLowerCase().includes(query) && !tagName.toLowerCase().includes(query) && !(d.carrier || '').toLowerCase().includes(query) && !model.toLowerCase().includes(query) && !ff.type.toLowerCase().includes(query)) {
+      const pt = resolveDevicePrivilegeTier(d);
+      if (query && !id.toLowerCase().includes(query) && !tagName.toLowerCase().includes(query) && !(d.carrier || '').toLowerCase().includes(query) && !model.toLowerCase().includes(query) && !ff.type.toLowerCase().includes(query) && !pt.shortBadge.toLowerCase().includes(query)) {
         return false;
       }
       if (activeFleetFilter === 'online') return isDeviceOnline(d);
       if (activeFleetFilter === 'offline') return !isDeviceOnline(d);
-      if (activeFleetFilter === 'rooted') return !!d.isRooted;
-      if (activeFleetFilter === 'dpc') return !!(d.isDeviceOwner || d.uninstallBlocked);
+      if (activeFleetFilter === 'rooted') return pt.tierKey === 'ROOT';
+      if (activeFleetFilter === 'dpc') return pt.tierKey === 'DPC';
+      if (activeFleetFilter === 'admin') return pt.tierKey === 'ADMIN';
+      if (activeFleetFilter === 'basic') return pt.tierKey === 'BASIC';
       if (activeFleetFilter === 'selected') return selectedFleetDevices.has(id);
       if (activeFleetFilter === 'phone') return ff.isPhone;
       if (activeFleetFilter === 'tablet') return ff.isTablet;
@@ -12185,6 +12499,8 @@
     let onlineCount = 0;
     let dpcCount = 0;
     let rootedCount = 0;
+    let adminCount = 0;
+    let basicCount = 0;
     let phoneCount = 0;
     let tabletCount = 0;
     let tvCount = 0;
@@ -12192,9 +12508,12 @@
     keys.forEach(id => {
       const d = devicesFleet[id];
       const ff = resolveDeviceFormFactor(d);
+      const pt = resolveDevicePrivilegeTier(d);
       if (isDeviceOnline(d)) onlineCount++;
-      if (d.isDeviceOwner || d.uninstallBlocked) dpcCount++;
-      if (d.isRooted) rootedCount++;
+      if (pt.tierKey === 'ROOT') rootedCount++;
+      else if (pt.tierKey === 'DPC') dpcCount++;
+      else if (pt.tierKey === 'ADMIN') adminCount++;
+      else basicCount++;
       if (ff.isTv) tvCount++;
       else if (ff.isTablet) tabletCount++;
       else phoneCount++;
@@ -12206,6 +12525,9 @@
     setTxt('statFleetOnline', onlineCount);
     setTxt('statFleetOffline', offlineCount);
     setTxt('statFleetDpc', dpcCount);
+    setTxt('statFleetRoot', rootedCount);
+    setTxt('statFleetAdmin', adminCount);
+    setTxt('statFleetBasic', basicCount);
     setTxt('fleetOfflineCount', offlineCount);
     setTxt('leftFleetTotalBadge', total);
     setTxt('fltCntAll', total);
@@ -12213,6 +12535,8 @@
     setTxt('fltCntOffline', offlineCount);
     setTxt('fltCntRoot', rootedCount);
     setTxt('fltCntDpc', dpcCount);
+    setTxt('fltCntAdmin', adminCount);
+    setTxt('fltCntBasic', basicCount);
     setTxt('fltCntSel', selectedFleetDevices.size);
     setTxt('fltCntPhone', phoneCount);
     setTxt('fltCntTablet', tabletCount);
@@ -12261,20 +12585,8 @@
         : (appMode === 'ROOT_FULL'
           ? '<span class="badge-mini purple" style="font-size:0.55rem;">&#9889; FULL MODE</span>'
           : '<span class="badge-mini success" style="font-size:0.55rem;">&#128737; COMMON</span>');
-      const opMode = d.operationMode || (d.isDeviceOwner && d.isRooted ? 'ROOT_HYBRID' : (d.isDeviceOwner ? 'NON_ROOT_DPC' : (d.isRooted && d.isSystemPrivApp ? 'ROOT_PRIV_APP' : (d.isRooted ? 'ROOT_ONLY' : (d.isSystemPrivApp ? 'PRIV_APP' : (d.isDeviceAdmin ? 'STANDARD_ADMIN' : 'NORMAL'))))));
-      const modeBadge = appModePill + ' ' + (opMode === 'ROOT_HYBRID'
-        ? '<span class="badge-mini purple" style="font-size:0.56rem;">DPC</span>'
-        : (opMode === 'ROOT_PRIV_APP'
-          ? '<span class="badge-mini purple" style="font-size:0.56rem;">PRIV</span>'
-          : (opMode === 'PRIV_APP'
-            ? '<span class="badge-mini info" style="font-size:0.56rem;">PRIV</span>'
-            : (opMode === 'NON_ROOT_DPC'
-              ? '<span class="badge-mini info" style="font-size:0.56rem;">DPC</span>'
-              : (opMode === 'ROOT_ONLY'
-                ? '<span class="badge-mini warning" style="font-size:0.56rem;">ROOT</span>'
-                : ((opMode === 'DEVICE_ADMIN' || opMode === 'STANDARD_ADMIN' || d.isDeviceAdmin)
-                  ? '<span class="badge-mini info" style="font-size:0.56rem;">ADMIN</span>'
-                  : '<span class="badge-mini info" style="font-size:0.56rem; opacity:0.8;">NORMAL</span>'))))));
+      const pt = resolveDevicePrivilegeTier(d);
+      const modeBadge = appModePill + ' ' + pt.pillHtml;
 
       const intervalSec = (d.intervalSeconds !== undefined) ? d.intervalSeconds : 60;
       const streamBadge = intervalSec === 0
@@ -12429,6 +12741,7 @@
   let activeRailPage = 'map';
   let activeRightSidebarTab = 'telemetry';
   let strictCapabilityFilter = true;
+  let tierCompareMode = false;
 
   const RAIL_PAGE_META = {
     map: { btnId: 'railBtnMap', navTab: 'map', panes: [], shortLabel: 'Map (GPS)', icon: 'bi-map-fill', cap: 'POWER_SAVING_OK', title: 'Fleet Map & Live GPS Tracking' },
@@ -12442,13 +12755,87 @@
     comms: { btnId: 'railBtnComms', navTab: 'control', customPane: 'panePageComms', panes: [], shortLabel: 'Calls & SMS', icon: 'bi-telephone-fill', cap: 'NORMAL', title: 'Device Calls & Messages (SMS) Control' },
     telecom: { btnId: 'railBtnTelecom', navTab: 'control', customPane: 'panePageTelecom', panes: [], shortLabel: 'Telecom RF', icon: 'bi-reception-4', cap: 'POWER_SAVING_OK', title: '2G/4G/5G RF Testing & Adaptive User UI Mode' },
     features: { btnId: 'railBtnFeatures', navTab: 'control', panes: ['paneMdmFeatures'], showFeatCards: true, shortLabel: 'Features & Settings', icon: 'bi-toggles2', cap: 'NORMAL', title: 'App Features & Core Controls Live Matrix' },
-    policies: { btnId: 'railBtnPolicies', navTab: 'control', panes: ['paneMdmPolicies'], shortLabel: 'Admin / DRM (DPC)', icon: 'bi-shield-lock-fill', cap: 'ADMIN_OR_ROOT', title: 'DPC Enterprise Policies (34+), Keyguard & Kiosk' },
+    policies: { btnId: 'railBtnPolicies', navTab: 'control', panes: ['paneMdmPolicies'], shortLabel: 'Admin / DPM & Root', icon: 'bi-shield-lock-fill', cap: 'ADMIN_OR_ROOT', title: 'Enterprise DPM/MDM, Admin & Direct Root (su) Policies' },
     apps: { btnId: 'railBtnApps', navTab: 'control', panes: ['paneMdmPerms', 'paneMdmApps'], shortLabel: 'Apps & Perms', icon: 'bi-grid-3x3-gap-fill', cap: 'NORMAL', title: 'Apps Inventory, Permissions & UID Firewall' },
     hardware: { btnId: 'railBtnHardware', navTab: 'control', panes: ['paneMdmRootSuite'], shortLabel: 'Hardware & Display', icon: 'bi-cpu-fill', cap: 'HARDWARE_ANY', title: 'Root Hardware Radios, Display, Input & Power' },
     surveillance: { btnId: 'railBtnSurveillance', navTab: 'control', panes: ['paneMdmSurveillance'], shortLabel: 'Surveillance', icon: 'bi-eye-fill', cap: 'ROOT', title: 'Surveillance, Hardware HUD, Processes & Files' },
     terminal: { btnId: 'railBtnTerminal', navTab: 'control', panes: ['paneMdmTerminal'], showTermCard: true, shortLabel: 'Root Terminal', icon: 'bi-terminal-fill', cap: 'ROOT', title: 'Root Superuser Terminal & Live MQTT Feed' },
     sim: { btnId: 'railBtnSim', navTab: 'sim', panes: [], shortLabel: 'SIM Cover', icon: 'bi-sim-fill', cap: 'POWER_SAVING_OK', title: 'SIM Utility Cover View' }
   };
+
+  function resolveDevicePrivilegeTier(dev) {
+    if (!dev) {
+      return {
+        tierKey: 'NONE',
+        opMode: 'NONE',
+        isRoot: false,
+        isDpc: false,
+        isAdmin: false,
+        isPrivApp: false,
+        badgeClass: 'info',
+        shortBadge: '--',
+        pillHtml: '<span class="badge-mini info" style="font-size:0.56rem;">--</span>',
+        title: 'Awaiting Device'
+      };
+    }
+    const isRoot = !!dev.isRooted;
+    const isDpc = !!dev.isDeviceOwner;
+    const isAdmin = !!dev.isDeviceAdmin || isDpc;
+    const isPrivApp = !!(dev.isSystemPrivApp || (dev.privAppStatus && (dev.privAppStatus.isSystemPrivApp || dev.privAppStatus.dumpsysPrivilegedFlag)));
+    const rawOp = String(dev.operationMode || '').toUpperCase();
+    const opMode = rawOp || (
+      (isRoot && isDpc) ? 'ROOT_HYBRID'
+      : (isRoot && isPrivApp) ? 'ROOT_PRIV_APP'
+      : isRoot ? 'ROOT_ONLY'
+      : isDpc ? 'NON_ROOT_DPC'
+      : isPrivApp ? 'PRIV_APP'
+      : isAdmin ? 'STANDARD_ADMIN'
+      : 'BASIC'
+    );
+    if (isRoot) {
+      const shortBadge = isDpc ? 'ROOT+DO' : (isPrivApp ? 'PRIV+SU' : 'ROOT su');
+      return {
+        tierKey: 'ROOT',
+        opMode: opMode,
+        isRoot: true, isDpc: isDpc, isAdmin: isAdmin, isPrivApp: isPrivApp,
+        badgeClass: (isDpc || isPrivApp) ? 'purple' : 'warning',
+        shortBadge: shortBadge,
+        pillHtml: `<span class="badge-mini ${(isDpc || isPrivApp) ? 'purple' : 'warning'}" style="font-size:0.56rem;">&#9889; ${shortBadge}</span>`,
+        title: isDpc ? 'Rooted + Device Owner Hybrid' : (isPrivApp ? 'Rooted System Priv-App (Direct su)' : 'Rooted Device (Direct su — No DPM Needed)')
+      };
+    }
+    if (isDpc) {
+      return {
+        tierKey: 'DPC',
+        opMode: opMode,
+        isRoot: false, isDpc: true, isAdmin: true, isPrivApp: isPrivApp,
+        badgeClass: 'success',
+        shortBadge: 'DPM/MDM',
+        pillHtml: '<span class="badge-mini success" style="font-size:0.56rem;">&#128737; DPM/MDM</span>',
+        title: 'Non-Rooted DPM & MDM (Device Owner)'
+      };
+    }
+    if (isAdmin) {
+      return {
+        tierKey: 'ADMIN',
+        opMode: opMode,
+        isRoot: false, isDpc: false, isAdmin: true, isPrivApp: isPrivApp,
+        badgeClass: 'info',
+        shortBadge: isPrivApp ? 'PRIV+ADM' : 'ADMIN',
+        pillHtml: `<span class="badge-mini info" style="font-size:0.56rem;">&#128273; ${isPrivApp ? 'PRIV+ADM' : 'ADMIN'}</span>`,
+        title: 'Device Admin Active (No Device Owner / Non-Root)'
+      };
+    }
+    return {
+      tierKey: 'BASIC',
+      opMode: opMode,
+      isRoot: false, isDpc: false, isAdmin: false, isPrivApp: isPrivApp,
+      badgeClass: 'warning',
+      shortBadge: isPrivApp ? 'PRIV' : 'BASIC',
+      pillHtml: `<span class="badge-mini info" style="font-size:0.56rem; opacity:0.8;">&#128241; ${isPrivApp ? 'PRIV' : 'BASIC'}</span>`,
+      title: 'Basic Unprivileged App (No Admin / No DO / No Root)'
+    };
+  }
 
   function resolveDeviceAppMode(dev) {
     if (!dev) return 'POWER_SAVING';
@@ -12464,20 +12851,20 @@
     if (!dev) {
       return {
         tier: 'NONE',
+        privTier: 'NONE',
         appMode: 'POWER_SAVING',
         isRoot: false,
         isDpc: false,
         isAdmin: false,
+        isPrivApp: false,
         canWriteSettings: false,
         sdkInt: 33,
         badgeClass: 'info',
         badgeText: 'AWAITING DEVICE',
-        summary: 'Select a device to manage 3 App Modes: 1. Power Saving (GPS + Battery), 2. Common (Basic + Admin/DRM), 3. Root Full Control.'
+        summary: 'Select a device to inspect Rooted (su) vs Non-Root DPM/MDM vs Device Admin vs Basic capabilities.'
       };
     }
-    const isRoot = !!dev.isRooted;
-    const isDpc = !!dev.isDeviceOwner;
-    const isAdmin = !!dev.isDeviceAdmin || isDpc;
+    const pt = resolveDevicePrivilegeTier(dev);
     const hw = dev.hardware || {};
     const mdm = dev.mdm || {};
     const canWriteSettings = !!hw.canWriteSettings || !!mdm.canWriteSettings;
@@ -12487,38 +12874,76 @@
     if (appMode === 'POWER_SAVING') {
       return {
         tier: 'POWER_SAVING',
+        privTier: pt.tierKey,
         appMode: 'POWER_SAVING',
-        isRoot: isRoot, isDpc: isDpc, isAdmin: isAdmin, canWriteSettings: canWriteSettings, sdkInt: sdkInt,
+        isRoot: pt.isRoot, isDpc: pt.isDpc, isAdmin: pt.isAdmin, isPrivApp: pt.isPrivApp,
+        canWriteSettings: canWriteSettings, sdkInt: sdkInt,
         badgeClass: 'warning',
-        badgeText: 'MODE 1: POWER SAVING',
-        summary: 'Power Saving Mode active: ONLY GPS Location & Battery status update. Switch to "2. Common (Admin/DRM)" or "3. Root Full" to unlock controls.'
+        badgeText: `MODE 1: POWER SAVING (${pt.shortBadge})`,
+        summary: 'Power Saving Mode active: ONLY GPS Location & Battery status update. Switch to "2. Common" or "3. Root Full" to unlock controls.'
       };
     }
 
-    const isPrivApp = !!(dev && (dev.isSystemPrivApp || (dev.privAppStatus && (dev.privAppStatus.isSystemPrivApp || dev.privAppStatus.dumpsysPrivilegedFlag))));
-    if (appMode === 'ROOT_FULL' && isRoot) {
+    if (appMode === 'ROOT_FULL' && pt.isRoot) {
       return {
-        tier: isDpc ? 'ROOT_HYBRID' : (isPrivApp ? 'ROOT_PRIV_APP' : 'ROOT_ONLY'),
+        tier: pt.isDpc ? 'ROOT_HYBRID' : (pt.isPrivApp ? 'ROOT_PRIV_APP' : 'ROOT_ONLY'),
+        privTier: 'ROOT',
         appMode: 'ROOT_FULL',
-        isRoot: true, isDpc: isDpc, isAdmin: isAdmin, isPrivApp: isPrivApp, canWriteSettings: true, sdkInt: sdkInt,
+        isRoot: true, isDpc: pt.isDpc, isAdmin: pt.isAdmin, isPrivApp: pt.isPrivApp, canWriteSettings: true, sdkInt: sdkInt,
         badgeClass: 'purple',
-        badgeText: isDpc ? 'MODE 3: ROOT + DPC (FULL)' : (isPrivApp ? 'MODE 3: ROOT PRIV-APP (No DPC)' : 'MODE 3: ROOT ACCESS (No DPC)'),
-        summary: isDpc
-          ? 'Mode 3 (Root + Device Owner DPC): Root su, System Priv-App & OS Device-Owner policies unlocked.'
-          : 'Mode 3 (Root without Device Owner): Root su, Priv-App, Magisk Guard, Anti-Tamper & Setting Locks active. Device-Owner (DPC) OS restrictions are hidden because another DO or accounts prevent dpm set-device-owner.'
+        badgeText: pt.isDpc ? 'TIER 4: ROOT + DPC HYBRID' : (pt.isPrivApp ? 'TIER 4: ROOT PRIV-APP (su)' : 'TIER 4: ROOTED DEVICE (Direct su)'),
+        summary: pt.isDpc
+          ? 'Root + Device Owner Hybrid: Direct su, Priv-App & all official DPM/MDM restrictions unlocked.'
+          : 'Rooted (Direct su — No DPM Needed): OS UserManager restrictions, ColorOS Reset UI disable, Safe Boot, Radios, Firewall, Silent Downgrade APK & Root Shell active.'
       };
     }
 
-    // Mode 2: COMMON (Basic + Admin / DRM DPC Controls & Features)
-    const rightsTxt = isDpc ? 'DPC / DRM Active' : (isPrivApp ? (isAdmin ? 'Priv-App + Admin' : 'System Priv-App') : (isAdmin ? 'Device Admin Active' : 'Basic App'));
+    if (pt.isDpc) {
+      return {
+        tier: 'DPC',
+        privTier: 'DPC',
+        appMode: 'COMMON',
+        isRoot: pt.isRoot, isDpc: true, isAdmin: true, isPrivApp: pt.isPrivApp, canWriteSettings: canWriteSettings || pt.isPrivApp, sdkInt: sdkInt,
+        badgeClass: 'success',
+        badgeText: 'TIER 3: NON-ROOT DPM & MDM (Device Owner)',
+        summary: 'Non-Rooted DPM & MDM Active: All DevicePolicyManager restrictions, FRP, Security/Net Logs, Kiosk & Admin controls unlocked (Root-only shell/modem hidden).'
+      };
+    }
+
+    if (pt.isAdmin) {
+      return {
+        tier: pt.isPrivApp ? 'PRIV_APP' : 'ADMIN',
+        privTier: 'ADMIN',
+        appMode: 'COMMON',
+        isRoot: pt.isRoot, isDpc: false, isAdmin: true, isPrivApp: pt.isPrivApp, canWriteSettings: canWriteSettings || pt.isPrivApp, sdkInt: sdkInt,
+        badgeClass: 'info',
+        badgeText: `TIER 2: DEVICE ADMIN (No DO${pt.isPrivApp ? ' • Priv-App' : ''})`,
+        summary: 'Device Admin Tier: Screen Lock, Passcode/AutoLock Policy, Keyguard Locks, Camera Disable, Failed-Unlock Alert & Remote Wipe active; DO-only MDM & Root hidden.'
+      };
+    }
+
     return {
-      tier: isDpc ? 'DPC' : (isPrivApp ? 'PRIV_APP' : (isAdmin ? 'ADMIN' : 'NORMAL')),
+      tier: pt.isPrivApp ? 'PRIV_APP' : 'NORMAL',
+      privTier: 'BASIC',
       appMode: 'COMMON',
-      isRoot: isRoot, isDpc: isDpc, isAdmin: isAdmin, isPrivApp: isPrivApp, canWriteSettings: canWriteSettings || isPrivApp, sdkInt: sdkInt,
-      badgeClass: (isDpc || isPrivApp) ? 'success' : 'info',
-      badgeText: `MODE 2: COMMON (${rightsTxt})`,
-      summary: `Common Mode active (${rightsTxt}): showing Basic monitoring, Calls/SMS & Admin/DRM controls; Root-only tools hidden.`
+      isRoot: pt.isRoot, isDpc: false, isAdmin: false, isPrivApp: pt.isPrivApp, canWriteSettings: canWriteSettings || pt.isPrivApp, sdkInt: sdkInt,
+      badgeClass: 'warning',
+      badgeText: pt.isPrivApp ? 'TIER 1: PRIV-APP BASIC' : 'TIER 1: BASIC APP (No Admin / No DO)',
+      summary: 'Basic Tier active: GPS, Geofences, Alerts/Siren, Remote Overlay Lock, Comms & Sensors active. Device Admin, DPM/MDM & Root controls require provisioning or root.'
     };
+  }
+
+  function formatRequiredTierTag(cap) {
+    const c = String(cap || 'NORMAL').toUpperCase();
+    if (c === 'ROOT') return 'ROOT su';
+    if (c === 'DPC') return 'DPM / DO';
+    if (c === 'DPC_OR_ROOT') return 'DPM or ROOT';
+    if (c === 'ADMIN') return 'ADMIN / DO';
+    if (c === 'ADMIN_OR_ROOT') return 'ADMIN or ROOT';
+    if (c === 'WRITE_OR_ROOT') return 'WRITE or ROOT';
+    if (c === 'HARDWARE_ANY') return 'DPM/WRITE/ROOT';
+    if (c === 'API_OR_ROOT') return 'DPM / ROOT';
+    return 'COMMON';
   }
 
   function canDeviceUseCap(requiredCap, dev) {
@@ -12541,7 +12966,7 @@
     if (cap === 'POWER_SAVING_OK' || cap === 'ALL' || cap === 'NORMAL') return true;
     // Root controls require an actually rooted device operating in Mode 3 (ROOT_FULL)
     if (cap === 'ROOT') return isRootFull;
-    // OS Device-Owner (DPC) policies ONLY work when SIM Tool is actual Device Owner (never bypass via Root alone)
+    // Pure Device-Owner-only APIs (Screenshots, FRP, Org Branding, OTA Policy, Always-On VPN, DPC Logs)
     if (cap === 'DPC') return prof.isDpc;
     if (cap === 'ADMIN') return prof.isAdmin;
     if (cap === 'ADMIN_OR_ROOT') return prof.isAdmin || isRootFull;
@@ -12552,14 +12977,53 @@
     return true;
   }
 
+  function renderSpaTierReadinessBar(dev) {
+    const pt = resolveDevicePrivilegeTier(dev);
+    const extDo = (dev && (dev.externalDeviceOwnerPackage || (dev.mdm && dev.mdm.externalDeviceOwnerPackage))) || '';
+    const elRoot = document.getElementById('chipTierRoot');
+    const elDpc = document.getElementById('chipTierDpc');
+    const elAdmin = document.getElementById('chipTierAdmin');
+    const elBasic = document.getElementById('chipTierBasic');
+
+    if (elRoot) {
+      elRoot.className = 'tier-chip' + (pt.isRoot ? ' active-root' : '');
+      elRoot.textContent = !dev ? '⚡ Root (su): --' : (pt.isRoot ? `⚡ Root (su): ACTIVE${pt.isPrivApp ? ' + PrivApp' : ''}` : '⚡ Root (su): NO');
+    }
+    if (elDpc) {
+      elDpc.className = 'tier-chip' + (pt.isDpc ? ' active-dpc' : '');
+      elDpc.textContent = !dev ? '🛡️ Non-Root DPM/MDM: --'
+        : (pt.isDpc ? '🛡️ DPM/MDM (DO): ACTIVE' : (extDo ? `🛡️ DPM/MDM: External (${extDo})` : '🛡️ DPM/MDM (DO): NO'));
+    }
+    if (elAdmin) {
+      elAdmin.className = 'tier-chip' + (pt.isAdmin ? ' active-admin' : '');
+      elAdmin.textContent = !dev ? '🔑 Device Admin: --' : (pt.isAdmin ? '🔑 Device Admin: ACTIVE' : '🔑 Device Admin: OFF');
+    }
+    if (elBasic) {
+      elBasic.className = 'tier-chip' + (dev ? ' active-basic' : '');
+      elBasic.textContent = !dev ? '📱 Basic Core: --' : '📱 Basic Core: ACTIVE';
+    }
+
+    const rRoot = document.getElementById('rightTierRoot');
+    const rDpc = document.getElementById('rightTierDpc');
+    const rAdmin = document.getElementById('rightTierAdmin');
+    const rBasic = document.getElementById('rightTierBasic');
+    if (rRoot) { rRoot.className = 'tier-chip' + (pt.isRoot ? ' active-root' : ''); rRoot.textContent = pt.isRoot ? '⚡ Root: ON' : '⚡ Root: OFF'; }
+    if (rDpc) { rDpc.className = 'tier-chip' + (pt.isDpc ? ' active-dpc' : ''); rDpc.textContent = pt.isDpc ? '🛡️ DPM/DO: ON' : '🛡️ DPM/DO: OFF'; }
+    if (rAdmin) { rAdmin.className = 'tier-chip' + (pt.isAdmin ? ' active-admin' : ''); rAdmin.textContent = pt.isAdmin ? '🔑 Admin: ON' : '🔑 Admin: OFF'; }
+    if (rBasic) { rBasic.className = 'tier-chip' + (dev ? ' active-basic' : ''); rBasic.textContent = dev ? '📱 Basic: ON' : '📱 Basic: --'; }
+  }
+
   function renderSpaRoutePills(dev) {
     const strip = document.getElementById('spaRouteStrip');
     if (!strip) return;
     strip.innerHTML = Object.keys(RAIL_PAGE_META).map(k => {
       const m = RAIL_PAGE_META[k];
-      if (!canDeviceUseCap(m.cap, dev)) return '';
+      const allowed = canDeviceUseCap(m.cap, dev);
+      if (!allowed && !tierCompareMode) return '';
       const actCls = (k === activeRailPage) ? ' active' : '';
-      return `<button type="button" class="spa-route-pill${actCls}" onclick="switchRailPage('${k}')"><i class="bi ${m.icon}"></i><span>${m.shortLabel}</span></button>`;
+      const lockCls = !allowed ? ' cap-tier-locked' : '';
+      const reqAttr = !allowed ? ` data-req-tier="${formatRequiredTierTag(m.cap)}"` : '';
+      return `<button type="button" class="spa-route-pill${actCls}${lockCls}"${reqAttr} onclick="switchRailPage('${k}')"><i class="bi ${m.icon}"></i><span>${m.shortLabel}</span></button>`;
     }).join('');
   }
 
@@ -12628,10 +13092,14 @@
     const targetDev = (dev !== undefined) ? dev : (currentTargetImei ? devicesFleet[currentTargetImei] : null);
     const prof = resolveDeviceCapabilityProfile(targetDev);
     syncAppModeButtonsUi(targetDev);
+    renderSpaTierReadinessBar(targetDev);
+    if (typeof renderTierComparisonMatrix === 'function') renderTierComparisonMatrix(targetDev);
+    if (typeof renderNonRootTierGuidance === 'function') renderNonRootTierGuidance(targetDev);
 
     const capBadge = document.getElementById('spaCapBadge');
     const capDesc = document.getElementById('spaCapDesc');
     const filterBtn = document.getElementById('btnToggleStrictCapFilter');
+    const compareBtn = document.getElementById('btnToggleTierCompare');
     if (capBadge) {
       capBadge.className = 'badge-mini ' + prof.badgeClass;
       capBadge.textContent = prof.badgeText;
@@ -12643,6 +13111,12 @@
         : '<i class="bi bi-eye-fill"></i> Mode Filter: OFF (All Shown)';
       filterBtn.className = 'btn-ctrl compact ' + (strictCapabilityFilter ? 'btn-outline' : 'btn-warning');
     }
+    if (compareBtn) {
+      compareBtn.innerHTML = tierCompareMode
+        ? '<i class="bi bi-layers-half"></i> Tier Compare: ON'
+        : '<i class="bi bi-layers-half"></i> Tier Compare: OFF';
+      compareBtn.className = 'btn-ctrl compact ' + (tierCompareMode ? 'btn-primary' : 'btn-outline');
+    }
 
     // Filter Rail Buttons
     Object.keys(RAIL_PAGE_META).forEach(k => {
@@ -12650,7 +13124,17 @@
       const btn = document.getElementById(m.btnId);
       if (btn) {
         const visible = canDeviceUseCap(m.cap, targetDev);
-        btn.classList.toggle('cap-hidden-item', !visible);
+        if (visible) {
+          btn.classList.remove('cap-hidden-item', 'cap-tier-locked');
+          if (typeof btn.removeAttribute === 'function') btn.removeAttribute('data-req-tier');
+        } else if (tierCompareMode) {
+          btn.classList.remove('cap-hidden-item');
+          btn.classList.add('cap-tier-locked');
+          if (typeof btn.setAttribute === 'function') btn.setAttribute('data-req-tier', formatRequiredTierTag(m.cap));
+        } else {
+          btn.classList.add('cap-hidden-item');
+          btn.classList.remove('cap-tier-locked');
+        }
       }
     });
 
@@ -12661,18 +13145,36 @@
     document.querySelectorAll('[data-cap]').forEach(el => {
       const req = el.getAttribute('data-cap');
       const allowed = canDeviceUseCap(req, targetDev);
-      el.classList.toggle('cap-hidden-item', !allowed);
+      if (allowed) {
+        el.classList.remove('cap-hidden-item', 'cap-tier-locked');
+        if (typeof el.removeAttribute === 'function') el.removeAttribute('data-req-tier');
+      } else if (tierCompareMode) {
+        el.classList.remove('cap-hidden-item');
+        el.classList.add('cap-tier-locked');
+        if (typeof el.setAttribute === 'function') el.setAttribute('data-req-tier', formatRequiredTierTag(req));
+      } else {
+        el.classList.add('cap-hidden-item');
+        el.classList.remove('cap-tier-locked');
+      }
     });
 
-    // Redirect off an unsupported route cleanly when switching device / mode
+    // Redirect off an unsupported route cleanly when switching device / mode (unless comparing tiers)
     const curMeta = RAIL_PAGE_META[activeRailPage];
-    if (targetDev && curMeta && !canDeviceUseCap(curMeta.cap, targetDev)) {
+    if (targetDev && !tierCompareMode && curMeta && !canDeviceUseCap(curMeta.cap, targetDev)) {
       switchRailPage(prof.appMode === 'POWER_SAVING' ? 'map' : 'features');
     }
   }
 
   function toggleStrictCapabilityFilter() {
     strictCapabilityFilter = !strictCapabilityFilter;
+    if (!strictCapabilityFilter) tierCompareMode = false;
+    const d = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    applyDeviceCapabilityFiltering(d);
+  }
+
+  function toggleTierCompareMode() {
+    tierCompareMode = !tierCompareMode;
+    if (tierCompareMode) strictCapabilityFilter = true;
     const d = currentTargetImei ? devicesFleet[currentTargetImei] : null;
     applyDeviceCapabilityFiltering(d);
   }
@@ -14491,6 +14993,75 @@
       if (dev.imei === currentTargetImei && typeof renderInstalledAppsTable === 'function') {
         renderInstalledAppsTable();
       }
+    } else if (action === 'SET_APP_INTERNET_POLICY' || action === 'GET_APP_INTERNET_POLICY') {
+      dev.vpnPolicy = {
+        running: !!data.running,
+        mode: data.mode || 'ALL',
+        blockedApps: Array.isArray(data.blockedApps) ? data.blockedApps : [],
+        blockedCount: Number(data.blockedCount || 0),
+        hasVpnConsent: !!data.hasVpnConsent
+      };
+      if (dev.imei === currentTargetImei) {
+        if (typeof renderVpnPolicyChips === 'function') renderVpnPolicyChips(dev);
+        if (typeof renderInstalledAppsTable === 'function') renderInstalledAppsTable();
+      }
+    } else if (action === 'GET_APP_USAGE_STATS') {
+      dev.lastAppUsageStats = data;
+      if (dev.imei === currentTargetImei && typeof renderDailyAppUsageTable === 'function') {
+        renderDailyAppUsageTable(data);
+      }
+    } else if (action === 'GET_VIRTUAL_DISPLAY_STATUS' || action === 'VIRTUAL_DISPLAY_ALERT') {
+      dev.virtualDisplay = data;
+      dev.virtualDisplayActive = !!data.virtualDisplayActive;
+      if (dev.imei === currentTargetImei && typeof updateVirtualDisplayUi === 'function') {
+        updateVirtualDisplayUi(dev);
+      }
+    } else if (action === 'SET_ADMIN_SECURITY_POLICY') {
+      if (!dev.mdm || typeof dev.mdm !== 'object') dev.mdm = {};
+      dev.mdm.adminSecurity = data;
+      if (dev.imei === currentTargetImei && typeof syncAdminSecurityUi === 'function') {
+        syncAdminSecurityUi(dev);
+      }
+    } else if (action === 'GET_DPC_AUDIT_LOGS') {
+      dev.dpcAuditLogs = data;
+      if (dev.imei === currentTargetImei && typeof renderDpcAuditLogsTable === 'function') {
+        renderDpcAuditLogsTable(data);
+      }
+    } else if (action === 'SET_APP_MANAGED_CONFIG' && isSuccess) {
+      if (!dev.mdm || typeof dev.mdm !== 'object') dev.mdm = {};
+      if (data.configuredApps) dev.mdm.managedAppConfigs = data.configuredApps;
+    } else if (action === 'SET_PERMITTED_INPUT_ACCESS' && isSuccess) {
+      if (!dev.mdm || typeof dev.mdm !== 'object') dev.mdm = {};
+      if (data.kind === 'IME') dev.mdm.permittedImeMode = data.mode || 'ALL';
+      else dev.mdm.permittedA11yMode = data.mode || 'ALL';
+    } else if (action === 'ROOT_INTERFACE_FIREWALL') {
+      if (Array.isArray(data.rules)) dev.ifFirewallRules = data.rules;
+      else if (data.uid !== undefined) {
+        const prev = Array.isArray(dev.ifFirewallRules) ? dev.ifFirewallRules.filter(r => Number(r.uid) !== Number(data.uid)) : [];
+        if (data.blockWifi || data.blockCellular) {
+          prev.push({ uid: data.uid, packageName: data.packageName || '', blockWifi: !!data.blockWifi, blockCellular: !!data.blockCellular });
+        }
+        dev.ifFirewallRules = prev;
+      }
+      if (dev.imei === currentTargetImei) {
+        if (typeof renderIfFirewallRules === 'function') renderIfFirewallRules(dev);
+        if (typeof renderInstalledAppsTable === 'function') renderInstalledAppsTable();
+      }
+    } else if (action === 'SET_CHARGE_LIMIT' || action === 'GET_BATTERY_HEALTH_SYSFS') {
+      dev.batterySysfs = data;
+      if (dev.imei === currentTargetImei && typeof renderBatteryChargeControlUi === 'function') {
+        renderBatteryChargeControlUi(data, dev.hardware);
+      }
+    } else if (action === 'GET_LOCATION_INTEGRITY') {
+      dev.locationIntegrity = data;
+      if (dev.imei === currentTargetImei && typeof renderLocationIntegrityUi === 'function') {
+        renderLocationIntegrityUi(data);
+      }
+    } else if (action === 'SET_DEFAULT_DATA_SIM') {
+      dev.defaultDataSim = data;
+      if (dev.imei === currentTargetImei && typeof renderDefaultDataSimUi === 'function') {
+        renderDefaultDataSimUi(data);
+      }
     } else if ((action === 'SET_TELECOM_RAT_MODE' || action === 'SET_TELECOM_BAND_LOCK' || action === 'SET_TELECOM_PCI_LOCK' || action === 'UNLOCK_TELECOM_BANDS') && isSuccess) {
       if (!dev.telecom) dev.telecom = {};
       if (!dev.telecom.lockProfile) dev.telecom.lockProfile = {};
@@ -15134,6 +15705,14 @@
         connectedCgi: data.connectedCgi || '',
         cgiMatchStatus: data.cgiMatchStatus || ''
       };
+    } else if (action === 'EXPORT_SETTINGS_BUNDLE' || action === 'IMPORT_SETTINGS_BUNDLE' || action === 'CLEAR_ALL_SETTINGS') {
+      if (typeof handleSettingsBundleAck === 'function') {
+        handleSettingsBundleAck(imei, action, data, isSuccess);
+      }
+    } else if (action === 'RUN_LIVE_DIAGNOSTICS') {
+      if (typeof handleLiveDiagnosticsAck === 'function') {
+        handleLiveDiagnosticsAck(imei, action, data, isSuccess);
+      }
     } else if (action === 'GET_AUTOMATION_RULES' || action === 'UPSERT_AUTOMATION_RULE'
         || action === 'DELETE_AUTOMATION_RULE' || action === 'TOGGLE_AUTOMATION_RULE'
         || action === 'SET_AUTOMATION_RULES' || action === 'TEST_AUTOMATION_RULE'
@@ -17628,28 +18207,28 @@
 
   const DPC_POLICY_GROUPS = [
     {
-      title: 'Security & Anti-Tamper Policies (Root & DPC Supported Marked)',
+      title: 'Security & Anti-Tamper Policies (Direct su Root & Non-Root DPM Marked)',
       icon: 'bi-shield-lock-fill',
       items: [
         { action: 'BLOCK_UNINSTALL', stateKey: 'uninstallBlocked', label: 'Block App Uninstall', icon: 'bi-shield-lock', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { action: 'USER_CONTROL_DISABLED', stateKey: 'userControlDisabled', label: 'Block ForceStop / ClearData', icon: 'bi-hand-index-thumb', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_FACTORY_RESET', stateKey: 'factoryResetBlocked', label: 'Block Factory Reset (DPC / Root UI)', icon: 'bi-shield-x', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_SAFE_BOOT', stateKey: 'safeModeBlocked', label: 'Block Safe Mode Boot', icon: 'bi-shield-exclamation', color: '#fbbf24', cap: 'DPC', mode: 'DPC' },
+        { key: 'DISALLOW_FACTORY_RESET', stateKey: 'factoryResetBlocked', label: 'Block Factory Reset & OEM UI', icon: 'bi-shield-x', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_SAFE_BOOT', stateKey: 'safeModeBlocked', label: 'Block Safe Mode Boot', icon: 'bi-shield-exclamation', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { action: 'STATUS_BAR_DISABLED', stateKey: 'statusBarDisabled', label: 'Disable Status / Quick Bar', icon: 'bi-layout-top', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { action: 'SCREEN_CAPTURE', stateKey: 'screenCaptureBlocked', label: 'Disable Screenshots', icon: 'bi-camera', color: '#94a3b8', cap: 'DPC', mode: 'DPC' },
         { key: 'DISALLOW_DEBUGGING_FEATURES', stateKey: 'adbBlocked', label: 'Block USB ADB Debug', icon: 'bi-terminal', color: '#a855f7', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_USB_FILE_TRANSFER', stateKey: 'usbFileTransferBlocked', label: 'Block USB File MTP', icon: 'bi-usb-symbol', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_MOUNT_PHYSICAL_MEDIA', stateKey: 'physicalMediaBlocked', label: 'Block SD / USB OTG', icon: 'bi-sd-card', color: '#94a3b8', cap: 'DPC', mode: 'DPC' },
+        { key: 'DISALLOW_MOUNT_PHYSICAL_MEDIA', stateKey: 'physicalMediaBlocked', label: 'Block SD / USB OTG', icon: 'bi-sd-card', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_ADD_USER', stateKey: 'multiUserBlocked', label: 'Block Add Guest/Users', icon: 'bi-people', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_REMOVE_USER', stateKey: 'removeUserBlocked', label: 'Block Remove Users', icon: 'bi-person-dash', color: '#94a3b8', cap: 'DPC', mode: 'DPC' },
-        { key: 'DISALLOW_MODIFY_ACCOUNTS', stateKey: 'modifyAccountsBlocked', label: 'Block Account Changes', icon: 'bi-person-lock', color: '#fbbf24', cap: 'DPC', mode: 'DPC' },
+        { key: 'DISALLOW_REMOVE_USER', stateKey: 'removeUserBlocked', label: 'Block Remove Users', icon: 'bi-person-dash', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_MODIFY_ACCOUNTS', stateKey: 'modifyAccountsBlocked', label: 'Block Account Changes', icon: 'bi-person-lock', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_INSTALL_UNKNOWN_SOURCES', stateKey: 'unknownSourcesBlocked', label: 'Block APK Sideloads', icon: 'bi-box-seam', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_INSTALL_APPS', stateKey: 'installAppsBlocked', label: 'Block All App Installs', icon: 'bi-cloud-slash', color: '#f87171', cap: 'DPC', mode: 'DPC' },
-        { key: 'DISALLOW_UNINSTALL_APPS', stateKey: 'uninstallAppsBlocked', label: 'Block All App Removals', icon: 'bi-trash3', color: '#f87171', cap: 'DPC', mode: 'DPC' },
-        { key: 'DISALLOW_APPS_CONTROL', stateKey: 'appsControlBlocked', label: 'Lock App Settings Menu', icon: 'bi-sliders2', color: '#a855f7', cap: 'DPC', mode: 'DPC' },
+        { key: 'DISALLOW_INSTALL_APPS', stateKey: 'installAppsBlocked', label: 'Block All App Installs', icon: 'bi-cloud-slash', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_UNINSTALL_APPS', stateKey: 'uninstallAppsBlocked', label: 'Block All App Removals', icon: 'bi-trash3', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_APPS_CONTROL', stateKey: 'appsControlBlocked', label: 'Lock App Settings Menu', icon: 'bi-sliders2', color: '#a855f7', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_CONFIG_DATE_TIME', stateKey: 'dateTimeBlocked', label: 'Lock System Date/Time', icon: 'bi-clock-history', color: '#38bdf8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_SET_WALLPAPER', stateKey: 'setWallpaperBlocked', label: 'Lock Wallpaper', icon: 'bi-image', color: '#94a3b8', cap: 'DPC', mode: 'DPC' },
-        { key: 'DISALLOW_CONFIG_CREDENTIALS', stateKey: 'credentialsBlocked', label: 'Lock Cert Credentials', icon: 'bi-key', color: '#fbbf24', cap: 'DPC', mode: 'DPC' }
+        { key: 'DISALLOW_SET_WALLPAPER', stateKey: 'setWallpaperBlocked', label: 'Lock Wallpaper', icon: 'bi-image', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_CONFIG_CREDENTIALS', stateKey: 'credentialsBlocked', label: 'Lock Cert Credentials', icon: 'bi-key', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' }
       ]
     },
     {
@@ -17677,15 +18256,27 @@
         { key: 'DISALLOW_ADJUST_VOLUME', stateKey: 'volumeBlocked', label: 'Block Volume Changes', icon: 'bi-volume-off', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_UNMUTE_MICROPHONE', stateKey: 'micUnmuteBlocked', label: 'Block Mic Unmute (12+)', icon: 'bi-mic-mute', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_BLUETOOTH', stateKey: 'bluetoothBlocked', label: 'Disable Bluetooth', icon: 'bi-bluetooth', color: '#38bdf8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_BLUETOOTH_SHARING', stateKey: 'bluetoothSharingBlocked', label: 'Block BT File Share', icon: 'bi-share', color: '#94a3b8', cap: 'DPC', mode: 'DPC' },
+        { key: 'DISALLOW_BLUETOOTH_SHARING', stateKey: 'bluetoothSharingBlocked', label: 'Block BT File Share', icon: 'bi-share', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_CONFIG_BRIGHTNESS', stateKey: 'brightnessConfigBlocked', label: 'Lock Display Brightness', icon: 'bi-brightness-high', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_CONFIG_SCREEN_TIMEOUT', stateKey: 'screenTimeoutConfigBlocked', label: 'Lock Screen Timeout', icon: 'bi-hourglass-split', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_CAMERA_TOGGLE', stateKey: 'cameraToggleBlocked', label: 'Lock Camera Privacy (12+)', icon: 'bi-camera', color: '#a855f7', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
         { key: 'DISALLOW_MICROPHONE_TOGGLE', stateKey: 'micToggleBlocked', label: 'Lock Mic Privacy (12+)', icon: 'bi-mic', color: '#a855f7', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
-        { key: 'DISALLOW_SMS', stateKey: 'smsBlocked', label: 'Block SMS Messaging', icon: 'bi-chat-left-dots', color: '#f87171', cap: 'DPC', mode: 'DPC' },
-        { key: 'DISALLOW_OUTGOING_CALLS', stateKey: 'outgoingCallsBlocked', label: 'Block Outgoing Calls', icon: 'bi-telephone-x', color: '#f87171', cap: 'DPC', mode: 'DPC' },
-        { key: 'DISALLOW_PRINTING', stateKey: 'printingBlocked', label: 'Block Wireless Printing', icon: 'bi-printer', color: '#94a3b8', cap: 'DPC', mode: 'DPC' },
-        { key: 'DISALLOW_CREATE_WINDOWS', stateKey: 'createWindowsBlocked', label: 'Block App Overlays', icon: 'bi-window-x', color: '#94a3b8', cap: 'DPC', mode: 'DPC' }
+        { key: 'DISALLOW_SMS', stateKey: 'smsBlocked', label: 'Block SMS Messaging', icon: 'bi-chat-left-dots', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_OUTGOING_CALLS', stateKey: 'outgoingCallsBlocked', label: 'Block Outgoing Calls', icon: 'bi-telephone-x', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_PRINTING', stateKey: 'printingBlocked', label: 'Block Wireless Printing', icon: 'bi-printer', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_CREATE_WINDOWS', stateKey: 'createWindowsBlocked', label: 'Block App Overlays', icon: 'bi-window-x', color: '#94a3b8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' }
+      ]
+    },
+    {
+      title: 'Android 14–16 Radio, Admin & Private Space Restrictions (API 34–36)',
+      icon: 'bi-shield-plus',
+      items: [
+        { key: 'DISALLOW_CELLULAR_2G', stateKey: 'cellular2gBlocked', label: 'Block 2G Cellular (Anti-Stingray 14+)', icon: 'bi-reception-0', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_ULTRA_WIDEBAND_RADIO', stateKey: 'ultraWidebandBlocked', label: 'Disable Ultra-Wideband (UWB 14+)', icon: 'bi-broadcast-pin', color: '#38bdf8', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_CONFIG_DEFAULT_APPS', stateKey: 'defaultAppsConfigBlocked', label: 'Lock Default Apps Config (14+)', icon: 'bi-app-indicator', color: '#fbbf24', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_GRANT_ADMIN', stateKey: 'grantAdminBlocked', label: 'Block New Device Admins (14+)', icon: 'bi-person-lock', color: '#f87171', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_ADD_PRIVATE_PROFILE', stateKey: 'privateProfileBlocked', label: 'Block Private Space Profile (15+)', icon: 'bi-incognito', color: '#a855f7', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' },
+        { key: 'DISALLOW_THREAD_NETWORK', stateKey: 'threadNetworkBlocked', label: 'Block Thread Mesh Radio (16+)', icon: 'bi-diagram-3-fill', color: '#34d399', cap: 'DPC_OR_ROOT', mode: 'DPC/ROOT' }
       ]
     }
   ];
@@ -18096,7 +18687,8 @@
         label: k.label,
         icon: 'bi-lock',
         color: '#fbbf24',
-        mode: 'DPC',
+        cap: 'ADMIN_OR_ROOT',
+        mode: 'ADMIN/ROOT',
         onText: 'Lock',
         offText: 'Allow',
         onClickEnable: `toggleKeyguardFeatureSwitch('${k.key}', true)`,
@@ -18592,11 +19184,12 @@
         noDpcNoticeEl.style.background = 'rgba(16, 185, 129, 0.08)';
         noDpcNoticeEl.style.borderColor = 'rgba(16, 185, 129, 0.35)';
         noDpcNoticeEl.style.color = '#a7f3d0';
-        noDpcNoticeEl.innerHTML = `<i class="bi bi-shield-check" style="color:#34d399;"></i> <strong>Root Admin / DRM Policies Engine Active (Coexisting DO: <code>${escapeHtml(extOwner)}</code>):</strong> Policies marked <code>DPC/ROOT</code> and <code>ADMIN/ROOT</code> (App Uninstall Block, Force-Stop Guard, Factory Reset UI Block, GPS Permanent Lock, ADB &amp; USB MTP Lock, Airplane/Wi-Fi/MobileData/Hotspot/Bluetooth/Roaming/PrivateDNS Locks, App Suspend, Camera &amp; Mic Privacy, Status Bar &amp; Volume Lock, Kiosk, Keyguard &amp; Password Policies, Magisk Module Guard) work directly via Root + Watchdog + Secondary Admin.<br><span style="color:#fde68a;">Note: Strictly Device-Owner-only APIs (Safe Mode Boot, System Screenshots, FRP, OTA Policy, Always-On VPN) remain hidden unless <code>dpm set-device-owner</code> is provisioned.</span>`;
+        noDpcNoticeEl.innerHTML = `<i class="bi bi-lightning-fill" style="color:#d8b4fe;"></i> <strong>Direct Root (<code style="color:#d8b4fe;">su</code>) Engine Active — No DPM / Device Owner Required (Coexisting DO: <code>${escapeHtml(extOwner)}</code>):</strong> ALL <code>DPC/ROOT</code> restrictions &amp; <code>ADMIN/ROOT</code> controls (OS <code>pm set-user-restriction</code> for Factory Reset + ColorOS Reset UI disable, Safe Boot, GPS Lock, ADB/USB, Wi-Fi/Data/Hotspot/BT/Calls/SMS/Overlays, App Uninstall/Freeze/Install, Kiosk, Keyguard &amp; Watchdogs) run directly via <code>su</code>.<br><span style="color:#fde68a;">Note: Strictly DPM-only APIs (System Screenshots, FRP Google Lock, Org Branding, System OTA Policy, Always-On VPN Package, Global Perm Policy &amp; DPC Logs) remain hidden without <code>dpm set-device-owner</code>.</span>`;
       } else {
         noDpcNoticeEl.style.display = 'none';
       }
     }
+    if (typeof renderNonRootTierGuidance === 'function') renderNonRootTierGuidance(dev);
     if (extOwnerPill) {
       if (extOwnerPkg) {
         extOwnerPill.style.display = 'inline-flex';
@@ -18803,6 +19396,12 @@
       const pkg = escapeHtml(a.packageName);
       const lbl = escapeHtml(a.label || a.packageName);
       const fwBlocked = fwUids.includes(a.uid);
+      const vpnList = (dev.vpnPolicy && Array.isArray(dev.vpnPolicy.blockedApps)) ? dev.vpnPolicy.blockedApps : [];
+      const vpnBlocked = vpnList.includes(a.packageName);
+      const ifList = Array.isArray(dev.ifFirewallRules) ? dev.ifFirewallRules : [];
+      const ifRule = ifList.find(r => Number(r.uid) === Number(a.uid) || r.packageName === a.packageName) || {};
+      const ifWifiBlk = !!ifRule.blockWifi;
+      const ifCellBlk = !!ifRule.blockCellular;
       const isHidden = !!(a.hidden || a.visibilityStatus === 'HIDDEN');
       const hideMethodTag = a.hideMethod && a.hideMethod !== 'VISIBLE' ? ` (${escapeHtml(a.hideMethod)})` : '';
       const statusBadge = isHidden
@@ -18814,7 +19413,10 @@
         a.suspended ? '<span class="badge-mini warning">SUSPENDED</span>' : '',
         a.uninstallBlocked ? '<span class="badge-mini success">NO-UNINSTALL</span>' : '',
         a.userControlDisabled ? '<span class="badge-mini purple">LOCKED</span>' : '',
-        fwBlocked ? '<span class="badge-mini danger">NET-BLOCKED</span>' : ''
+        fwBlocked ? '<span class="badge-mini danger">NET-BLOCKED</span>' : '',
+        vpnBlocked ? '<span class="badge-mini warning">VPN-SINK</span>' : '',
+        ifWifiBlk ? '<span class="badge-mini danger">WIFI-OFF</span>' : '',
+        ifCellBlk ? '<span class="badge-mini danger">CELL-OFF</span>' : ''
       ].filter(Boolean).join(' ');
 
       return `
@@ -18826,10 +19428,13 @@
           <td>${badges}</td>
           <td style="text-align:right; white-space:nowrap;">
             <button class="btn-ctrl compact btn-outline" onclick="jumpToPackagePerms('${pkg}')" title="Manage Permissions">Perms</button>
+            <button class="btn-ctrl compact ${vpnBlocked ? 'btn-warning' : 'btn-outline'}" data-cap="NORMAL" onclick="toggleVpnAppBlock('${pkg}', ${!vpnBlocked})" title="Basic Per-App VPN Sinkhole">${vpnBlocked ? 'VPN Allow' : 'VPN Block'}</button>
             <button class="btn-ctrl compact btn-outline" data-cap="DPC_OR_ROOT" onclick="publishRemoteCommand('SUSPEND_PACKAGE',{package:'${pkg}',suspended:${!a.suspended}})">${a.suspended ? 'Resume' : 'Suspend'}</button>
             <button class="btn-ctrl compact ${isHidden ? 'btn-success' : 'btn-outline'}" onclick="publishRemoteCommand('${isHidden ? 'HIDE_APPS_REMOVE' : 'HIDE_APPS_ADD'}',{package:'${pkg}'})">${isHidden ? 'Unhide / Show' : 'Hide App'}</button>
             <button class="btn-ctrl compact btn-outline" data-cap="DPC" onclick="publishRemoteCommand('${a.uninstallBlocked ? 'UNBLOCK_UNINSTALL' : 'BLOCK_UNINSTALL'}',{package:'${pkg}'})">${a.uninstallBlocked ? 'AllowUninst' : 'LockUninst'}</button>
             <button class="btn-ctrl compact btn-danger" data-cap="ROOT" onclick="publishRemoteCommand('ROOT_FIREWALL',{package:'${pkg}',uid:${a.uid},blocked:${!fwBlocked}})">${fwBlocked ? 'AllowNet' : 'BlockNet'}</button>
+            <button class="btn-ctrl compact ${ifWifiBlk ? 'btn-warning' : 'btn-outline'}" data-cap="ROOT" onclick="toggleRootInterfaceFirewall('${pkg}',${a.uid},${!ifWifiBlk},${ifCellBlk})" title="Toggle Wi-Fi Drop">${ifWifiBlk ? 'AllowWiFi' : 'NoWiFi'}</button>
+            <button class="btn-ctrl compact ${ifCellBlk ? 'btn-warning' : 'btn-outline'}" data-cap="ROOT" onclick="toggleRootInterfaceFirewall('${pkg}',${a.uid},${ifWifiBlk},${!ifCellBlk})" title="Toggle Cellular Drop">${ifCellBlk ? 'AllowCell' : 'NoCell'}</button>
             <button class="btn-ctrl compact btn-danger" data-cap="ROOT" onclick="publishRemoteCommand('ROOT_PACKAGE_ACTION',{type:'FORCE_STOP',package:'${pkg}'})">Kill</button>
             <button class="btn-ctrl compact btn-danger" data-cap="DPC_OR_ROOT" onclick="confirmUninstallPkg('${pkg}')">Uninstall</button>
           </td>
@@ -18841,6 +19446,290 @@
       if (typeof updateSensorsRailBadge === 'function') updateSensorsRailBadge(devicesFleet[currentTargetImei]);
       if (typeof updateAutomationRailBadge === 'function') updateAutomationRailBadge();
     }
+  }
+
+  // ==========================================
+  // 4-TIER NEW CAPABILITY HELPERS (BASIC, ADMIN, DPC, ROOT)
+  // ==========================================
+  function toggleVpnAppBlock(pkgArg, blocked) {
+    const inp = document.getElementById('inpVpnBlockPkg');
+    const pkg = (pkgArg || (inp ? inp.value : '') || '').trim();
+    if (!pkg) { alert('Enter a target package name (e.g. com.instagram.android).'); return; }
+    dispatchTargetOrGroupCommand('SET_APP_INTERNET_POLICY', { packageName: pkg, blocked: !!blocked, mode: 'BLOCKLIST' });
+  }
+
+  function clearVpnSplitTunnelBlocklist() {
+    dispatchTargetOrGroupCommand('SET_APP_INTERNET_POLICY', { packages: [], mode: 'BLOCKLIST' });
+  }
+
+  function renderVpnPolicyChips(dev) {
+    const pill = document.getElementById('st_vpnSplitStatus');
+    const box = document.getElementById('vpnBlockedAppsChips');
+    const vp = (dev && dev.vpnPolicy) ? dev.vpnPolicy : null;
+    const apps = vp && Array.isArray(vp.blockedApps) ? vp.blockedApps : [];
+    if (pill) {
+      const active = !!(vp && vp.running && apps.length > 0);
+      pill.className = `bin-status-pill ${active ? 'on' : (apps.length > 0 ? 'unk' : 'off')}`;
+      pill.textContent = vp ? (`SPLIT-TUNNEL: ${apps.length} APP${apps.length === 1 ? '' : 'S'}` + (vp.running ? ' LIVE' : '')) : 'SPLIT-TUNNEL: IDLE';
+    }
+    if (box) {
+      box.innerHTML = apps.length === 0
+        ? 'No apps in Split-Tunnel VPN blocklist (SIM Tool always bypassed).'
+        : apps.map(p => `<span class="badge-mini warning" style="display:inline-flex; align-items:center; gap:4px;"><code>${escapeHtml(p)}</code> <a href="#" style="color:#f87171; text-decoration:none; font-weight:800;" onclick="event.preventDefault(); toggleVpnAppBlock('${escapeHtml(p)}', false)">&times;</a></span>`).join(' ');
+    }
+  }
+
+  function fetchDailyAppUsageCommand() {
+    dispatchTargetOrGroupCommand('GET_APP_USAGE_STATS', { limit: 25 });
+  }
+
+  function renderDailyAppUsageTable(data) {
+    const badge = document.getElementById('st_dailyScreenTime');
+    const tbody = document.getElementById('appUsageStatsBody');
+    if (badge) {
+      if (data && data.hasUsagePermission === false) {
+        badge.className = 'badge-mini warning';
+        badge.textContent = 'PERM REQUIRED';
+      } else if (data && data.totalScreenTimeMin !== undefined) {
+        const hrs = Math.floor(Number(data.totalScreenTimeMin) / 60);
+        const mins = Number(data.totalScreenTimeMin) % 60;
+        badge.className = 'badge-mini info';
+        badge.textContent = `TODAY: ${hrs > 0 ? (hrs + 'h ') : ''}${mins}m`;
+      }
+    }
+    if (!tbody || !data) return;
+    const apps = Array.isArray(data.apps) ? data.apps : [];
+    if (data.hasUsagePermission === false) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#fbbf24; padding:10px;">Enable Usage Access for SIM Tool in Android Settings (or Grant GET_USAGE_STATS via Root/DPC).</td></tr>';
+      return;
+    }
+    if (apps.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:10px;">No foreground usage recorded yet today.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = apps.slice(0, 30).map(a => {
+      const m = Number(a.foregroundMin || 0);
+      const tStr = m >= 60 ? `${(m / 60).toFixed(1)} hrs` : `${m.toFixed(1)} min`;
+      const lastTs = a.lastTimeUsedMs ? new Date(a.lastTimeUsedMs).toLocaleTimeString() : '--';
+      return `<tr>
+        <td><strong style="color:#f8fafc;">${escapeHtml(a.appName || a.packageName)}</strong><br><span style="font-size:0.62rem; color:#94a3b8;">${escapeHtml(a.packageName)}</span></td>
+        <td><span class="badge-mini info">${tStr}</span></td>
+        <td style="text-align:right; color:#94a3b8; font-size:0.66rem;">${escapeHtml(lastTs)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function applyAdminSecurityPolicyCommand() {
+    const lockSec = parseInt((document.getElementById('inpAdminMaxLockSec') || {}).value || '60', 10);
+    const maxWipe = parseInt((document.getElementById('inpAdminMaxFailedWipe') || {}).value || '0', 10);
+    const cdEl = document.getElementById('chkAdminLockCooldown');
+    const cdThresh = parseInt((document.getElementById('inpAdminCooldownThreshold') || {}).value || '3', 10);
+    dispatchTargetOrGroupCommand('SET_ADMIN_SECURITY_POLICY', {
+      maxTimeToLockSec: isNaN(lockSec) ? 60 : lockSec,
+      maxFailedWipe: isNaN(maxWipe) ? 0 : maxWipe,
+      lockCooldownEnabled: !!(cdEl && cdEl.checked),
+      lockCooldownThreshold: isNaN(cdThresh) ? 3 : cdThresh
+    });
+  }
+
+  function syncAdminSecurityUi(dev) {
+    const adm = (dev && dev.mdm && dev.mdm.adminSecurity) ? dev.mdm.adminSecurity : null;
+    const pLock = document.getElementById('st_adminMaxLock');
+    const pWipe = document.getElementById('st_adminMaxWipe');
+    const pCd = document.getElementById('st_adminCooldown');
+    if (!adm) return;
+    if (pLock) {
+      const sec = Math.round(Number(adm.maxTimeToLockMs || 0) / 1000);
+      pLock.className = `bin-status-pill ${sec > 0 ? 'on' : 'unk'}`;
+      pLock.textContent = `AUTO-LOCK: ${sec > 0 ? (sec + 's') : 'OS DEFAULT'}`;
+    }
+    if (pWipe) {
+      const w = Number(adm.maxFailedPasswordsForWipe || 0);
+      pWipe.className = `bin-status-pill ${w > 0 ? 'on' : 'off'}`;
+      pWipe.textContent = w > 0 ? `WIPE @ ${w} FAILS` : 'WIPE: OFF';
+    }
+    if (pCd) {
+      const on = !!adm.lockCooldownEnabled;
+      pCd.className = `bin-status-pill ${on ? 'on' : 'off'}`;
+      pCd.textContent = on ? `COOLDOWN @ ${adm.lockCooldownThreshold || 3}` : 'COOLDOWN: OFF';
+    }
+  }
+
+  function applyManagedAppConfigCommand() {
+    const pkg = ((document.getElementById('inpManagedCfgPkg') || {}).value || '').trim();
+    const raw = ((document.getElementById('inpManagedCfgJson') || {}).value || '').trim();
+    if (!pkg) { alert('Enter target package name (e.g. com.android.chrome).'); return; }
+    let cfg = {};
+    if (raw) {
+      try { cfg = JSON.parse(raw); } catch (e) { alert('Invalid JSON config: ' + e.message); return; }
+    }
+    dispatchTargetOrGroupCommand('SET_APP_MANAGED_CONFIG', { packageName: pkg, config: cfg });
+  }
+
+  function applyPermittedInputAccessCommand(resetAll) {
+    const kind = (document.getElementById('selPermittedKind') || {}).value || 'IME';
+    const csv = ((document.getElementById('inpPermittedPkgsCsv') || {}).value || '').trim();
+    const pkgs = csv ? csv.split(/[,\s]+/).filter(Boolean) : [];
+    if (!resetAll && pkgs.length === 0) {
+      alert('Enter allowed package names or click Reset All Allowed.');
+      return;
+    }
+    dispatchTargetOrGroupCommand('SET_PERMITTED_INPUT_ACCESS', {
+      kind: kind,
+      packages: pkgs,
+      resetAll: !!resetAll
+    });
+  }
+
+  function fetchDpcAuditLogsCommand(opts) {
+    dispatchTargetOrGroupCommand('GET_DPC_AUDIT_LOGS', opts || {});
+  }
+
+  function renderDpcAuditLogsTable(data) {
+    const tbody = document.getElementById('dpcAuditLogsBody');
+    const secBadge = document.getElementById('st_dpcSecLogBadge');
+    const netBadge = document.getElementById('st_dpcNetLogBadge');
+    if (!data) return;
+    if (secBadge && data.securityLoggingEnabled !== undefined) {
+      secBadge.className = `bin-status-pill ${data.securityLoggingEnabled ? 'on' : 'off'}`;
+      secBadge.textContent = `SECLOG: ${data.securityLoggingEnabled ? 'ON' : 'OFF'} (${data.securityCount || 0})`;
+    }
+    if (netBadge && data.networkLoggingEnabled !== undefined) {
+      netBadge.className = `bin-status-pill ${data.networkLoggingEnabled ? 'on' : 'off'}`;
+      netBadge.textContent = `NETLOG: ${data.networkLoggingEnabled ? 'ON' : 'OFF'} (${data.networkCount || 0})`;
+    }
+    if (!tbody) return;
+    const secEv = Array.isArray(data.securityEvents) ? data.securityEvents : [];
+    const netEv = Array.isArray(data.networkEvents) ? data.networkEvents : [];
+    const combined = secEv.concat(netEv).sort((a, b) => Number(b.timestampMs || 0) - Number(a.timestampMs || 0));
+    if (combined.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:10px;">No DPC audit events buffered yet (enable SecLog or NetLog).</td></tr>';
+      return;
+    }
+    tbody.innerHTML = combined.slice(0, 60).map(ev => {
+      const ts = ev.timestampMs ? new Date(ev.timestampMs).toLocaleTimeString() : '--';
+      const detail = ev.type === 'SECURITY'
+        ? `tag=${escapeHtml(String(ev.tag || ''))} ${escapeHtml(String(ev.data || ''))}`
+        : `${escapeHtml(ev.packageName || '')} -> ${escapeHtml(ev.host || ((ev.ip || '') + ':' + (ev.port || '')))}`;
+      return `<tr>
+        <td style="white-space:nowrap; font-size:0.65rem; color:#94a3b8;">${escapeHtml(ts)}</td>
+        <td><span class="badge-mini ${ev.type === 'SECURITY' ? 'danger' : 'info'}">${escapeHtml(ev.type || 'LOG')}</span></td>
+        <td style="font-size:0.67rem; color:#e2e8f0; word-break:break-word;">${detail}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function applyRootInterfaceFirewallInput() {
+    const pkg = ((document.getElementById('inpIfFwPkg') || {}).value || '').trim();
+    const bw = !!(document.getElementById('chkIfFwWifi') || {}).checked;
+    const bc = !!(document.getElementById('chkIfFwCellular') || {}).checked;
+    if (!pkg) { alert('Enter target package name.'); return; }
+    toggleRootInterfaceFirewall(pkg, -1, bw, bc);
+  }
+
+  function toggleRootInterfaceFirewall(pkg, uid, blockWifi, blockCellular) {
+    dispatchTargetOrGroupCommand('ROOT_INTERFACE_FIREWALL', {
+      actionType: 'SET',
+      packageName: pkg,
+      uid: uid,
+      blockWifi: !!blockWifi,
+      blockCellular: !!blockCellular
+    });
+  }
+
+  function renderIfFirewallRules(dev) {
+    const badge = document.getElementById('st_ifFirewallCount');
+    const chips = document.getElementById('ifFirewallRulesChips');
+    const rules = (dev && Array.isArray(dev.ifFirewallRules)) ? dev.ifFirewallRules : [];
+    const cnt = rules.length || (dev && dev.hardware && dev.hardware.ifFirewallRuleCount) || 0;
+    if (badge) {
+      badge.className = `bin-status-pill ${cnt > 0 ? 'on' : 'unk'}`;
+      badge.textContent = `RULES: ${cnt}`;
+    }
+    if (chips) {
+      chips.innerHTML = rules.length === 0
+        ? 'No per-interface rules active.'
+        : rules.map(r => {
+            const p = escapeHtml(r.packageName || ('UID ' + r.uid));
+            const flags = [r.blockWifi ? 'No-WiFi' : '', r.blockCellular ? 'No-Cell' : ''].filter(Boolean).join('+');
+            return `<span class="badge-mini danger" style="display:inline-flex; align-items:center; gap:4px;">${p} (${flags}) <a href="#" style="color:#fff;" onclick="event.preventDefault(); toggleRootInterfaceFirewall('${escapeHtml(r.packageName || '')}',${Number(r.uid || -1)},false,false)">&times;</a></span>`;
+          }).join(' ');
+    }
+  }
+
+  function applyChargeLimitCommand(enabled) {
+    const maxPct = parseInt((document.getElementById('inpChargeLimitPct') || {}).value || '80', 10);
+    dispatchTargetOrGroupCommand('SET_CHARGE_LIMIT', {
+      enabled: !!enabled,
+      maxPct: isNaN(maxPct) ? 80 : maxPct,
+      forceResume: !enabled
+    });
+  }
+
+  function renderBatteryChargeControlUi(data, hw) {
+    const pill = document.getElementById('st_chargeLimit');
+    const det = document.getElementById('st_batteryHealthSysfs');
+    const src = data || {};
+    const en = src.chargeLimitEnabled !== undefined ? !!src.chargeLimitEnabled : !!(hw && hw.chargeLimitEnabled);
+    const cap = src.chargeLimitMaxPct || (hw && hw.chargeLimitMaxPct) || 80;
+    const paused = src.chargingPausedByLimiter !== undefined ? !!src.chargingPausedByLimiter : !!(hw && hw.chargeLimitPaused);
+    if (pill) {
+      pill.className = `bin-status-pill ${en ? 'on' : 'off'}`;
+      pill.textContent = en ? (`CAP ${cap}%` + (paused ? ' PAUSED' : '')) : 'OFF';
+    }
+    if (det && data) {
+      const nodeTxt = data.controlNode ? data.controlNode.split('/').pop() : (data.controlSupported === false ? 'Unsupported Kernel' : '--');
+      const cyc = data.cycleCount ? `Cycles: ${data.cycleCount}` : '';
+      const hlth = data.estimatedHealthPct ? `Wear Health: ${data.estimatedHealthPct}%` : (data.sysfsHealth ? `Health: ${data.sysfsHealth}` : '');
+      det.textContent = `Node: ${nodeTxt}` + (cyc ? ' · ' + cyc : '') + (hlth ? ' · ' + hlth : '');
+    }
+  }
+
+  function switchDefaultDataSimCommand(slotIndex) {
+    dispatchTargetOrGroupCommand('SET_DEFAULT_DATA_SIM', { slotIndex: slotIndex });
+  }
+
+  function renderDefaultDataSimUi(data) {
+    const pill = document.getElementById('st_defaultDataSimStatus');
+    const det = document.getElementById('defaultDataSimDetails');
+    if (!data) return;
+    const sims = Array.isArray(data.sims) ? data.sims : [];
+    const activeSim = sims.find(s => s.isDefaultData || Number(s.subscriptionId) === Number(data.activeDefaultDataSubId));
+    if (pill) {
+      pill.className = `bin-status-pill ${activeSim ? 'on' : 'unk'}`;
+      pill.textContent = activeSim ? `SIM ${activeSim.slotNumber}: ${activeSim.carrierName || 'ACTIVE'}` : (data.message || 'CHECKED');
+    }
+    if (det) {
+      det.textContent = sims.length > 0
+        ? sims.map(s => `SIM ${s.slotNumber} (${s.carrierName || 'Empty'}, sub=${s.subscriptionId})${s.isDefaultData ? ' [ACTIVE]' : ''}`).join(' | ')
+        : (data.message || 'No active SIM subscriptions reported.');
+    }
+  }
+
+  function renderLocationIntegrityUi(data) {
+    const badge = document.getElementById('st_locIntegrityRisk');
+    const det = document.getElementById('locIntegrityDetails');
+    if (!data) return;
+    if (badge) {
+      const risk = data.riskLevel || (data.isMockLocationActive ? 'HIGH' : 'CLEAN');
+      badge.className = `bin-status-pill ${risk === 'CLEAN' ? 'on' : (risk === 'MEDIUM' ? 'unk' : 'off')}`;
+      badge.textContent = `RISK: ${risk}`;
+    }
+    if (det) {
+      const mockApps = Array.isArray(data.mockAllowedApps) ? data.mockAllowedApps : [];
+      const spoofPkgs = Array.isArray(data.spoofPackagesDetected) ? data.spoofPackagesDetected : [];
+      det.textContent = `${data.message || 'Checked'} · LastFixMock=${!!data.lastFixIsMock} · AppOps Mock=${mockApps.join(', ') || 'None'} · SpoofPkgs=${spoofPkgs.join(', ') || 'None'}`;
+    }
+  }
+
+  function updateVirtualDisplayUi(dev) {
+    const el = document.getElementById('hwVirtualDisplayVal');
+    if (!el || !dev) return;
+    const vd = dev.virtualDisplay || {};
+    const active = !!(dev.virtualDisplayActive || vd.virtualDisplayActive);
+    const cnt = Number(vd.virtualDisplayCount || 0);
+    el.textContent = active ? `ALERT: ${cnt} ACTIVE` : 'NONE (CLEAR)';
+    el.style.color = active ? '#f87171' : '#34d399';
   }
 
   function jumpToPackagePerms(pkg) {
@@ -20042,6 +20931,12 @@
       if (mv) mv.value = hw.mediaVolumePct;
       setTxt('lblMediaVolVal', `${hw.mediaVolumePct}%`);
     }
+    if (typeof renderBatteryChargeControlUi === 'function') {
+      renderBatteryChargeControlUi((devicesFleet[currentTargetImei] || {}).batterySysfs || null, hw);
+    }
+    if (typeof renderIfFirewallRules === 'function' && devicesFleet[currentTargetImei]) {
+      renderIfFirewallRules(devicesFleet[currentTargetImei]);
+    }
   }
 
   function updateMdmSuiteUi(dev, data) {
@@ -20052,42 +20947,47 @@
     const sdkTag = document.getElementById('badgeMdmSdkTag');
     const guardBanner = document.getElementById('rootModeGuardBanner');
 
-    const opMode = dev.operationMode || (dev.isDeviceOwner && dev.isRooted ? 'ROOT_HYBRID' : (dev.isDeviceOwner ? 'NON_ROOT_DPC' : (dev.isRooted && dev.isSystemPrivApp ? 'ROOT_PRIV_APP' : (dev.isRooted ? 'ROOT_ONLY' : (dev.isSystemPrivApp ? 'PRIV_APP' : 'STANDARD_ADMIN')))));
-    const isRoot = !!dev.isRooted;
+    const pt = resolveDevicePrivilegeTier(dev);
+    const opMode = pt.opMode;
+    const isRoot = pt.isRoot;
 
     if (modeEl) {
       if (opMode === 'ROOT_HYBRID') {
-        modeEl.textContent = '⚡ ROOT + DEVICE OWNER HYBRID';
+        modeEl.textContent = '⚡ ROOT + DPM HYBRID';
         modeEl.className = 'badge-mini purple';
       } else if (opMode === 'ROOT_PRIV_APP') {
-        modeEl.textContent = '⚡ ROOT + SYSTEM PRIV-APP (COEXISTING DO)';
+        modeEl.textContent = '⚡ ROOT + PRIV-APP (SU)';
         modeEl.className = 'badge-mini purple';
-      } else if (opMode === 'PRIV_APP') {
-        modeEl.textContent = '🛡️ SYSTEM PRIV-APP';
-        modeEl.className = 'badge-mini info';
-      } else if (opMode === 'NON_ROOT_DPC') {
-        modeEl.textContent = '🛡️ NON-ROOTED DPC';
-        modeEl.className = 'badge-mini success';
       } else if (opMode === 'ROOT_ONLY') {
-        modeEl.textContent = '⚡ ROOTED SUPERUSER';
+        modeEl.textContent = '⚡ ROOTED (DIRECT su)';
         modeEl.className = 'badge-mini warning';
-      } else {
-        modeEl.textContent = 'STANDARD ADMIN';
+      } else if (opMode === 'NON_ROOT_DPC' || pt.isDpc) {
+        modeEl.textContent = '🛡️ NON-ROOT DPM & MDM';
+        modeEl.className = 'badge-mini success';
+      } else if (pt.tierKey === 'ADMIN') {
+        modeEl.textContent = pt.isPrivApp ? '🔑 PRIV-APP + ADMIN' : '🔑 DEVICE ADMIN (NO DO)';
         modeEl.className = 'badge-mini info';
+      } else {
+        modeEl.textContent = pt.isPrivApp ? '📱 PRIV-APP BASIC' : '📱 BASIC APP (NO ADMIN/DO)';
+        modeEl.className = 'badge-mini warning';
       }
     }
-    if (modeTag) modeTag.innerHTML = `<i class="bi bi-diagram-3-fill"></i> Mode: ${opMode}`;
+    if (modeTag) modeTag.innerHTML = `<i class="bi bi-diagram-3-fill"></i> Tier: ${pt.shortBadge} (${opMode})`;
     if (rootStatusEl) {
-      rootStatusEl.className = `badge-mini ${isRoot ? 'success' : 'warning'}`;
-      rootStatusEl.innerHTML = `<i class="bi bi-cpu"></i> Root: ${isRoot ? 'ACTIVE (uid=0)' : 'NON-ROOTED'}`;
+      rootStatusEl.className = `badge-mini ${isRoot ? 'success' : (pt.isDpc ? 'info' : 'warning')}`;
+      rootStatusEl.innerHTML = `<i class="bi bi-cpu"></i> ${isRoot ? 'Root: ACTIVE (uid=0)' : (pt.isDpc ? 'Non-Root: DPM/DO' : (pt.isAdmin ? 'Non-Root: ADMIN' : 'Non-Root: BASIC'))}`;
     }
     if (guardBanner) {
-      guardBanner.style.background = isRoot ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)';
-      guardBanner.style.borderColor = isRoot ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)';
-      guardBanner.style.color = isRoot ? '#34d399' : '#fbbf24';
+      guardBanner.style.background = isRoot ? 'rgba(16, 185, 129, 0.1)' : (pt.isDpc ? 'rgba(56, 189, 248, 0.08)' : 'rgba(245, 158, 11, 0.1)');
+      guardBanner.style.borderColor = isRoot ? 'rgba(16, 185, 129, 0.35)' : (pt.isDpc ? 'rgba(56, 189, 248, 0.35)' : 'rgba(245, 158, 11, 0.35)');
+      guardBanner.style.color = isRoot ? '#34d399' : (pt.isDpc ? '#7dd3fc' : '#fbbf24');
       guardBanner.innerHTML = isRoot
-        ? '<i class="bi bi-check-circle-fill"></i> <span><strong>Root Mode Active (uid=0):</strong> All direct radio toggles, UID firewall, silent installs, input injection, and root shell controls are unlocked.</span>'
-        : '<i class="bi bi-info-circle-fill"></i> <span><strong>Non-Rooted Device:</strong> Mode 1 (Official Android Enterprise DPC) is active. Root-only actions require <code>su</code> and will return <code>DEVICE_NOT_ROOTED</code>.</span>';
+        ? '<i class="bi bi-check-circle-fill"></i> <span><strong>Rooted Device Active (uid=0):</strong> Direct <code>su</code> radio toggles, UID firewall, silent downgrade APK install/uninstall, OS UserRestrictions, input injection, processes &amp; root shell are unlocked without needing DPM.</span>'
+        : (pt.isDpc
+          ? '<i class="bi bi-shield-check"></i> <span><strong>Non-Rooted DPM &amp; MDM Active:</strong> Official Android Enterprise Device Owner policies work cleanly. Root-only hardware/modem/UID firewall &amp; shell actions require <code>su</code>.</span>'
+          : (pt.isAdmin
+            ? '<i class="bi bi-key-fill"></i> <span><strong>Device Admin Tier (No DO / Non-Root):</strong> Lock, Wipe, Camera Disable, Passcode &amp; Keyguard controls work. OS UserRestrictions &amp; Factory Reset Block require Non-Root Device Owner (<code>dpm set-device-owner</code>) or Root.</span>'
+            : '<i class="bi bi-phone"></i> <span><strong>Basic Tier (No Admin / No DO / No Root):</strong> GPS, Geofences, Siren, Alerts, Remote Overlay Lock &amp; Sensors active. Provision Device Admin, Device Owner (DPM), or Root (<code>su</code>) to unlock OS policies.</span>'));
     }
 
     const mdm = (data && data.mdm) ? data.mdm : (dev.mdm || {});
@@ -20276,6 +21176,14 @@
     if (hw) updateHardwareHud(hw);
     if (typeof syncAllDeviceSettingsUi === 'function') syncAllDeviceSettingsUi(dev, hw);
     if (typeof renderVersionControlPanel === 'function') renderVersionControlPanel();
+    if (typeof renderVpnPolicyChips === 'function') renderVpnPolicyChips(dev);
+    if (typeof syncAdminSecurityUi === 'function') syncAdminSecurityUi(dev);
+    if (typeof updateVirtualDisplayUi === 'function') updateVirtualDisplayUi(dev);
+    if (typeof renderIfFirewallRules === 'function') renderIfFirewallRules(dev);
+    const permBadge = document.getElementById('st_permittedInputAccessBadge');
+    if (permBadge) {
+      permBadge.textContent = `IME: ${mdm.permittedImeMode || 'ALL'} · A11Y: ${mdm.permittedA11yMode || 'ALL'}`;
+    }
 
     updateMdmBadge('badgeMdmUninstall', !!(rest.uninstallBlocked !== undefined ? rest.uninstallBlocked : dev.uninstallBlocked), (rest.uninstallBlocked !== undefined ? rest.uninstallBlocked : dev.uninstallBlocked) ? 'Uninstall: BLOCKED' : 'Uninstall: ALLOWED');
     updateMdmBadge('badgeMdmReset', !!(rest.factoryResetBlocked !== undefined ? rest.factoryResetBlocked : dev.factoryResetBlocked), (rest.factoryResetBlocked !== undefined ? rest.factoryResetBlocked : dev.factoryResetBlocked) ? 'Reset: BLOCKED' : 'Reset: ALLOWED');
@@ -20746,8 +21654,9 @@
     }
     const modeBadge = document.getElementById('infoPageModeBadge');
     if (modeBadge) {
-      const opMode = d ? (d.operationMode || (d.isDeviceOwner && d.isRooted ? 'ROOT_HYBRID' : (d.isDeviceOwner ? 'NON_ROOT_DPC' : (d.isRooted ? 'ROOT_ONLY' : 'ADMIN')))) : '--';
-      modeBadge.textContent = opMode;
+      const ptInfo = resolveDevicePrivilegeTier(d);
+      modeBadge.className = 'badge-mini ' + ptInfo.badgeClass;
+      modeBadge.textContent = d ? `${ptInfo.shortBadge} (${ptInfo.opMode})` : '--';
     }
     const ffInfo = d ? resolveDeviceFormFactor(d) : { badgeClass: 'ff-phone', emoji: '📱', badgeLabel: '--', isTv: false, isTablet: false, hasTelephony: true, hasBattery: true, hasCamera: true, hasGps: true, hasTouchscreen: true };
     const formBadge = document.getElementById('infoPageFormBadge');
@@ -20895,8 +21804,9 @@
         const rest = (d.mdm && d.mdm.restrictions) ? d.mdm.restrictions : {};
         const feats = d.features || {};
         const pills = [
-          { label: 'DPC Owner', on: !!d.isDeviceOwner },
-          { label: 'Rooted', on: !!d.isRooted },
+          { label: 'DPM / DO', on: !!d.isDeviceOwner },
+          { label: 'Device Admin', on: !!(d.isDeviceAdmin || d.isDeviceOwner) },
+          { label: 'Rooted (su)', on: !!d.isRooted },
           { label: 'Uninstall Block', on: !!(rest.uninstallBlocked !== undefined ? rest.uninstallBlocked : d.uninstallBlocked) },
           { label: 'Reset Block', on: !!(rest.factoryResetBlocked !== undefined ? rest.factoryResetBlocked : d.factoryResetBlocked) },
           { label: 'GPS Lock', on: !!(rest.gpsLockedOn !== undefined ? rest.gpsLockedOn : d.gpsLockedOn) },
@@ -21094,7 +22004,103 @@
     }
     const devScale = (tvDev && tvDev.uiScalePct !== undefined) ? tvDev.uiScalePct : 100;
     previewDeviceUiScale(devScale);
+    if (typeof renderTierComparisonMatrix === 'function') renderTierComparisonMatrix(tvDev);
     renderCentralBatchLogTable();
+  }
+
+  function renderNonRootTierGuidance(dev) {
+    const el = document.getElementById('nonRootTierGuidanceBanner');
+    if (!el) return;
+    if (!dev || dev.isRooted || dev.isDeviceOwner) {
+      el.style.display = 'none';
+      return;
+    }
+    const pt = resolveDevicePrivilegeTier(dev);
+    el.style.display = 'block';
+    if (pt.tierKey === 'ADMIN') {
+      el.style.background = 'rgba(56, 189, 248, 0.08)';
+      el.style.borderColor = 'rgba(56, 189, 248, 0.35)';
+      el.innerHTML = `<i class="bi bi-key-fill" style="color:#38bdf8;"></i> <strong>Active Tier: Device Admin (Non-Root, No DO)</strong> — Screen Lock, Camera Disable, Passcode &amp; Auto-Lock Timeout, Keyguard Feature Locks, Failed-Unlock Intruder Trap, Uninstall Lock (while Admin active) and Remote Wipe are enabled. OS Factory Reset Block, Safe Boot &amp; 40+ UserRestrictions require Non-Root DPM/MDM (<code>adb shell dpm set-device-owner com.simtool/.CompanyDeviceAdminReceiver</code>) or Root (<code>su</code>).`;
+    } else {
+      el.style.background = 'rgba(245, 158, 11, 0.08)';
+      el.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+      el.innerHTML = `<i class="bi bi-phone" style="color:#fbbf24;"></i> <strong>Active Tier: Basic App (No Admin / No DO / No Root)</strong> — Activate Company Device Admin for Lock/Wipe/Camera/Keyguard controls, provision Non-Root DPM/MDM (Device Owner) for enterprise OS lockdowns, or grant Magisk Superuser (<code>su</code>) on rooted phones.`;
+    }
+  }
+
+  function renderTierComparisonMatrix(dev) {
+    const grid = document.getElementById('tierComparisonMatrixGrid');
+    const badge = document.getElementById('matrixActiveTierBadge');
+    if (!grid) return;
+    const pt = resolveDevicePrivilegeTier(dev);
+    if (badge) {
+      badge.className = 'badge-mini ' + pt.badgeClass;
+      badge.textContent = dev ? `ACTIVE: ${pt.shortBadge}` : 'SELECT DEVICE';
+    }
+    const cols = [
+      {
+        key: 'ROOT',
+        title: '4. Rooted Device (su)',
+        color: '#d8b4fe',
+        items: [
+          'Direct su OS restrictions (No DPM needed)',
+          'Per-Interface Wi-Fi vs Cellular iptables Firewall',
+          'Battery Sysfs Charge Limiter, GPS Anti-Spoof & Data SIM Switch',
+          'RAT / LTE / 5G Band / PCI modem locking & Root Terminal'
+        ]
+      },
+      {
+        key: 'DPC',
+        title: '3. Non-Rooted DPM & MDM',
+        color: '#34d399',
+        items: [
+          'Official UserRestrictions (46+ incl. 2G/PrivateSpace 14–16)',
+          'Managed App Bundle Configs & IME / A11y Allowlists',
+          'Structured SecurityLog / NetworkLog & System Screenshots',
+          'Always-On VPN, Kiosk, FRP, OTA Policy & Auto-Grant'
+        ]
+      },
+      {
+        key: 'ADMIN',
+        title: '2. Device Admin (No DO)',
+        color: '#38bdf8',
+        items: [
+          'Instant Screen Lock (dpm.lockNow) & Remote Wipe',
+          'Admin Escalation: Auto-Lock Timeout, Max Wipe & Lock Cooldown',
+          'Camera Disable, Keyguard Feature Locks & Intruder Trap',
+          'Blocks Uninstall while Admin active (No Reset Block)'
+        ]
+      },
+      {
+        key: 'BASIC',
+        title: '1. Basic Standard App',
+        color: '#fbbf24',
+        items: [
+          'Per-App Split-Tunnel VPN Firewall (No Root/DO needed)',
+          'Daily App Screen-Time Stats & Virtual Display / Cast Guard',
+          'GPS Tracking, Geofences, Siren, Calls/SMS, Cam & Mic',
+          'Wi-Fi/BT/Hotspot/mDNS Info, Notifications & App Vault'
+        ]
+      }
+    ];
+    grid.innerHTML = cols.map(c => {
+      const isCur = dev && pt.tierKey === c.key;
+      const statusTag = isCur
+        ? '<span class="badge-mini success" style="font-size:0.55rem;">CURRENT</span>'
+        : ((c.key === 'BASIC' && dev) || (c.key === 'ADMIN' && pt.isAdmin) || (c.key === 'DPC' && pt.isDpc))
+          ? '<span class="badge-mini info" style="font-size:0.55rem;">INCLUDED</span>'
+          : '<span class="badge-mini warning" style="font-size:0.55rem;">LOCKED</span>';
+      return `
+        <div class="tier-matrix-col${isCur ? ' current-tier' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+            <strong style="color:${c.color};">${c.title}</strong>
+            ${statusTag}
+          </div>
+          <ul style="margin:0; padding-left:15px; font-size:0.64rem; line-height:1.4; color:#cbd5e1;">
+            ${c.items.map(it => `<li>${it}</li>`).join('')}
+          </ul>
+        </div>`;
+    }).join('');
   }
 
   function dispatchCentralCommand(action, extraParams = {}, needsConfirm = false) {
@@ -25282,7 +26288,8 @@
     const found = list.find(r => r && r.id === ruleId);
     if (found) {
       loadAutoRuleObjectIntoBuilder(found);
-      showAutoFeedback('Loaded rule into editor: ' + (found.name || ruleId), false);
+      toggleAutoPanelFullscreen('autoBuilderPanel', document.getElementById('btnAutoBuilderFullscreen'), true);
+      showAutoFeedback('Loaded rule into full-screen editor: ' + (found.name || ruleId), false);
     }
   }
 
@@ -25482,6 +26489,171 @@
     }
   }
 
+  function toggleAutoPanelFullscreen(panelId, btnEl, forceOpen) {
+    const panel = document.getElementById(panelId);
+    if (!panel || !panel.classList) return;
+    const isNowFs = (forceOpen === true)
+      ? true
+      : (forceOpen === false ? false : !panel.classList.contains('auto-panel-fullscreen'));
+    ['autoBuilderPanel', 'autoSimulatorPanel'].forEach(id => {
+      const p = document.getElementById(id);
+      if (p && p.classList) p.classList.remove('auto-panel-fullscreen');
+    });
+    const builderBtn = document.getElementById('btnAutoBuilderFullscreen');
+    const simBtn = document.getElementById('btnAutoSimFullscreen');
+    if (builderBtn) builderBtn.textContent = '⛶ Full Screen';
+    if (simBtn) simBtn.textContent = '⛶ Full Screen';
+    if (isNowFs) {
+      panel.classList.add('auto-panel-fullscreen');
+      if (btnEl) btnEl.textContent = '✕ Exit Full Screen';
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e && e.key === 'Escape') {
+      toggleAutoPanelFullscreen('autoBuilderPanel', null, false);
+    }
+  });
+
+  let pendingSimtoolPushToGroup = false;
+  let pendingSimtoolExportImei = null;
+
+  function openAdminPushSimtoolPicker(toSelectedFleet) {
+    pendingSimtoolPushToGroup = !!toSelectedFleet;
+    if (!currentTargetImei && !pendingSimtoolPushToGroup) {
+      if (typeof showActionResultToast === 'function') showActionResultToast('Select a device first', true);
+      return;
+    }
+    const inp = document.getElementById('inpPushSimtoolFile');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  }
+
+  function onAdminSimtoolFileSelected(inputEl) {
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+    const file = inputEl.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '').trim());
+        pushParsedSimtoolBundle(parsed, pendingSimtoolPushToGroup, file.name);
+      } catch (e) {
+        if (typeof showActionResultToast === 'function') showActionResultToast('Invalid setting.simtool JSON: ' + e.message, true);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function pushParsedSimtoolBundle(bundleObj, toGroup, sourceLabel) {
+    if (!bundleObj || typeof bundleObj !== 'object') return false;
+    if (toGroup && typeof dispatchTargetOrGroupCommand === 'function') {
+      dispatchTargetOrGroupCommand('IMPORT_SETTINGS_BUNDLE', { bundle: bundleObj });
+    } else {
+      publishRemoteCommand('IMPORT_SETTINGS_BUNDLE', { bundle: bundleObj });
+    }
+    if (typeof logTerminal === 'function') {
+      logTerminal('cmd', `[CLONE PUSH] Pushed ${sourceLabel || 'setting.simtool'} -> ${toGroup ? 'Selected Fleet' : currentTargetImei}`);
+    }
+    return true;
+  }
+
+  function pullDeviceSimtoolSettingsBundle() {
+    if (!currentTargetImei) {
+      if (typeof showActionResultToast === 'function') showActionResultToast('Select a device first', true);
+      return;
+    }
+    pendingSimtoolExportImei = currentTargetImei;
+    publishRemoteCommand('EXPORT_SETTINGS_BUNDLE', {});
+  }
+
+  function runLiveDiagnosticsCommand() {
+    if (!currentTargetImei) {
+      if (typeof showActionResultToast === 'function') showActionResultToast('Select a device first', true);
+      return;
+    }
+    publishRemoteCommand('RUN_LIVE_DIAGNOSTICS', { exerciseQueue: true });
+    if (typeof logTerminal === 'function') {
+      logTerminal('cmd', `[LIVE SELF-TEST] Running end-to-end 11-subsystem diagnostics on ${currentTargetImei}...`);
+    }
+  }
+
+  function handleLiveDiagnosticsAck(imei, action, data, isSuccess) {
+    const rep = (data && data.report) ? data.report : {};
+    const passCnt = Number(rep.passed || 0);
+    const warnCnt = Number(rep.warnings || 0);
+    const failCnt = Number(rep.failed || 0);
+    const variant = String(rep.buildVariant || '?').toUpperCase();
+    const ver = rep.versionName ? `${rep.versionName}(vc${rep.versionCode || '?'})` : '';
+    const durMs = Number(rep.durationMs || 0);
+    const header = `[LIVE TEST ${variant} ${ver}] PASS=${passCnt} WARN=${warnCnt} FAIL=${failCnt} (${durMs}ms) on ${imei}`;
+    if (typeof logTerminal === 'function') {
+      logTerminal(failCnt > 0 || !isSuccess ? 'err' : 'sys', header);
+      if (Array.isArray(rep.checks)) {
+        rep.checks.forEach(c => {
+          const st = c && c.status ? c.status : 'INFO';
+          const line = `  [${st}] ${c.id || ''}: ${c.details || ''}${c.error ? ' | ERR=' + c.error : ''}`;
+          logTerminal(st === 'FAIL' ? 'err' : (st === 'WARN' ? 'warn' : 'sys'), line);
+        });
+      }
+      if (Array.isArray(rep.capturedErrors) && rep.capturedErrors.length > 0) {
+        logTerminal('err', `  [CAPTURED ERRORS (${rep.capturedErrors.length})] ` + rep.capturedErrors.slice(-5).join(' || '));
+      }
+    }
+    if (typeof showActionResultToast === 'function') {
+      showActionResultToast(`${variant} Self-Test: ${passCnt} PASS, ${warnCnt} WARN, ${failCnt} FAIL`, failCnt > 0 || !isSuccess);
+    }
+  }
+
+  function clearDeviceAllSettingsCommand(toGroup) {
+    if (!currentTargetImei && !toGroup) {
+      if (typeof showActionResultToast === 'function') showActionResultToast('Select a device first', true);
+      return;
+    }
+    const msg = 'Clear all automation rules, geofences, setting locks, and MDM safety policies on '
+      + (toGroup ? 'target/selected devices' : currentTargetImei) + '?';
+    if (typeof confirm !== 'undefined' && !confirm(msg)) return;
+    if (toGroup && typeof dispatchTargetOrGroupCommand === 'function') {
+      dispatchTargetOrGroupCommand('CLEAR_ALL_SETTINGS', { clearMqtt: false });
+    } else {
+      publishRemoteCommand('CLEAR_ALL_SETTINGS', { clearMqtt: false });
+    }
+  }
+
+  function handleSettingsBundleAck(imei, action, data, isSuccess) {
+    if (action === 'CLEAR_ALL_SETTINGS' && isSuccess) {
+      automationRulesByDevice[imei] = Array.isArray(data && data.rules) ? data.rules : [];
+      if (data && data.summary && devicesFleet[imei]) {
+        devicesFleet[imei].automation = data.summary;
+      }
+      if (imei === currentTargetImei && activeRailPage === 'automation') renderAutomationPage(false);
+    } else if (action === 'IMPORT_SETTINGS_BUNDLE' && isSuccess) {
+      if (data && Array.isArray(data.rules)) {
+        automationRulesByDevice[imei] = data.rules;
+      }
+      if (data && data.summary && devicesFleet[imei]) {
+        devicesFleet[imei].automation = data.summary;
+      }
+      if (imei === currentTargetImei && activeRailPage === 'automation') renderAutomationPage(false);
+    } else if (action === 'EXPORT_SETTINGS_BUNDLE' && isSuccess && data && data.bundle) {
+      if (pendingSimtoolExportImei === imei && typeof Blob !== 'undefined' && typeof document !== 'undefined') {
+        pendingSimtoolExportImei = null;
+        try {
+          const blob = new Blob([JSON.stringify(data.bundle, null, 2)], { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = data.filename || 'setting.simtool';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (e) {}
+      }
+    }
+  }
+
   function renderAutomationPage(autoFetchIfEmpty) {
     ensureAutoBuilderInitialized();
     const editorHost = document.getElementById('autoBranchesEditor');
@@ -25518,7 +26690,7 @@
       if (!currentTargetImei) {
         listHost.innerHTML = '<div style="font-size:0.72rem; color:#94a3b8;">Select a device from the Fleet sidebar.</div>';
       } else if (rules.length === 0) {
-        listHost.innerHTML = '<div style="font-size:0.72rem; color:#94a3b8;">No synced rules cached yet. Click "Sync Rules" or create a rule with + New Rule.</div>';
+        listHost.innerHTML = '<div style="font-size:0.72rem; color:#94a3b8;">0 automation rules saved on device. Click + New Rule to create one.</div>';
       } else {
         listHost.innerHTML = rules.map(r => {
           const isEn = r.enabled !== false;
@@ -25541,7 +26713,7 @@
                 <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem;" onclick="toggleDeviceAutomationRuleFlag('${escJsArg(r.id)}', 'dryRun', ${!isDry})">${isDry ? 'Arm Live' : 'Set Dry-Run'}</button>
                 <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem;" onclick="runRemoteAutomationSimulation('${escJsArg(r.id)}')">▶ Test</button>
                 <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem;" onclick="editDeviceAutomationRule('${escJsArg(r.id)}')">Edit</button>
-                <button type="button" class="btn-ctrl btn-danger compact" style="font-size:0.62rem;" onclick="deleteDeviceAutomationRule('${escJsArg(r.id)}')">Delete</button>
+                <button type="button" class="btn-ctrl btn-danger compact" style="font-size:0.62rem;" onclick="deleteDeviceAutomationRule('${escJsArg(r.id)}')">🗑 Delete</button>
               </div>
             </div>
           `;
