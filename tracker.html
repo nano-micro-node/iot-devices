@@ -4307,6 +4307,12 @@
           <span class="rail-tooltip">Hotspot, Wi-Fi, BT &amp; mDNS</span>
         </button>
 
+        <button type="button" class="rail-btn" id="railBtnMcuBridge" onclick="switchRailPage('mcu')" aria-label="Microcontroller UART, Bluetooth and Audio Bridge">
+          <i class="bi bi-motherboard-fill"></i>
+          <span class="rail-badge empty" id="railBadgeMcu">OFF</span>
+          <span class="rail-tooltip">MCU / UART &amp; Audio Bridge</span>
+        </button>
+
         <button type="button" class="rail-btn" id="railBtnInfo" onclick="switchRailPage('info')" aria-label="Device and Fleet Info">
           <i class="bi bi-info-circle-fill"></i>
           <span class="rail-tooltip">Device &amp; Fleet Info Overview</span>
@@ -4773,6 +4779,74 @@
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="runLiveDiagnosticsCommand()" title="Run end-to-end non-destructive device control & error self-test on target device">
                   <i class="bi bi-heart-pulse"></i> Live Test
                 </button>
+              </div>
+            </div>
+            <div class="control-card" id="simtoolPresetsAndVaultCard" style="margin:0 0 12px; padding:10px 12px; background:#070d14; border-color:rgba(56,189,248,0.3);">
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                  <span style="font-size:0.78rem; font-weight:700; color:#e2e8f0;"><i class="bi bi-database-fill-lock" style="color:#38bdf8;"></i> setting.simtool Presets &amp; Local IndexedDB Vault</span>
+                  <span class="bin-status-pill unk" id="simtoolBundleStateBadge">setting.simtool: --</span>
+                  <span class="bin-status-pill off" id="simtoolVaultCountBadge">Vault: 0 Saved</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <button type="button" class="btn-ctrl btn-primary compact" onclick="applyPredefinedSimtoolPreset('DPC_MDM_SAFETY', false)" title="Apply predefined DPC / MDM Enterprise Safety setting.simtool preset & start admin services">
+                    <i class="bi bi-building-lock"></i> DPC / MDM Preset
+                  </button>
+                  <button type="button" class="btn-ctrl btn-warning compact" onclick="applyPredefinedSimtoolPreset('ROOT_FULL_SAFETY', false)" title="Apply predefined Root Device Safety & Watchdog setting.simtool preset & start admin services">
+                    <i class="bi bi-terminal-plus"></i> Root Device Preset
+                  </button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPredefinedSimtoolPreset('MICRO_GPS_FAST', false)" title="Push & activate small gps_fast.simtool micro preset alongside existing active setups">
+                    <i class="bi bi-plus-circle"></i> +GPS Micro
+                  </button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPredefinedSimtoolPreset('MICRO_SAFETY_GUARD', false)" title="Push & activate small safety_guard.simtool micro preset alongside existing active setups">
+                    <i class="bi bi-shield-plus"></i> +Safety Micro
+                  </button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPredefinedSimtoolPreset('MICRO_ROOT_WATCHDOG', false)" title="Push & activate small root_watchdog.simtool micro preset alongside existing active setups">
+                    <i class="bi bi-cpu"></i> +Root Micro
+                  </button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPredefinedSimtoolPreset('GPS_ONLY_BASELINE', false)" title="Reset target device to GPS-only + Boot Auto-Start empty baseline">
+                    <i class="bi bi-geo-alt"></i> GPS-Only Baseline
+                  </button>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <div style="font-size:0.68rem; color:#94a3b8;">
+                  Push multiple named <code>.simtool</code> macro files (multiple active simultaneously) or save verified settings locally in browser <strong>IndexedDB</strong> to apply anywhere instantly.
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <input type="text" id="inpSimtoolVaultLabel" class="form-control compact" style="width:190px;" placeholder="Vault / .simtool name (e.g. night_guard)">
+                  <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.66rem; color:#cbd5e1; margin:0; cursor:pointer;" title="Keep other active .simtool files running simultaneously">
+                    <input type="checkbox" id="chkSimtoolMultiActive" checked> Multi-Active
+                  </label>
+                  <button type="button" class="btn-ctrl btn-success compact" onclick="saveCurrentDeviceSimtoolToVault()" title="Export verified settings from current device and save in local IndexedDB">
+                    <i class="bi bi-bookmark-check-fill"></i> Save Device &rarr; IndexedDB
+                  </button>
+                  <button type="button" class="btn-ctrl btn-secondary compact" onclick="snapshotDeviceCurrentAsPreset()" title="Save device current configured settings as a named .simtool preset on the device">
+                    <i class="bi bi-hdd-stack-fill"></i> Save Device Current &rarr; .simtool
+                  </button>
+                  <input type="file" id="inpSaveSimtoolToVaultFile" accept=".simtool,.json,*/*" style="display:none" onchange="onAdminSaveFileToVaultSelected(this)">
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="openAdminSaveFileToVaultPicker()" title="Store a local .simtool file into browser IndexedDB Vault">
+                    <i class="bi bi-folder-plus"></i> Add File to Vault
+                  </button>
+                </div>
+              </div>
+              <div id="simtoolVaultList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:8px; margin-top:8px;">
+                <div style="font-size:0.7rem; color:#64748b; padding:6px 4px;">No saved setting.simtool profiles in local IndexedDB yet.</div>
+              </div>
+              <div style="border-top:1px solid rgba(56,189,248,0.18); margin-top:10px; padding-top:8px;">
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                    <span style="font-size:0.74rem; font-weight:700; color:#e2e8f0;"><i class="bi bi-layers-fill" style="color:#34d399;"></i> On-Device .simtool Setup Files (Active &amp; Inactive Macros)</span>
+                    <span class="bin-status-pill off" id="deviceSimtoolProfilesCountBadge">Device: 0 Active / 0 Total</span>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                    <button type="button" class="btn-ctrl btn-outline compact" onclick="refreshDeviceSimtoolProfilesCommand()" title="Refresh list of all .simtool setup files stored on the device"><i class="bi bi-arrow-repeat"></i> List .simtool Files</button>
+                    <button type="button" class="btn-ctrl btn-warning compact" onclick="deactivateAllDeviceSimtoolProfiles()" title="Set all .simtool setup files on device inactive"><i class="bi bi-pause-circle"></i> Deactivate All</button>
+                  </div>
+                </div>
+                <div id="deviceSimtoolProfilesList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:8px;">
+                  <div style="font-size:0.7rem; color:#64748b; padding:4px;">No named .simtool setup files on selected device yet. Push a micro/preset or click Save Device Current &rarr; .simtool.</div>
+                </div>
               </div>
             </div>
             <div class="mdm-bin-grid" id="featureTogglesGrid">
@@ -5693,19 +5767,41 @@
             </button>
           </div>
 
-          <div class="control-row" style="margin-bottom:8px;">
-            <input type="text" id="inputRemoteAppName" class="form-control compact" placeholder="Rename App (e.g. SIM Tool)">
+          <div class="control-row" style="margin-bottom:6px;">
+            <input type="text" id="inputRemoteAppName" class="form-control compact" placeholder="App Name (e.g. SIM Tool)" oninput="updateRemoteBrandPreview()">
             <button class="btn-ctrl btn-secondary" style="width:auto; padding:0 12px;" onclick="setAppNameCommand()">
               <i class="bi bi-pencil-fill"></i> Rename
             </button>
           </div>
 
-          <div class="control-row" style="margin-bottom:8px;">
-            <select id="selRemoteDisguise" class="form-control compact">
+          <div class="control-row" style="margin-bottom:6px;">
+            <select id="selRemoteDisguise" class="form-control compact" onchange="updateRemoteBrandPreview()">
               <!-- Populated dynamically via JS -->
             </select>
             <button class="btn-ctrl btn-secondary" style="width:auto; padding:0 12px;" onclick="setDisguiseCommand()">
-              <i class="bi bi-palette-fill"></i> Apply
+              <i class="bi bi-type"></i> Drawer
+            </button>
+          </div>
+
+          <div class="control-row" style="margin-bottom:6px;">
+            <select id="selRemoteAppIcon" class="form-control compact" onchange="updateRemoteBrandPreview()">
+              <!-- Populated dynamically via JS -->
+            </select>
+            <button class="btn-ctrl btn-secondary" style="width:auto; padding:0 12px;" onclick="setAppIconCommand()">
+              <i class="bi bi-app-indicator"></i> Icon
+            </button>
+          </div>
+
+          <div id="previewRemoteBrandBadge" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; margin-bottom:8px; border-radius:6px; background:rgba(15,23,42,0.72); border:1px solid rgba(56,189,248,0.25); font-size:0.7rem;">
+            <span style="color:#94a3b8;">Preview: SIM Tool</span>
+          </div>
+
+          <div class="btn-group-2" style="margin-bottom:8px;">
+            <button class="btn-ctrl btn-primary compact" onclick="setFullBrandingCommand()">
+              <i class="bi bi-stars"></i> Apply Name + Icon
+            </button>
+            <button class="btn-ctrl btn-outline compact" onclick="pinShortcutCommand()">
+              <i class="bi bi-pin-angle-fill"></i> Pin Custom Shortcut
             </button>
           </div>
 
@@ -5758,6 +5854,10 @@
             <div>
               <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Launcher Drawer Disguise</label>
               <select id="selAppCfgLauncherName" class="form-control compact" onchange="markAppCfgDirty(this.id)"></select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Launcher App Icon</label>
+              <select id="selAppCfgLauncherIcon" class="form-control compact" onchange="markAppCfgDirty(this.id)"></select>
             </div>
             <div>
               <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Launcher Icon Visibility</label>
@@ -5828,6 +5928,59 @@
             <div>
               <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Active Data Topic</label>
               <input type="text" id="inpAppCfgTopic" class="form-control compact" readonly style="opacity:0.75; font-family:monospace; font-size:0.66rem;" placeholder="user/gps/ID/data">
+            </div>
+          </div>
+
+          <!-- Group 4: MCU UART, Audio Modem & mDNS Defaults -->
+          <div class="mdm-sub-heading"><i class="bi bi-motherboard"></i> UART Baud, TRRS Audio &amp; mDNS Defaults</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Default MCU Transport</label>
+              <select id="selAppCfgMcuTransport" class="form-control compact" onchange="markAppCfgDirty(this.id)">
+                <option value="USB_UART">USB-to-UART OTG</option>
+                <option value="USB_AOA">USB Open Accessory (No-OTG Host MCU)</option>
+                <option value="BT_SPP">Bluetooth Classic SPP</option>
+                <option value="BLE_UART">BLE UART (NUS/HM-10)</option>
+                <option value="AUDIO_DTMF">3.5mm TRRS DTMF</option>
+                <option value="AUDIO_FSK">3.5mm TRRS FSK</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">UART Baud Rate (bps)</label>
+              <select id="selAppCfgMcuBaud" class="form-control compact" onchange="markAppCfgDirty(this.id)">
+                <option value="300">300 bps</option>
+                <option value="1200">1200 bps</option>
+                <option value="2400">2400 bps</option>
+                <option value="4800">4800 bps</option>
+                <option value="9600">9600 bps (Arduino)</option>
+                <option value="19200">19200 bps</option>
+                <option value="38400">38400 bps</option>
+                <option value="57600">57600 bps</option>
+                <option value="115200">115200 bps (ESP32)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Auto-Baud Check (@PING/@OK)</label>
+              <select id="selAppCfgMcuAutoBaud" class="form-control compact" onchange="markAppCfgDirty(this.id)">
+                <option value="true">Enabled (&gt;10 Mismatch)</option>
+                <option value="false">Disabled (Manual)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">TRRS Audio Gain Cap (10–85%)</label>
+              <input type="number" id="inpAppCfgMcuAudioGain" class="form-control compact" min="10" max="85" placeholder="75" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Audio FSK Baud (bps)</label>
+              <select id="selAppCfgMcuFskBaud" class="form-control compact" onchange="markAppCfgDirty(this.id)">
+                <option value="300">300 bps</option>
+                <option value="600">600 bps</option>
+                <option value="1200">1200 bps</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">mDNS Scan Type</label>
+              <input type="text" id="inpAppCfgMdnsScanType" class="form-control compact" placeholder="_node._tcp.local" oninput="markAppCfgDirty(this.id)">
             </div>
           </div>
 
@@ -6116,8 +6269,17 @@
                 <button type="button" class="btn-ctrl btn-secondary compact" data-cap="DPC_OR_ROOT" onclick="dispatchCentralCommand('REBOOT', {}, true)"><i class="bi bi-arrow-clockwise"></i> DPC / Root Reboot</button>
                 <button type="button" class="btn-ctrl btn-danger compact" data-cap="DPC" onclick="confirmReleaseDeviceOwner()"><i class="bi bi-box-arrow-right"></i> Release DPC</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="switchRailPage('features')"><i class="bi bi-sliders"></i> App Settings</button>
-                <button type="button" class="btn-ctrl btn-primary compact" onclick="openAdminPushSimtoolPicker(true)"><i class="bi bi-file-earmark-arrow-up-fill"></i> Push setting.simtool</button>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="applyPredefinedSimtoolPreset('DPC_MDM_SAFETY', true)"><i class="bi bi-building-lock"></i> DPC/MDM Preset</button>
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="applyPredefinedSimtoolPreset('ROOT_FULL_SAFETY', true)"><i class="bi bi-terminal-plus"></i> Root Device Preset</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="saveCurrentDeviceSimtoolToVault()"><i class="bi bi-database-add"></i> Save &rarr; IndexedDB</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="openAdminPushSimtoolPicker(true)"><i class="bi bi-file-earmark-arrow-up-fill"></i> Push setting.simtool</button>
                 <button type="button" class="btn-ctrl btn-danger compact" onclick="clearDeviceAllSettingsCommand(true)"><i class="bi bi-trash3-fill"></i> Clear Settings</button>
+                <div style="grid-column:span 2; display:flex; gap:6px; align-items:center; margin-top:2px;">
+                  <select id="selOverviewSimtoolVault" class="form-control compact" style="flex:1;">
+                    <option value="">IndexedDB Vault (No saved profiles)</option>
+                  </select>
+                  <button type="button" class="btn-ctrl btn-primary compact" onclick="applySelectedOverviewVaultPreset(true)"><i class="bi bi-lightning-fill"></i> Instant Apply</button>
+                </div>
               </div>
             </div>
 
@@ -7102,6 +7264,7 @@
                     <option value="NETWORK_CHANGED">NETWORK_CHANGED</option>
                     <option value="ACTIVITY_CHANGED">ACTIVITY_CHANGED</option>
                     <option value="GEOFENCE_TRANSITION">GEOFENCE_TRANSITION</option>
+                    <option value="MCU_DATA_RECEIVED">MCU_DATA_RECEIVED</option>
                     <option value="TIME_TICK">TIME_TICK</option>
                     <option value="ANY">ANY</option>
                   </select>
@@ -7197,6 +7360,7 @@
                     <option value="NETWORK_CHANGED">NETWORK_CHANGED</option>
                     <option value="ACTIVITY_CHANGED">ACTIVITY_CHANGED</option>
                     <option value="GEOFENCE_TRANSITION">GEOFENCE_TRANSITION</option>
+                    <option value="MCU_DATA_RECEIVED">MCU_DATA_RECEIVED</option>
                     <option value="TIME_TICK">TIME_TICK</option>
                   </select>
                 </div>
@@ -7755,6 +7919,7 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <select id="selMdnsBrowseType" class="form-control compact" style="flex:1; min-width:140px;">
                   <option value="_services._dns-sd._udp.">All Services (_services._dns-sd._udp.)</option>
+                  <option value="_node._tcp.local">Node Devices (_node._tcp.local)</option>
                   <option value="_mqtt._tcp.">MQTT Brokers (_mqtt._tcp.)</option>
                   <option value="_simtool._tcp.">SIM Tool Nodes (_simtool._tcp.)</option>
                   <option value="_http._tcp.">HTTP Servers (_http._tcp.)</option>
@@ -7763,31 +7928,56 @@
                   <option value="_adb-tls-connect._tcp.">ADB Wireless (_adb-tls-connect._tcp.)</option>
                   <option value="_googlecast._tcp.">Google Cast / TV (_googlecast._tcp.)</option>
                 </select>
-                <input type="text" id="inpMdnsCustomType" class="form-control compact" style="max-width:140px;" placeholder="Custom _svc._tcp.">
+                <input type="text" id="inpMdnsCustomType" class="form-control compact" style="max-width:145px;" placeholder="e.g. _node._tcp.local">
                 <button type="button" class="btn-ctrl btn-primary compact" onclick="discoverMdnsServicesCommand()"><i class="bi bi-search"></i> Scan LAN</button>
               </div>
             </div>
             <div style="background:rgba(15,23,42,0.45); border:1px solid rgba(16,185,129,0.22); border-radius:10px; padding:8px;">
               <div style="font-size:0.72rem; font-weight:700; color:#6ee7b7; margin-bottom:6px;"><i class="bi bi-diagram-3"></i> Resolve .local Hostname &amp; System Info</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <input type="text" id="inpMdnsResolveHost" class="form-control compact" style="flex:1; min-width:150px;" placeholder="e.g. mqtt-broker.local">
+                <input type="text" id="inpMdnsResolveHost" class="form-control compact" style="flex:1; min-width:140px;" placeholder="e.g. node1.local">
                 <button type="button" class="btn-ctrl btn-success compact" onclick="resolveMdnsHostCommand()"><i class="bi bi-compass"></i> Resolve</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="prefillHttpFromResolve()" title="Use resolved IP in HTTP Client"><i class="bi bi-globe2"></i> HTTP</button>
                 <span class="badge-mini info" id="lblMdnsResolveResult">--</span>
               </div>
             </div>
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0 4px;">
-            <span style="font-size:0.74rem; font-weight:700; color:#bae6fd;"><i class="bi bi-list-ul"></i> Discovered LAN mDNS Services (<span id="lblMdnsDiscoveredCount">0</span>)</span>
+            <span style="font-size:0.74rem; font-weight:700; color:#bae6fd;"><i class="bi bi-list-ul"></i> Discovered LAN mDNS Devices &amp; Services (<span id="lblMdnsDiscoveredCount">0</span>)</span>
             <span style="font-size:0.65rem; color:#94a3b8;" id="lblMdnsLastScanMeta">Not scanned yet</span>
           </div>
           <div class="mdm-table-scroll" style="max-height:190px; margin-bottom:10px;">
             <table class="perm-table" style="margin:0;">
-              <thead><tr><th>Service Name &amp; Type</th><th>Resolved Host / IP : Port</th><th>TXT Attributes</th><th style="text-align:right;">Actions</th></tr></thead>
+              <thead><tr><th>Service Name &amp; Type</th><th>Resolved IP : Port</th><th>TXT Records (Data)</th><th style="text-align:right;">Actions</th></tr></thead>
               <tbody id="mdnsDiscoveredTableBody">
-                <tr><td colspan="4" style="text-align:center; color:#94a3b8;">Click "Scan LAN" to discover mDNS services via Android NsdManager &amp; multicast UDP 5353.</td></tr>
+                <tr><td colspan="4" style="text-align:center; color:#94a3b8;">Click "Scan LAN" to discover mDNS devices (e.g. _node._tcp.local) &amp; TXT records.</td></tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Row 2B: Device LAN HTTP Client (Send HTTP Requests to Discovered mDNS IP / Router IP via Device) -->
+          <div style="background:rgba(15,23,42,0.52); border:1px solid rgba(56,189,248,0.28); border-radius:10px; padding:9px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:0.76rem; font-weight:800; color:#7dd3fc;"><i class="bi bi-globe2"></i> LAN HTTP Client (Device &rarr; Home Router IP / mDNS Host)</span>
+              <span class="badge-mini info" id="lblMdnsHttpStatusBadge">IDLE</span>
+            </div>
+            <div style="display:grid; grid-template-columns:110px 1fr auto; gap:6px; align-items:center; margin-bottom:6px;">
+              <select id="selMdnsHttpMethod" class="form-control compact">
+                <option value="GET" selected>GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+                <option value="HEAD">HEAD</option>
+              </select>
+              <input type="text" id="inpMdnsHttpUrl" class="form-control compact" placeholder="http://192.168.1.50:8080/status or http://node1.local/">
+              <button type="button" class="btn-ctrl btn-primary compact" id="btnMdnsSendHttp" onclick="sendLanHttpRequestCommand()"><i class="bi bi-send"></i> Send HTTP Request</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px; margin-bottom:6px;">
+              <input type="text" id="inpMdnsHttpHeaders" class="form-control compact" placeholder='Optional headers JSON/lines (e.g. {"Authorization":"Bearer ..."})'>
+              <input type="text" id="inpMdnsHttpBody" class="form-control compact" placeholder='Optional POST/PUT body (e.g. {"led":1})'>
+            </div>
+            <div id="preMdnsHttpResponse" style="font-family:monospace; font-size:0.65rem; color:#cbd5e1; background:#030712; border-radius:6px; padding:7px; max-height:140px; overflow-y:auto; white-space:pre-wrap; border:1px solid rgba(255,255,255,0.06);">Click "HTTP Req" on a discovered mDNS device or enter a router IP/URL and click Send HTTP Request.</div>
           </div>
 
           <!-- Row 3: Advertise Custom mDNS Service (SQLite Persistent) -->
@@ -7836,6 +8026,366 @@
             <div id="lblMdnsDiagOutput" style="font-size:0.65rem; font-family:monospace; color:#94a3b8; max-height:64px; overflow-y:auto; white-space:pre-wrap; padding-top:4px; border-top:1px solid rgba(255,255,255,0.06);">
               mDNS Diagnostics: Ready
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAIL PAGE: MICROCONTROLLER UART, BLUETOOTH & 3.5MM AUDIO BRIDGE -->
+      <div id="panePageMcuBridge" class="rail-custom-page" style="display:none; margin-bottom:14px;">
+        <div class="control-card" style="border-color:rgba(56,189,248,0.42); margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+            <div>
+              <div style="font-size:1rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <i class="bi bi-motherboard-fill" style="color:#38bdf8;"></i>
+                <span>Microcontroller UART &amp; Audio-Tone Bridge Control</span>
+                <span class="badge-mini info" id="mcuPageStatusBadge">IDLE</span>
+              </div>
+              <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">
+                Device: <strong id="mcuPageTargetLabel" style="color:#38bdf8;">--</strong> &bull;
+                <span id="mcuPageStatsLabel">RX: 0B (0 frames) &bull; TX: 0B (0 frames)</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="refreshMcuBridgeStatusCommand()"><i class="bi bi-arrow-repeat"></i> Status</button>
+              <button type="button" class="btn-ctrl btn-primary compact" onclick="scanMcuTransportsCommand(false)"><i class="bi bi-search"></i> Scan USB &amp; Audio</button>
+              <button type="button" class="btn-ctrl btn-danger compact" onclick="disconnectMcuBridgeCommand()"><i class="bi bi-plug"></i> Disconnect</button>
+            </div>
+          </div>
+
+          <div class="left-filter-pills" style="margin:0;">
+            <button type="button" class="left-filter-pill active" id="mcuTabAll" onclick="setMcuBridgeSectionTab('ALL')">All Transports</button>
+            <button type="button" class="left-filter-pill" id="mcuTabUsb" onclick="setMcuBridgeSectionTab('USB_UART')">USB OTG / AOA</button>
+            <button type="button" class="left-filter-pill" id="mcuTabBt" onclick="setMcuBridgeSectionTab('BT_UART')">BT SPP / BLE UART</button>
+            <button type="button" class="left-filter-pill" id="mcuTabDtmf" onclick="setMcuBridgeSectionTab('AUDIO_DTMF')">3.5mm Audio DTMF</button>
+            <button type="button" class="left-filter-pill" id="mcuTabFsk" onclick="setMcuBridgeSectionTab('AUDIO_FSK')">3.5mm Audio FSK</button>
+          </div>
+        </div>
+
+        <!-- PANEL 1: WIRED USB-TO-UART BRIDGE (OTG / USB-C + NON-OTG AOA) -->
+        <div class="control-card" id="mcuCardUsb" style="border-color:rgba(16,185,129,0.35); margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="font-size:0.88rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <i class="bi bi-usb-symbol" style="color:#34d399;"></i> Wired USB Bridge (OTG UART + Non-OTG USB AOA Host-MCU)
+              <span class="badge-mini info" id="mcuUsbHostBadge">USB Host: --</span>
+              <span class="badge-mini info" id="mcuUsbAoaBadge">USB AOA: --</span>
+              <span class="badge-mini info" id="mcuAutoBaudStatusBadge">Auto-Baud: READY (0/10 mismatch)</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="requestMcuUsbPermissionCommand()"><i class="bi bi-shield-check"></i> USB OTG Perm</button>
+              <button type="button" class="btn-ctrl btn-outline compact" id="btnMcuRequestAoaPerm" onclick="requestMcuUsbAoaPermissionCommand()"><i class="bi bi-usb-drive"></i> AOA Perm</button>
+              <button type="button" class="btn-ctrl btn-warning compact" id="btnMcuAutoBaud" onclick="autoCheckMcuBaudCommand()"><i class="bi bi-speedometer2"></i> Auto-Baud Check (@OK)</button>
+              <button type="button" class="btn-ctrl btn-success compact" onclick="connectMcuUsbUartCommand()"><i class="bi bi-plug-fill"></i> Connect USB-UART</button>
+              <button type="button" class="btn-ctrl btn-primary compact" id="btnMcuConnectAoa" onclick="connectMcuUsbAoaCommand()"><i class="bi bi-usb-plug-fill"></i> Connect AOA (No-OTG)</button>
+            </div>
+          </div>
+          <div style="font-size:0.68rem; color:#94a3b8; margin-bottom:7px;">
+            <strong>No OTG on old phones?</strong> Plug a USB-Host MCU (<strong>ESP32-S2/S3</strong>, <strong>STM32 USB Host</strong>, <strong>RP2040 PIO-USB</strong>, or <strong>Arduino + MAX3421E</strong>) using Android Open Accessory (<code>USB_AOA</code>) — works without USB OTG or Root.
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:9px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Target Device / TTY (optional)</label>
+              <input type="text" id="inpMcuUsbTarget" class="form-control compact" placeholder="Auto or /dev/ttyUSB0">
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Arduino Common Baud Rate</label>
+              <select id="selMcuBaud" class="form-control compact">
+                <option value="300">300 bps</option>
+                <option value="1200">1200 bps</option>
+                <option value="2400">2400 bps</option>
+                <option value="4800">4800 bps</option>
+                <option value="9600">9600 bps (Arduino Default)</option>
+                <option value="19200">19200 bps</option>
+                <option value="38400">38400 bps</option>
+                <option value="57600">57600 bps</option>
+                <option value="115200" selected>115200 bps (ESP32 / Fast)</option>
+                <option value="230400">230400 bps</option>
+                <option value="460800">460800 bps</option>
+                <option value="921600">921600 bps</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Frame (Data / Parity / Stop)</label>
+              <select id="selMcuSerialFrame" class="form-control compact">
+                <option value="8N1" selected>8N1 (Standard)</option>
+                <option value="8E1">8E1 (Even)</option>
+                <option value="8O1">8O1 (Odd)</option>
+                <option value="8N2">8N2 (2 Stop)</option>
+                <option value="7E1">7E1</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Line Ending</label>
+              <select id="selMcuLineEnding" class="form-control compact">
+                <option value="LF" selected>\n (LF)</option>
+                <option value="CRLF">\r\n (CRLF)</option>
+                <option value="CR">\r (CR)</option>
+                <option value="NONE">Raw (None)</option>
+              </select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px; justify-content:center; font-size:0.68rem; color:#cbd5e1;">
+              <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkMcuDtr" checked> Assert DTR</label>
+              <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkMcuRts" checked> Assert RTS</label>
+            </div>
+          </div>
+
+          <div class="mdm-table-scroll" style="max-height:150px;">
+            <table class="perm-table" style="margin:0;">
+              <thead><tr><th>Device / AOA Accessory</th><th>VID:PID / Manufacturer</th><th>Driver / Mode</th><th>Permission</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody id="mcuUsbDevicesBody">
+                <tr><td colspan="5" style="text-align:center; color:#94a3b8;">Click "Scan USB &amp; Audio" to list OTG USB-to-UART bridges, Non-OTG USB AOA accessories &amp; Root TTYs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PANEL 2: WIRELESS UART (BLUETOOTH CLASSIC SPP & BLE UART) -->
+        <div class="control-card" id="mcuCardBt" style="border-color:rgba(168,85,247,0.35); margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="font-size:0.88rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:7px;">
+              <i class="bi bi-bluetooth" style="color:#a855f7;"></i> Wireless UART (BT Classic SPP RFCOMM &amp; BLE NUS / HM-10)
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="scanMcuTransportsCommand(true)"><i class="bi bi-search"></i> Scan BT + BLE</button>
+              <button type="button" class="btn-ctrl btn-primary compact" onclick="connectMcuBtUartCommand()"><i class="bi bi-link-45deg"></i> Connect Wireless UART</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:9px;">
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Bluetooth MAC Address</label>
+              <input type="text" id="inpMcuBtAddr" class="form-control compact" style="font-family:monospace;" placeholder="AA:BB:CC:11:22:33">
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Wireless Mode</label>
+              <select id="selMcuBtMode" class="form-control compact">
+                <option value="BLE_UART" selected>BLE UART (GATT TX/RX)</option>
+                <option value="BT_SPP">BT Classic SPP (HC-05 / RFCOMM)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">BLE UART Profile Preset</label>
+              <select id="selMcuBlePreset" class="form-control compact">
+                <option value="AUTO" selected>Auto-Detect (NUS / HM-10 / GATT)</option>
+                <option value="NUS">Nordic UART Service (6E400001)</option>
+                <option value="HM10">HM-10 / JDY (FFE0 / FFE1)</option>
+                <option value="MICROCHIP">Microchip RN487x (49535343)</option>
+                <option value="CUSTOM">Custom Service / Char UUIDs</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Custom Write / Notify UUID (optional)</label>
+              <input type="text" id="inpMcuBleCustomWrite" class="form-control compact" style="font-family:monospace;" placeholder="Optional write UUID">
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: 3.5MM TRRS / USB-C AUDIO JACK MODEMS (DTMF & FSK) -->
+        <div class="control-card" id="mcuCardAudio" style="border-color:rgba(245,158,11,0.38); margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="font-size:0.88rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <i class="bi bi-earbuds" style="color:#fbbf24;"></i> 3.5mm TRRS / USB-C Audio Jack Bridge (DTMF &amp; FSK)
+              <span class="badge-mini info" id="mcuAudioPathBadge">Path: --</span>
+              <span class="badge-mini info" id="mcuAudioRxBadge">RX: OFF</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ctrl btn-success compact" onclick="startMcuAudioRxCommand('AUDIO_FSK')"><i class="bi bi-mic-fill"></i> Listen FSK RX</button>
+              <button type="button" class="btn-ctrl btn-secondary compact" onclick="startMcuAudioRxCommand('AUDIO_DTMF')"><i class="bi bi-mic"></i> Listen DTMF RX</button>
+              <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="stopMcuAudioRxCommand()">Stop Audio RX</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.28); border-radius:8px; padding:8px 10px; font-size:0.69rem; color:#fde68a; margin-bottom:10px;">
+            <strong><i class="bi bi-exclamation-triangle-fill"></i> Hardware Safety Notice:</strong>
+            Mobile audio jacks are AC-coupled &amp; voice-band limited (300&ndash;3400 Hz) &mdash; never apply raw TTL DC directly.
+            Check <strong>CTIA</strong> (Sleeve=Mic, Ring2=GND) vs <strong>OMTP</strong> pinout, use AC coupling (1&ndash;10 &micro;F) + resistive voltage divider (&le; 30&ndash;50 mVpp into mic line), or a USB-C audio adapter if 3.5mm is absent.
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:9px; margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Output Channel Routing</label>
+              <select id="selMcuAudioChannel" class="form-control compact">
+                <option value="MONO" selected>MONO (L + R)</option>
+                <option value="LEFT">LEFT Tip Only</option>
+                <option value="RIGHT">RIGHT Ring1 Only</option>
+                <option value="DIFF_LR">DIFF_LR (Anti-Phase L/-L)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Safe Output Gain (% &le; 85)</label>
+              <input type="number" id="inpMcuAudioGain" class="form-control compact" value="75" min="5" max="85">
+            </div>
+            <div>
+              <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Sample Rate</label>
+              <select id="selMcuAudioSr" class="form-control compact">
+                <option value="16000" selected>16000 Hz</option>
+                <option value="48000">48000 Hz</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap:10px;">
+            <!-- DTMF (MT8870) -->
+            <div id="mcuSubCardDtmf" style="background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
+              <div style="font-size:0.78rem; font-weight:800; color:#fbbf24; margin-bottom:6px;">
+                <i class="bi bi-grid-3x3-gap-fill"></i> DTMF Signaling (MT8870 / ITU-T Q.23)
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin-bottom:8px;">
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('1')">1</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('2')">2</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('3')">3</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="appendMcuDtmfKey('A')">A</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('4')">4</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('5')">5</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('6')">6</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="appendMcuDtmfKey('B')">B</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('7')">7</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('8')">8</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('9')">9</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="appendMcuDtmfKey('C')">C</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('*')">*</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('0')">0</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="appendMcuDtmfKey('#')">#</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="appendMcuDtmfKey('D')">D</button>
+              </div>
+              <div style="display:flex; gap:6px; margin-bottom:6px;">
+                <input type="text" id="inpMcuDtmfSeq" class="form-control compact" style="font-family:monospace;" placeholder="e.g. *21# or ASCII payload">
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="sendMcuDtmfCommand()"><i class="bi bi-volume-up-fill"></i> Send DTMF</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:0.66rem; color:#cbd5e1;">
+                <label>Tone ms <input type="number" id="inpMcuDtmfToneMs" class="form-control compact" style="width:60px; display:inline-block;" value="80" min="40" max="500"></label>
+                <label>Pause ms <input type="number" id="inpMcuDtmfPauseMs" class="form-control compact" style="width:60px; display:inline-block;" value="60" min="40" max="500"></label>
+                <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkMcuDtmfPacket"> Framed Hex Packet (*..#)</label>
+              </div>
+            </div>
+
+            <!-- FSK / Audio-UART -->
+            <div id="mcuSubCardFsk" style="background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
+              <div style="font-size:0.78rem; font-weight:800; color:#38bdf8; margin-bottom:6px;">
+                <i class="bi bi-activity"></i> FSK / Audio-UART Modem (Bell-202 Voice-Band)
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+                <div>
+                  <label style="font-size:0.62rem; color:#94a3b8; display:block;">FSK Bitrate</label>
+                  <select id="selMcuFskBps" class="form-control compact">
+                    <option value="300" selected>300 bps (Reliable)</option>
+                    <option value="600">600 bps</option>
+                    <option value="1200">1200 bps (Fast)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.62rem; color:#94a3b8; display:block;">FSK Mode</label>
+                  <select id="selMcuFskMode" class="form-control compact">
+                    <option value="UART_8N1" selected>UART 8N1 Audio-FSK</option>
+                    <option value="PACKET">Sync Packet + CRC-16</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.62rem; color:#94a3b8; display:block;">Mark (1) Freq Hz</label>
+                  <input type="number" id="inpMcuFskMarkHz" class="form-control compact" value="1200" min="350" max="3400">
+                </div>
+                <div>
+                  <label style="font-size:0.62rem; color:#94a3b8; display:block;">Space (0) Freq Hz</label>
+                  <input type="number" id="inpMcuFskSpaceHz" class="form-control compact" value="2200" min="350" max="3400">
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="inpMcuFskData" class="form-control compact" style="font-family:monospace;" placeholder="Payload e.g. @DWRITE 2 1">
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="sendMcuFskCommand()"><i class="bi bi-soundwave"></i> Send FSK</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 4: STRUCTURED GPIO / PWM / ADC CONTROLS & LIVE SERIAL TERMINAL -->
+        <div class="control-card" id="mcuCardTerminal" style="border-color:rgba(56,189,248,0.35);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="font-size:0.88rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:7px;">
+              <i class="bi bi-terminal-fill" style="color:#38bdf8;"></i> Bi-Directional Bridge Terminal &amp; Quick MCU GPIO / PWM / ADC
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="saveMcuProfileCommand()"><i class="bi bi-bookmark-plus"></i> Save Profile</button>
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="fetchMcuLogsCommand()"><i class="bi bi-clock-history"></i> Sync DB Logs</button>
+              <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="clearMcuLogsCommand()">Clear Logs</button>
+            </div>
+          </div>
+
+          <!-- Quick Structured Command -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(115px, 1fr)); gap:6px; background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.62rem; color:#94a3b8; display:block;">MCU Operation</label>
+              <select id="selMcuCmdOp" class="form-control compact">
+                <option value="DIGITAL_WRITE" selected>DIGITAL_WRITE</option>
+                <option value="DIGITAL_READ">DIGITAL_READ</option>
+                <option value="PWM_WRITE">PWM_WRITE</option>
+                <option value="ANALOG_READ">ANALOG_READ</option>
+                <option value="PIN_MODE">PIN_MODE</option>
+                <option value="I2C_SCAN">I2C_SCAN</option>
+                <option value="STATUS">STATUS</option>
+                <option value="PING">PING</option>
+                <option value="REBOOT">REBOOT</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.62rem; color:#94a3b8; display:block;">Pin #</label>
+              <input type="number" id="inpMcuCmdPin" class="form-control compact" value="2" min="0" max="99">
+            </div>
+            <div>
+              <label style="font-size:0.62rem; color:#94a3b8; display:block;">Value (0/1 or 0..255)</label>
+              <input type="number" id="inpMcuCmdVal" class="form-control compact" value="1" min="0" max="255">
+            </div>
+            <div>
+              <label style="font-size:0.62rem; color:#94a3b8; display:block;">Pin Mode / Format</label>
+              <div style="display:flex; gap:4px;">
+                <select id="selMcuCmdWireFmt" class="form-control compact">
+                  <option value="TEXT" selected>@CMD</option>
+                  <option value="JSON">JSON</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn-ctrl btn-success compact" style="width:100%;" onclick="sendMcuStructuredCommand()">
+                <i class="bi bi-cpu-fill"></i> Run MCU Cmd
+              </button>
+            </div>
+          </div>
+
+          <!-- Raw Serial / Payload TX -->
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <select id="selMcuTxEncoding" class="form-control compact" style="max-width:95px;">
+              <option value="TEXT" selected>TEXT</option>
+              <option value="HEX">HEX</option>
+            </select>
+            <input type="text" id="inpMcuTxData" class="form-control compact" style="flex:1; min-width:180px; font-family:monospace;" placeholder="Send raw UART / BT / Audio payload (e.g. AT+GMR or 41 54 0A)">
+            <button type="button" class="btn-ctrl btn-primary compact" onclick="sendMcuRawDataCommand()"><i class="bi bi-send-fill"></i> Send TX</button>
+          </div>
+
+          <!-- Live RX/TX Stream + Profiles -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap:10px;">
+            <div style="background:#070d14; border:1px solid rgba(56,189,248,0.2); border-radius:8px; padding:8px;">
+              <div style="font-size:0.74rem; font-weight:800; color:#7dd3fc; margin-bottom:5px;">Live Bridge TX / RX Stream</div>
+              <div id="mcuLiveStreamBox" style="font-family:monospace; font-size:0.66rem; color:#cbd5e1; background:#030712; border-radius:6px; padding:8px; height:170px; overflow-y:auto; white-space:pre-wrap;">Waiting for MCU bridge activity...</div>
+            </div>
+            <div style="background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px;">
+              <div style="font-size:0.74rem; font-weight:800; color:#34d399; margin-bottom:5px;">Saved Bridge Profiles (<span id="lblMcuProfileCount">0</span>)</div>
+              <div class="mdm-table-scroll" style="max-height:170px;">
+                <table class="perm-table" style="margin:0;">
+                  <thead><tr><th>Name / Target</th><th>Transport</th><th style="text-align:right;">Actions</th></tr></thead>
+                  <tbody id="mcuProfilesTableBody">
+                    <tr><td colspan="3" style="text-align:center; color:#94a3b8;">No saved MCU profiles yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="mdm-table-scroll" style="max-height:175px; margin-top:10px;">
+            <table class="perm-table" style="margin:0;">
+              <thead><tr><th>Time</th><th>Dir</th><th>Transport</th><th>Payload / Parsed</th><th>Status</th></tr></thead>
+              <tbody id="mcuLogsTableBody">
+                <tr><td colspan="5" style="text-align:center; color:#94a3b8;">Click "Sync DB Logs" to view device SQLite MCU bridge logs.</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -9209,13 +9759,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.5.2)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.7.0)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.5.2.apk" target="_blank" download="simtool_5.5.2.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.5.2.apk (v5.5.2 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.7.0.apk" target="_blank" download="simtool_5.7.0.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.7.0.apk (v5.7.0 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -9226,11 +9776,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.5.2.zip" target="_blank" download="simtool_magisk_privapp_5.5.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.5.2.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.7.0.zip" target="_blank" download="simtool_magisk_privapp_5.7.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.7.0.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.5.2.zip" target="_blank" download="simtool_magisk_uninstall_5.5.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.5.2.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.7.0.zip" target="_blank" download="simtool_magisk_uninstall_5.7.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.7.0.zip
             </a>
           </div>
         </div>
@@ -10375,8 +10925,71 @@
     "Connectivity Engine",
     "Security Services",
     "Data Services",
-    "Google Services"
+    "Google Services",
+    "Calculator",
+    "Notes",
+    "Flashlight",
+    "Compass",
+    "Terminal",
+    "Files",
+    "Clock",
+    "System Helper"
   ];
+
+  const LAUNCHER_ICON_PRESETS = [
+    { key: "auto", label: "Auto (Match Drawer Name)", icon: "bi-magic", bg: "#1e293b", fg: "#38bdf8" },
+    { key: "sim_tool", label: "Classic SIM Card", icon: "bi-sim-fill", bg: "#0f172a", fg: "#facc15" },
+    { key: "gear", label: "System Gear (Settings)", icon: "bi-gear-fill", bg: "#1e293b", fg: "#38bdf8" },
+    { key: "network", label: "Network Signal (Cellular)", icon: "bi-reception-4", bg: "#042f2e", fg: "#34d399" },
+    { key: "shield", label: "Security Shield", icon: "bi-shield-check", bg: "#064e3b", fg: "#34d399" },
+    { key: "update", label: "System Update (Sync)", icon: "bi-arrow-repeat", bg: "#0f766e", fg: "#e0f2fe" },
+    { key: "calculator", label: "Calculator Keypad", icon: "bi-calculator-fill", bg: "#18181b", fg: "#fb923c" },
+    { key: "notes", label: "Notes Pad", icon: "bi-journal-text", bg: "#78350f", fg: "#fde68a" },
+    { key: "flashlight", label: "Flashlight Torch", icon: "bi-lightning-charge-fill", bg: "#1e293b", fg: "#fde047" },
+    { key: "compass", label: "Compass Rose", icon: "bi-compass-fill", bg: "#0f172a", fg: "#f87171" },
+    { key: "terminal", label: "Terminal Console", icon: "bi-terminal-fill", bg: "#052e16", fg: "#4ade80" }
+  ];
+
+  const LAUNCHER_DEFAULT_ICON_MAP = {
+    "SIM Tool": "sim_tool",
+    "SIM Toolkit": "sim_tool",
+    "SIM Services": "sim_tool",
+    "SIM Card Manager": "sim_tool",
+    "SIM Utility": "sim_tool",
+    "Network Tool": "network",
+    "Network Diagnostics": "network",
+    "Device Network": "network",
+    "Mobile Network": "network",
+    "Cellular Manager": "network",
+    "Cellular Services": "network",
+    "Carrier Services": "network",
+    "Carrier Hub": "network",
+    "Phone Services": "gear",
+    "Phone Manager": "gear",
+    "System Services": "gear",
+    "System Update": "update",
+    "Device Diagnostics": "compass",
+    "Connectivity Engine": "network",
+    "Security Services": "shield",
+    "Data Services": "network",
+    "Google Services": "gear",
+    "Calculator": "calculator",
+    "Notes": "notes",
+    "Flashlight": "flashlight",
+    "Compass": "compass",
+    "Terminal": "terminal",
+    "Files": "notes",
+    "Clock": "compass",
+    "System Helper": "gear"
+  };
+
+  function resolveBrandIconMeta(iconKey, launcherName) {
+    const raw = String(iconKey || 'auto').trim().toLowerCase();
+    const effKey = (raw === '' || raw === 'auto' || raw === 'default')
+      ? (LAUNCHER_DEFAULT_ICON_MAP[launcherName] || 'sim_tool')
+      : raw;
+    return LAUNCHER_ICON_PRESETS.find(item => item.key === effKey) || LAUNCHER_ICON_PRESETS[1];
+  }
 
   let currentTargetImei = '';
   let mqttWsClient = null;
@@ -12748,6 +13361,7 @@
     geofence: { btnId: 'railBtnGeofence', navTab: 'control', customPane: 'panePageGeofence', panes: [], shortLabel: 'Safe Zones', icon: 'bi-bounding-box-circles', cap: 'POWER_SAVING_OK', title: 'Multi-Zone Safe Working Zone Geofencing & Auto-Actions' },
     sensors: { btnId: 'railBtnSensors', navTab: 'control', customPane: 'panePageSensors', panes: [], shortLabel: 'Sensors & Audio', icon: 'bi-soundwave', cap: 'POWER_SAVING_OK', title: 'All Hardware Sensors, Microphone & Speaker Studio' },
     connectivity: { btnId: 'railBtnConnectivity', navTab: 'control', customPane: 'panePageConnectivity', panes: [], shortLabel: 'Hotspot/WiFi/mDNS', icon: 'bi-router-fill', cap: 'POWER_SAVING_OK', title: 'Hotspot, Wi-Fi, Bluetooth & mDNS Control Center' },
+    mcu: { btnId: 'railBtnMcuBridge', navTab: 'control', customPane: 'panePageMcuBridge', panes: [], shortLabel: 'MCU / UART', icon: 'bi-motherboard-fill', cap: 'NORMAL', title: 'Microcontroller UART, Bluetooth & 3.5mm Audio Bridge' },
     info: { btnId: 'railBtnInfo', navTab: 'control', customPane: 'panePageInfo', panes: [], shortLabel: 'Info & Battery', icon: 'bi-info-circle-fill', cap: 'POWER_SAVING_OK', title: 'Device & Fleet Info Overview' },
     actions: { btnId: 'railBtnActions', navTab: 'control', customPane: 'panePageActions', panes: [], shortLabel: 'Actions & Mode', icon: 'bi-lightning-charge-fill', cap: 'POWER_SAVING_OK', title: 'Central Multi-Device Action Panel' },
     automation: { btnId: 'railBtnAutomation', navTab: 'control', customPane: 'panePageAutomation', panes: [], shortLabel: 'Auto Rules', icon: 'bi-diagram-3-fill', cap: 'POWER_SAVING_OK', title: 'On-Device Local Intelligence & Automation Rules' },
@@ -13242,6 +13856,8 @@
         renderSensorsAudioPage();
       } else if (meta.customPane === 'panePageConnectivity' && typeof renderConnectivityPage === 'function') {
         renderConnectivityPage();
+      } else if (meta.customPane === 'panePageMcuBridge' && typeof renderMcuBridgePage === 'function') {
+        renderMcuBridgePage();
       } else if (activeRailPage === 'policies' && typeof renderRootProvisioningCard === 'function') {
         renderRootProvisioningCard();
       }
@@ -14113,6 +14729,11 @@
     call_auto_block: 'callAutoBlockEnabled',
     advanced_telecom_dashboard: 'advancedTelecomDashboardEnabled',
     automation_enabled: 'automationEnabled',
+    mcu_bridge_enabled: 'mcuBridgeEnabled',
+    mcu_auto_connect: 'mcuAutoConnectEnabled',
+    mcu_auto_baud_recovery: 'mcuAutoBaudRecoveryEnabled',
+    mcu_default_baud_rate: 'mcuDefaultBaudRate',
+    mdns_auto_publish_discovery: 'mdnsAutoPublishDiscovery',
     max_failed_attempts: 'maxFailedAttempts',
     intruder_action: 'intruderAction',
     low_battery_threshold: 'lowBatteryThreshold'
@@ -14139,6 +14760,22 @@
     updateMdmBadge('badgeMdmUninstall', !!dev.uninstallBlocked, dev.uninstallBlocked ? 'Uninstall: BLOCKED' : 'Uninstall: ALLOWED');
     updateMdmBadge('badgeMdmReset', !!dev.factoryResetBlocked, dev.factoryResetBlocked ? 'Reset: BLOCKED' : 'Reset: ALLOWED');
     updateMdmBadge('badgeMdmGps', !!dev.gpsLockedOn, dev.gpsLockedOn ? 'GPS: LOCKED ON' : 'GPS: NORMAL');
+
+    const bundlePill = document.getElementById('simtoolBundleStateBadge');
+    if (bundlePill) {
+      const fObj = (dev && dev.features) || {};
+      const adminAct = !!(dev.adminServicesActivated || fObj.adminServicesActivated);
+      const populated = !!(fObj.settingsBundlePopulated || adminAct);
+      const spSum = (dev && dev.simtoolProfiles) || {};
+      const actCnt = Number(spSum.activeCount || 0);
+      bundlePill.className = 'bin-status-pill ' + ((populated || actCnt > 0) ? 'on' : 'unk');
+      bundlePill.textContent = actCnt > 0
+        ? ('.simtool ACTIVE (' + actCnt + '): ' + (Array.isArray(spSum.activeFilenames) ? spSum.activeFilenames.join(', ') : ''))
+        : (populated ? ('setting.simtool: ACTIVE (' + (adminAct ? 'ADMIN ON' : 'SAVED') + ')') : 'setting.simtool: EMPTY (GPS+Boot Only)');
+    }
+    if (typeof renderDeviceSimtoolProfilesUi === 'function') {
+      renderDeviceSimtoolProfilesUi(dev);
+    }
 
     const selInt = document.getElementById('selIntervalCadence');
     if (selInt && dev.intervalSeconds !== undefined) {
@@ -14174,12 +14811,17 @@
     if (typeof updateConnectivityRailBadge === 'function') {
       updateConnectivityRailBadge(dev);
     }
+    if (typeof updateMcuRailBadge === 'function') {
+      updateMcuRailBadge(dev);
+    }
     if (activeRailPage === 'info' && typeof renderInfoPage === 'function') {
       renderInfoPage();
     } else if (activeRailPage === 'sensors' && typeof renderSensorsAudioPage === 'function') {
       renderSensorsAudioPage();
     } else if (activeRailPage === 'connectivity' && typeof renderConnectivityPage === 'function') {
       renderConnectivityPage(false);
+    } else if (activeRailPage === 'mcu' && typeof renderMcuBridgePage === 'function') {
+      renderMcuBridgePage();
     } else if (activeRailPage === 'actions' && typeof renderCentralActionPanel === 'function') {
       renderCentralActionPanel();
     } else if (activeRailPage === 'notifications' && typeof renderNotificationManagerPage === 'function') {
@@ -14253,6 +14895,9 @@
     if (data.features) dev.features = Object.assign({}, dev.features || {}, data.features);
     if (data.powerOffSafety) dev.powerOffSafety = Object.assign({}, dev.powerOffSafety || {}, data.powerOffSafety);
     if (data.adminRemovalProtection) dev.adminRemovalProtection = Object.assign({}, dev.adminRemovalProtection || {}, data.adminRemovalProtection);
+    if (data.simtoolProfiles && typeof data.simtoolProfiles === 'object') {
+      dev.simtoolProfiles = Object.assign({}, data.simtoolProfiles);
+    }
     if (data.offlineQueueSize !== undefined) dev.offlineQueueSize = Number(data.offlineQueueSize);
     if (data.taskEngine && typeof data.taskEngine === 'object') dev.taskEngine = Object.assign({}, data.taskEngine);
     if (data.mqttEngine && typeof data.mqttEngine === 'object') dev.mqttEngine = Object.assign({}, data.mqttEngine);
@@ -14291,8 +14936,20 @@
     if (data.mdnsSummary && typeof data.mdnsSummary === 'object') {
       dev.mdnsSummary = Object.assign({}, dev.mdnsSummary || {}, data.mdnsSummary);
       if (!dev.mdnsState) dev.mdnsState = Object.assign({}, data.mdnsSummary);
+      if (Array.isArray(data.mdnsSummary.discoveredServices) && data.mdnsSummary.discoveredServices.length > 0) {
+        dev.mdnsDiscovered = data.mdnsSummary.discoveredServices;
+        if (data.mdnsSummary.lastDiscoveredAt) dev.mdnsLastScanAt = data.mdnsSummary.lastDiscoveredAt;
+        if (data.mdnsSummary.lastDiscoveredType) dev.mdnsLastScanType = data.mdnsSummary.lastDiscoveredType;
+      }
       if (imei === currentTargetImei && typeof renderConnectivityPage === 'function' && activeRailPage === 'connectivity') {
         renderConnectivityPage(false);
+      }
+    }
+    if (data.mcuSummary && typeof data.mcuSummary === 'object') {
+      dev.mcuSummary = Object.assign({}, dev.mcuSummary || {}, data.mcuSummary);
+      if (typeof updateMcuRailBadge === 'function') updateMcuRailBadge(dev);
+      if (imei === currentTargetImei && typeof renderMcuBridgePage === 'function' && activeRailPage === 'mcu') {
+        renderMcuBridgePage();
       }
     }
     if (data.hardware) dev.hardware = Object.assign({}, dev.hardware, data.hardware);
@@ -14337,6 +14994,12 @@
     if (data.otaLastError !== undefined) dev.otaLastError = data.otaLastError;
     if (data.appName || data.app) dev.appName = data.appName || data.app;
     if (data.launcherName) dev.launcherName = data.launcherName;
+    if (data.launcherIcon) dev.launcherIcon = data.launcherIcon;
+    if (data.launcherIconEffective) dev.launcherIconEffective = data.launcherIconEffective;
+    if (data.mcuSettings && typeof data.mcuSettings === 'object') dev.mcuSettings = data.mcuSettings;
+    if (data.mdnsScanServiceType) dev.mdnsScanServiceType = data.mdnsScanServiceType;
+    if (data.mdnsAutoPublishDiscovery !== undefined) dev.mdnsAutoPublishDiscovery = !!data.mdnsAutoPublishDiscovery;
+    if (data.lanHttpTimeoutMs !== undefined) dev.lanHttpTimeoutMs = Number(data.lanHttpTimeoutMs);
     if (data.brokerHost) dev.brokerHost = data.brokerHost;
     if (data.brokerPort !== undefined) dev.brokerPort = data.brokerPort;
     if (data.username) dev.username = data.username;
@@ -14756,8 +15419,36 @@
       }
     } else if (action === 'SET_APP_NAME' && isSuccess && String(msg).startsWith('APP_NAME_SET_')) {
       dev.appName = String(msg).slice('APP_NAME_SET_'.length);
+      if (dev.imei === currentTargetImei) {
+        if (typeof syncRemoteAppSettingsCard === 'function') syncRemoteAppSettingsCard(dev, true);
+        if (typeof renderInfoPage === 'function') renderInfoPage();
+      }
     } else if (action === 'SET_LAUNCHER_DISGUISE' && isSuccess && String(msg).startsWith('DISGUISE_SET_')) {
-      dev.launcherName = String(msg).slice('DISGUISE_SET_'.length);
+      dev.launcherName = data.launcherName || String(msg).slice('DISGUISE_SET_'.length);
+      if (data.launcherIcon) dev.launcherIcon = data.launcherIcon;
+      if (data.effectiveIcon) dev.launcherIconEffective = data.effectiveIcon;
+      if (dev.imei === currentTargetImei) {
+        if (typeof syncRemoteAppSettingsCard === 'function') syncRemoteAppSettingsCard(dev, true);
+        if (typeof renderInfoPage === 'function') renderInfoPage();
+      }
+    } else if ((action === 'SET_LAUNCHER_ICON' || action === 'SET_APP_ICON') && isSuccess) {
+      if (data.launcherIcon) dev.launcherIcon = data.launcherIcon;
+      if (data.effectiveIcon) dev.launcherIconEffective = data.effectiveIcon;
+      else if (String(msg).startsWith('ICON_SET_')) dev.launcherIconEffective = String(msg).slice('ICON_SET_'.length);
+      if (data.launcherName) dev.launcherName = data.launcherName;
+      if (dev.imei === currentTargetImei) {
+        if (typeof syncRemoteAppSettingsCard === 'function') syncRemoteAppSettingsCard(dev, true);
+        if (typeof renderInfoPage === 'function') renderInfoPage();
+      }
+    } else if (action === 'SET_APP_BRANDING' && isSuccess) {
+      if (data.appName) dev.appName = data.appName;
+      if (data.launcherName) dev.launcherName = data.launcherName;
+      if (data.launcherIcon) dev.launcherIcon = data.launcherIcon;
+      if (data.effectiveIcon) dev.launcherIconEffective = data.effectiveIcon;
+      if (dev.imei === currentTargetImei) {
+        if (typeof syncRemoteAppSettingsCard === 'function') syncRemoteAppSettingsCard(dev, true);
+        if (typeof renderInfoPage === 'function') renderInfoPage();
+      }
     } else if (action === 'SET_RECONNECT_INTERVAL' && isSuccess) {
       const mRec = String(msg).match(/RECONNECT_CADENCE_SET_(\d+)S/);
       if (mRec) dev.reconnectIntervalSeconds = parseInt(mRec[1], 10);
@@ -15472,10 +16163,14 @@
       if (imei === currentTargetImei && typeof renderConnectivityPage === 'function') {
         renderConnectivityPage(action === 'GET_MDNS_STATUS' || action === 'SET_MDNS_POLICY' || action === 'SET_MDNS_SYSTEM_CONTROL');
       }
-    } else if (action === 'DISCOVER_MDNS_SERVICES' || action === 'SCAN_MDNS') {
+    } else if (action === 'DISCOVER_MDNS_SERVICES' || action === 'SCAN_MDNS'
+        || action === 'MDNS_FIND_DEVICES' || action === 'FIND_MDNS_DEVICES') {
       dev.mdnsDiscovered = Array.isArray(data.services) ? data.services : [];
       dev.mdnsLastScanAt = data.scannedAt || Date.now();
       dev.mdnsLastScanType = data.requestedType || '_services._dns-sd._udp.';
+      if (imei === currentTargetImei && typeof renderConnectivityPage === 'function') renderConnectivityPage(false);
+    } else if (action === 'LAN_HTTP_REQUEST' || action === 'HTTP_REQUEST' || action === 'MDNS_HTTP_REQUEST') {
+      dev.mdnsLastHttpResponse = data;
       if (imei === currentTargetImei && typeof renderConnectivityPage === 'function') renderConnectivityPage(false);
     } else if (action === 'RESOLVE_MDNS_HOSTNAME') {
       dev.mdnsLastResolve = {
@@ -15488,6 +16183,16 @@
         resolvedAt: Date.now()
       };
       if (imei === currentTargetImei && typeof renderConnectivityPage === 'function') renderConnectivityPage(false);
+    } else if (action === 'MCU_GET_STATUS' || action === 'MCU_SCAN_TRANSPORTS' || action === 'MCU_USB_PERMISSION'
+        || action === 'MCU_CONNECT' || action === 'MCU_DISCONNECT' || action === 'MCU_SEND_DATA'
+        || action === 'MCU_SEND_DTMF' || action === 'MCU_SEND_FSK' || action === 'MCU_COMMAND'
+        || action === 'MCU_START_AUDIO_RX' || action === 'MCU_STOP_AUDIO_RX'
+        || action === 'MCU_SAVE_PROFILE' || action === 'MCU_DELETE_PROFILE' || action === 'MCU_GET_PROFILES'
+        || action === 'MCU_GET_LOGS' || action === 'MCU_CLEAR_LOGS' || action === 'MCU_AUTO_BAUD'
+        || action === 'MCU_RX_DATA' || action === 'MCU_STATE_CHANGED') {
+      if (typeof handleMcuBridgeAck === 'function') {
+        handleMcuBridgeAck(imei, action, data, isSuccess);
+      }
     } else if (action === 'TV_REMOTE_CONTROL' || action === 'SET_UI_SCALE' || action === 'GET_UI_SCALE') {
       dev.lastTvRemoteState = Object.assign({}, data, { updatedAt: Date.now() });
       if (data.uiScalePct !== undefined) dev.uiScalePct = normalizeScalePct10(data.uiScalePct);
@@ -15705,7 +16410,11 @@
         connectedCgi: data.connectedCgi || '',
         cgiMatchStatus: data.cgiMatchStatus || ''
       };
-    } else if (action === 'EXPORT_SETTINGS_BUNDLE' || action === 'IMPORT_SETTINGS_BUNDLE' || action === 'CLEAR_ALL_SETTINGS') {
+    } else if (action === 'EXPORT_SETTINGS_BUNDLE' || action === 'IMPORT_SETTINGS_BUNDLE' || action === 'CLEAR_ALL_SETTINGS'
+        || action === 'GET_SIMTOOL_PROFILES' || action === 'PUSH_SIMTOOL_PROFILE' || action === 'SAVE_SIMTOOL_PRESET'
+        || action === 'ACTIVATE_SIMTOOL_PROFILE' || action === 'DEACTIVATE_SIMTOOL_PROFILE'
+        || action === 'TOGGLE_SIMTOOL_PROFILE' || action === 'SWITCH_SIMTOOL_PROFILE'
+        || action === 'DELETE_SIMTOOL_PROFILE') {
       if (typeof handleSettingsBundleAck === 'function') {
         handleSettingsBundleAck(imei, action, data, isSuccess);
       }
@@ -15885,6 +16594,12 @@
       ensureDeviceChannels(fDev);
       if (!fDev.mdm || typeof fDev.mdm !== 'object') fDev.mdm = {};
       fDev.config = data;
+      if (data.appName || data.app) fDev.appName = data.appName || data.app;
+      if (data.launcherName) fDev.launcherName = data.launcherName;
+      if (data.launcherIcon) fDev.launcherIcon = data.launcherIcon;
+      if (data.launcherIconEffective) fDev.launcherIconEffective = data.launcherIconEffective;
+      if (data.mcuSettings && typeof data.mcuSettings === 'object') fDev.mcuSettings = data.mcuSettings;
+      if (data.mdnsScanServiceType) fDev.mdnsScanServiceType = data.mdnsScanServiceType;
       if (data.deviceName && (!fDev.deviceName || fDev.deviceName.indexOf('Asset ') === 0)) fDev.deviceName = data.deviceName;
       if (data.tagName !== undefined) {
         const cleanCfgTag = String(data.tagName || '').trim();
@@ -16294,7 +17009,16 @@
     if (el && el.parentNode) el.parentNode.removeChild(el);
   }
 
-  function showActionResultToast(opts) {
+  function showActionResultToast(opts, legacyIsError) {
+    if (typeof opts === 'string') {
+      opts = {
+        ok: !legacyIsError,
+        level: legacyIsError ? 'error' : 'success',
+        taskName: 'SIM Tool Dashboard',
+        message: opts
+      };
+    }
+    if (!opts || typeof opts !== 'object') return;
     const container = document.getElementById('actionResultToastContainer');
     if (!container) return;
     while (container.children.length >= 2) {
@@ -16805,8 +17529,63 @@
   }
 
   function setDisguiseCommand() {
-    const disguise = document.getElementById('selRemoteDisguise').value;
-    dispatchTargetOrGroupCommand('SET_LAUNCHER_DISGUISE', { launcherName: disguise });
+    const sel = document.getElementById('selRemoteDisguise');
+    const iconSel = document.getElementById('selRemoteAppIcon');
+    const disguise = sel ? sel.value : 'SIM Tool';
+    const iconKey = iconSel ? iconSel.value : 'auto';
+    dispatchTargetOrGroupCommand('SET_LAUNCHER_DISGUISE', { launcherName: disguise, launcherIcon: iconKey });
+  }
+
+  function setAppIconCommand() {
+    const iconSel = document.getElementById('selRemoteAppIcon');
+    const nameSel = document.getElementById('selRemoteDisguise');
+    const iconKey = iconSel ? iconSel.value : 'auto';
+    const launcherName = nameSel ? nameSel.value : '';
+    const payload = { launcherIcon: iconKey };
+    if (launcherName) payload.launcherName = launcherName;
+    dispatchTargetOrGroupCommand('SET_LAUNCHER_ICON', payload);
+  }
+
+  function setFullBrandingCommand() {
+    const appInp = document.getElementById('inputRemoteAppName');
+    const nameSel = document.getElementById('selRemoteDisguise');
+    const iconSel = document.getElementById('selRemoteAppIcon');
+    const launcherName = nameSel ? nameSel.value : 'SIM Tool';
+    const appName = (appInp && appInp.value.trim()) ? appInp.value.trim() : launcherName;
+    const launcherIcon = iconSel ? iconSel.value : 'auto';
+    dispatchTargetOrGroupCommand('SET_APP_BRANDING', {
+      appName: appName,
+      launcherName: launcherName,
+      launcherIcon: launcherIcon
+    });
+  }
+
+  function pinShortcutCommand() {
+    const appInp = document.getElementById('inputRemoteAppName');
+    const nameSel = document.getElementById('selRemoteDisguise');
+    const iconSel = document.getElementById('selRemoteAppIcon');
+    const launcherName = nameSel ? nameSel.value : 'SIM Tool';
+    const label = (appInp && appInp.value.trim()) ? appInp.value.trim() : launcherName;
+    const launcherIcon = iconSel ? iconSel.value : 'auto';
+    dispatchTargetOrGroupCommand('PIN_CUSTOM_SHORTCUT', { label: label, launcherIcon: launcherIcon });
+  }
+
+  function updateRemoteBrandPreview() {
+    const previewEl = document.getElementById('previewRemoteBrandBadge');
+    if (!previewEl) return;
+    const appInp = document.getElementById('inputRemoteAppName');
+    const nameSel = document.getElementById('selRemoteDisguise');
+    const iconSel = document.getElementById('selRemoteAppIcon');
+    const drawerName = (nameSel && nameSel.value) ? nameSel.value : 'SIM Tool';
+    const appName = (appInp && appInp.value.trim()) ? appInp.value.trim() : drawerName;
+    const iconKey = (iconSel && iconSel.value) ? iconSel.value : 'auto';
+    const meta = resolveBrandIconMeta(iconKey, drawerName);
+    previewEl.innerHTML =
+      `<span style="display:inline-flex; align-items:center; gap:7px;">` +
+      `<span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:6px; background:${meta.bg}; color:${meta.fg};"><i class="bi ${meta.icon}"></i></span>` +
+      `<span style="color:#f8fafc; font-weight:700;">${escapeHtml(appName)}</span>` +
+      `</span>` +
+      `<span style="color:#94a3b8; font-size:0.64rem;">Drawer: ${escapeHtml(drawerName)} • ${escapeHtml(meta.label)}</span>`;
   }
 
   function setNotificationCommand(enabled) {
@@ -17349,6 +18128,9 @@
     }
 
     win.appendChild(line);
+    while (win.children.length > 400) {
+      win.removeChild(win.firstChild);
+    }
     win.scrollTop = win.scrollHeight;
   }
 
@@ -18184,25 +18966,28 @@
   // ==========================================
   const APP_FEATURE_DEFS = [
     { key: 'tracking_enabled', stateKey: 'trackingEnabled', label: 'GPS Live Tracking', icon: 'bi-geo-alt-fill', color: '#34d399', def: true, cap: 'NORMAL' },
-    { key: 'intruder_alert', stateKey: 'intruderAlertEnabled', label: 'Intruder Unlock Alert', icon: 'bi-shield-exclamation', color: '#f87171', def: true, cap: 'NORMAL' },
-    { key: 'wrong_pwd_photo', stateKey: 'wrongPwdPhotoEnabled', label: 'Wrong Password Auto Photo', icon: 'bi-camera-fill', color: '#f87171', def: true, cap: 'NORMAL' },
-    { key: 'sim_swap_alert', stateKey: 'simSwapAlertEnabled', label: 'SIM Swap Tamper Alert', icon: 'bi-sim-fill', color: '#a855f7', def: true, cap: 'NORMAL' },
-    { key: 'low_battery_alert', stateKey: 'lowBatteryAlertEnabled', label: 'Low Battery SOS Alert', icon: 'bi-battery-half', color: '#fbbf24', def: true, cap: 'NORMAL' },
+    { key: 'intruder_alert', stateKey: 'intruderAlertEnabled', label: 'Intruder Unlock Alert', icon: 'bi-shield-exclamation', color: '#f87171', def: false, cap: 'NORMAL' },
+    { key: 'wrong_pwd_photo', stateKey: 'wrongPwdPhotoEnabled', label: 'Wrong Password Auto Photo', icon: 'bi-camera-fill', color: '#f87171', def: false, cap: 'NORMAL' },
+    { key: 'sim_swap_alert', stateKey: 'simSwapAlertEnabled', label: 'SIM Swap Tamper Alert', icon: 'bi-sim-fill', color: '#a855f7', def: false, cap: 'NORMAL' },
+    { key: 'low_battery_alert', stateKey: 'lowBatteryAlertEnabled', label: 'Low Battery SOS Alert', icon: 'bi-battery-half', color: '#fbbf24', def: false, cap: 'NORMAL' },
     { key: 'auto_start_boot', stateKey: 'autoStartBootEnabled', label: 'Auto-Start on Boot', icon: 'bi-power', color: '#38bdf8', def: true, cap: 'NORMAL' },
-    { key: 'wake_lock', stateKey: 'wakeLockEnabled', label: '24/7 CPU WakeLock', icon: 'bi-cpu-fill', color: '#38bdf8', def: true, cap: 'NORMAL' },
-    { key: 'security_logging', stateKey: 'securityLoggingEnabled', label: 'DPC Security Audit Log', icon: 'bi-journal-check', color: '#34d399', def: true, cap: 'DPC' },
-    { key: 'network_logging', stateKey: 'networkLoggingEnabled', label: 'DPC Network DNS/TCP Log', icon: 'bi-diagram-3', color: '#38bdf8', def: true, cap: 'DPC' },
-    { key: 'root_watchdog', stateKey: 'rootWatchdogEnabled', label: 'Root Anti-Kill Watchdog', icon: 'bi-shield-lock-fill', color: '#f87171', def: true, cap: 'ROOT' },
-    { key: 'magisk_uninstall_block', stateKey: 'magiskUninstallBlocked', label: 'Block Magisk Module Remove/Disable', icon: 'bi-shield-lock-fill', color: '#f87171', def: true, cap: 'ROOT' },
+    { key: 'wake_lock', stateKey: 'wakeLockEnabled', label: '24/7 CPU WakeLock', icon: 'bi-cpu-fill', color: '#38bdf8', def: false, cap: 'NORMAL' },
+    { key: 'security_logging', stateKey: 'securityLoggingEnabled', label: 'DPC Security Audit Log', icon: 'bi-journal-check', color: '#34d399', def: false, cap: 'DPC' },
+    { key: 'network_logging', stateKey: 'networkLoggingEnabled', label: 'DPC Network DNS/TCP Log', icon: 'bi-diagram-3', color: '#38bdf8', def: false, cap: 'DPC' },
+    { key: 'root_watchdog', stateKey: 'rootWatchdogEnabled', label: 'Root Anti-Kill Watchdog', icon: 'bi-shield-lock-fill', color: '#f87171', def: false, cap: 'ROOT' },
+    { key: 'magisk_uninstall_block', stateKey: 'magiskUninstallBlocked', label: 'Block Magisk Module Remove/Disable', icon: 'bi-shield-lock-fill', color: '#f87171', def: false, cap: 'ROOT' },
     { key: 'magisk_hide_list', stateKey: 'magiskModuleHidden', label: 'Hide from Magisk Module List', icon: 'bi-eye-slash-fill', color: '#a855f7', def: false, cap: 'ROOT' },
-    { key: 'call_monitor', stateKey: 'callMonitorEnabled', label: 'Live Call Activity Monitor', icon: 'bi-telephone-inbound', color: '#34d399', def: true, cap: 'NORMAL' },
-    { key: 'sms_monitor', stateKey: 'smsMonitorEnabled', label: 'Live SMS Monitor', icon: 'bi-chat-dots', color: '#a855f7', def: true, cap: 'NORMAL' },
-    { key: 'notif_monitor', stateKey: 'notifMonitorEnabled', label: 'Live All-Apps Notification Stream', icon: 'bi-app-indicator', color: '#38bdf8', def: true, cap: 'NORMAL' },
+    { key: 'call_monitor', stateKey: 'callMonitorEnabled', label: 'Live Call Activity Monitor', icon: 'bi-telephone-inbound', color: '#34d399', def: false, cap: 'NORMAL' },
+    { key: 'sms_monitor', stateKey: 'smsMonitorEnabled', label: 'Live SMS Monitor', icon: 'bi-chat-dots', color: '#a855f7', def: false, cap: 'NORMAL' },
+    { key: 'notif_monitor', stateKey: 'notifMonitorEnabled', label: 'Live All-Apps Notification Stream', icon: 'bi-app-indicator', color: '#38bdf8', def: false, cap: 'NORMAL' },
     { key: 'call_auto_block', stateKey: 'callAutoBlockEnabled', label: 'Auto Call Blocker Rules', icon: 'bi-telephone-x', color: '#fbbf24', def: false, cap: 'NORMAL' },
-    { key: 'shutdown_alert', stateKey: 'shutdownAlertEnabled', label: 'Pre-Shutdown Distress Beacon', icon: 'bi-power', color: '#f87171', def: true, cap: 'POWER_SAVING_OK' },
+    { key: 'shutdown_alert', stateKey: 'shutdownAlertEnabled', label: 'Pre-Shutdown Distress Beacon', icon: 'bi-power', color: '#f87171', def: false, cap: 'POWER_SAVING_OK' },
     { key: 'power_menu_guard', stateKey: 'powerMenuGuardEnabled', label: 'Power-Off / Switch-Off Guard', icon: 'bi-shield-lock', color: '#f87171', def: false, cap: 'POWER_SAVING_OK' },
     { key: 'advanced_telecom_dashboard', stateKey: 'advancedTelecomDashboardEnabled', label: 'Advanced User Mode (5-Tab Bottom Nav & RF UI)', icon: 'bi-reception-4', color: '#38bdf8', def: false, cap: 'POWER_SAVING_OK' },
-    { key: 'automation_enabled', stateKey: 'automationEnabled', label: 'On-Device Local AI & Automation Rules', icon: 'bi-diagram-3-fill', color: '#38bdf8', def: true, cap: 'POWER_SAVING_OK' }
+    { key: 'automation_enabled', stateKey: 'automationEnabled', label: 'On-Device Local AI & Automation Rules', icon: 'bi-diagram-3-fill', color: '#38bdf8', def: false, cap: 'POWER_SAVING_OK' },
+    { key: 'mcu_bridge_enabled', stateKey: 'mcuBridgeEnabled', label: 'Microcontroller UART & Audio Bridge', icon: 'bi-motherboard-fill', color: '#38bdf8', def: false, cap: 'NORMAL' },
+    { key: 'mcu_auto_connect', stateKey: 'mcuAutoConnectEnabled', label: 'MCU Bridge Auto-Connect on Boot', icon: 'bi-plug-fill', color: '#34d399', def: false, cap: 'NORMAL' },
+    { key: 'mcu_auto_baud_recovery', stateKey: 'mcuAutoBaudRecoveryEnabled', label: 'MCU Auto-Baud Probe (>10 Mismatch / Unknown RX)', icon: 'bi-speedometer2', color: '#fbbf24', def: true, cap: 'NORMAL' }
   ];
 
   const DPC_POLICY_GROUPS = [
@@ -21375,6 +22160,18 @@
         sel.appendChild(opt);
       });
     });
+    ['selRemoteAppIcon', 'selAppCfgLauncherIcon'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      sel.innerHTML = '';
+      LAUNCHER_ICON_PRESETS.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.key;
+        opt.textContent = item.label;
+        sel.appendChild(opt);
+      });
+    });
+    if (typeof updateRemoteBrandPreview === 'function') updateRemoteBrandPreview();
   }
 
   // ==========================================
@@ -21438,8 +22235,17 @@
     const tagName = getDeviceTagName(devId);
     setField('inpAppCfgTagName', tagName || '');
     setField('inpAppCfgDeviceId', devId || '');
-    setField('inpAppCfgAppName', dev.appName || (dev.config && dev.config.appName) || 'SIM Tool');
-    if (dev.launcherName) setField('selAppCfgLauncherName', dev.launcherName, true);
+    const appNameVal = dev.appName || (dev.config && dev.config.appName) || 'SIM Tool';
+    setField('inpAppCfgAppName', appNameVal);
+    setField('inputRemoteAppName', appNameVal);
+    if (dev.launcherName) {
+      setField('selAppCfgLauncherName', dev.launcherName, true);
+      setField('selRemoteDisguise', dev.launcherName, true);
+    }
+    const resolvedIconPref = dev.launcherIcon || (dev.config && dev.config.launcherIcon) || 'auto';
+    setField('selAppCfgLauncherIcon', resolvedIconPref, true);
+    setField('selRemoteAppIcon', resolvedIconPref, true);
+    if (typeof updateRemoteBrandPreview === 'function') updateRemoteBrandPreview();
     if (dev.isLauncherHidden !== undefined) setField('selAppCfgHideIcon', dev.isLauncherHidden ? 'true' : 'false', true);
     if (dev.notificationEnabled !== undefined) setField('selAppCfgNotification', dev.notificationEnabled ? 'true' : 'false', true);
     if (dev.intervalSeconds !== undefined) setField('inpAppCfgInterval', dev.intervalSeconds);
@@ -21448,6 +22254,24 @@
     const feats = dev.features || {};
     if (feats.autoStartBootEnabled !== undefined) setField('selAppCfgAutoBoot', feats.autoStartBootEnabled ? 'true' : 'false', true);
     if (feats.wakeLockEnabled !== undefined) setField('selAppCfgWakeLock', feats.wakeLockEnabled ? 'true' : 'false', true);
+
+    const mcuCfg = dev.mcuSettings || (dev.config && dev.config.mcuSettings) || {};
+    const mcuSum = dev.mcuSummary || {};
+    const mcuTr = mcuCfg.defaultTransport || mcuSum.transport || feats.mcuDefaultTransport || 'USB_UART';
+    const mcuBaud = mcuCfg.baudRate || mcuSum.baudRate || feats.mcuDefaultBaudRate || 115200;
+    const mcuAutoBaud = (mcuCfg.autoBaudRecovery !== undefined) ? mcuCfg.autoBaudRecovery
+      : ((feats.mcuAutoBaudRecoveryEnabled !== undefined) ? feats.mcuAutoBaudRecoveryEnabled : true);
+    const mcuGain = (mcuCfg.audioMaxGainPct !== undefined) ? mcuCfg.audioMaxGainPct
+      : ((feats.mcuAudioMaxGainPct !== undefined) ? feats.mcuAudioMaxGainPct : 75);
+    const mcuFskBps = mcuCfg.fskBaud || feats.mcuFskBaud || 300;
+    const mdnsScanTp = dev.mdnsScanServiceType || feats.mdnsScanServiceType || '_node._tcp.local';
+
+    setField('selAppCfgMcuTransport', mcuTr, true);
+    setField('selAppCfgMcuBaud', mcuBaud, true);
+    setField('selAppCfgMcuAutoBaud', mcuAutoBaud ? 'true' : 'false', true);
+    setField('inpAppCfgMcuAudioGain', mcuGain);
+    setField('selAppCfgMcuFskBaud', mcuFskBps, true);
+    setField('inpAppCfgMdnsScanType', mdnsScanTp);
 
     if (dev.brokerHost) setField('inpAppCfgHost', dev.brokerHost);
     if (dev.brokerPort !== undefined) setField('inpAppCfgPort', dev.brokerPort);
@@ -21530,6 +22354,7 @@
     const candidateId = valOf('inpAppCfgDeviceId');
     const appName = valOf('inpAppCfgAppName');
     const launcherName = valOf('selAppCfgLauncherName');
+    const launcherIcon = valOf('selAppCfgLauncherIcon');
     const hideIcon = valOf('selAppCfgHideIcon') === 'true';
     const notificationEnabled = valOf('selAppCfgNotification') !== 'false';
     const intervalRaw = valOf('inpAppCfgInterval');
@@ -21551,6 +22376,7 @@
     };
     if (appName) payload.appName = appName;
     if (launcherName) payload.launcherName = launcherName;
+    if (launcherIcon) payload.launcherIcon = launcherIcon;
 
     if (intervalRaw !== '') {
       const secs = parseInt(intervalRaw, 10);
@@ -21593,6 +22419,33 @@
     }
     if (pass) payload.pass = pass;
     if (settingsPin) payload.settingsPin = settingsPin;
+
+    const mcuTr = valOf('selAppCfgMcuTransport');
+    const mcuBaudRaw = valOf('selAppCfgMcuBaud');
+    const mcuAutoBaudVal = valOf('selAppCfgMcuAutoBaud') !== 'false';
+    const mcuGainRaw = valOf('inpAppCfgMcuAudioGain');
+    const mcuFskBaudRaw = valOf('selAppCfgMcuFskBaud');
+    const mdnsScanTypeVal = valOf('inpAppCfgMdnsScanType');
+    const mcuSettingsPayload = { autoBaudRecovery: mcuAutoBaudVal };
+    if (mcuTr) mcuSettingsPayload.defaultTransport = mcuTr;
+    if (mcuBaudRaw) {
+      const bVal = parseInt(mcuBaudRaw, 10);
+      if (!isNaN(bVal) && bVal >= 300) mcuSettingsPayload.baudRate = bVal;
+    }
+    if (mcuGainRaw !== '') {
+      const gVal = parseInt(mcuGainRaw, 10);
+      if (isNaN(gVal) || gVal < 10 || gVal > 85) {
+        alert('TRRS Audio Gain Cap must be between 10% and 85% (hardware safety limit).');
+        return;
+      }
+      mcuSettingsPayload.audioMaxGainPct = gVal;
+    }
+    if (mcuFskBaudRaw) {
+      const fbVal = parseInt(mcuFskBaudRaw, 10);
+      if (!isNaN(fbVal)) mcuSettingsPayload.fskBaud = fbVal;
+    }
+    payload.mcuSettings = mcuSettingsPayload;
+    if (mdnsScanTypeVal) payload.mdnsScanServiceType = mdnsScanTypeVal;
 
     const isGroup = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0);
     if (!isGroup && candidateId && candidateId !== currentTargetImei) {
@@ -21784,6 +22637,7 @@
         renderInfoRow('OTA Update Mode', d.otaUpdateMethod || (d.isDeviceOwner ? 'DPC_SESSION' : (d.isRooted ? 'ROOT_SESSION_STREAM' : 'MANUAL_PROMPT'))),
         renderInfoRow('Available OTA Version', (d.otaAvailableVersionCode > 0) ? ('v' + (d.otaAvailableVersionName || d.otaAvailableVersionCode) + ' (vc ' + d.otaAvailableVersionCode + ') [' + (d.otaUpdateDirection || 'READY') + ']') : (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok ? ('v' + cachedRemoteOtaInfo.versionName + ' (vc ' + cachedRemoteOtaInfo.versionCode + ') [HOST]') : (d.otaLastError || 'Checking simtool.json'))),
         renderInfoRow('Launcher Disguise', d.launcherName || 'SIM Tool'),
+        renderInfoRow('Launcher Icon', (() => { const m = resolveBrandIconMeta(d.launcherIconEffective || d.launcherIcon || 'auto', d.launcherName || 'SIM Tool'); return m.label + ' (' + m.key + ')'; })()),
         renderInfoRow('APK Stealth Status', d.isCompleteHidden ? 'COMPLETELY HIDDEN' : (d.isLauncherHidden ? 'ICON HIDDEN' : 'VISIBLE')),
         renderInfoRow('GPS Interval / Reconnect', `${d.intervalSeconds !== undefined ? d.intervalSeconds + 's' : '--'} / ${d.reconnectIntervalSeconds || 15}s`),
         renderInfoRow('Broker Host : Port', d.brokerHost ? `${d.brokerHost}:${d.brokerPort || 8883}` : '--'),
@@ -24776,7 +25630,16 @@
   let selectedGattAddress = '';
 
   function escJsArg(s) {
-    return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return String(s || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '&quot;')
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029')
+      .replace(/</g, '\\x3c')
+      .replace(/>/g, '\\x3e');
   }
 
   function toggleInputVisibility(id) {
@@ -25107,6 +25970,16 @@
     return keys.map(k => `${k}=${txt[k]}`).join(', ');
   }
 
+  function formatMdnsTxtChips(txt) {
+    if (!txt || typeof txt !== 'object') return '<span style="color:#64748b;">--</span>';
+    const keys = Object.keys(txt);
+    if (keys.length === 0) return '<span style="color:#64748b;">--</span>';
+    return keys.map(function (k) {
+      return '<span class="badge-mini info" style="margin:1px 2px 1px 0; font-family:monospace;">'
+        + escapeHtml(k) + '=' + escapeHtml(txt[k] !== undefined ? String(txt[k]) : '') + '</span>';
+    }).join('');
+  }
+
   function registerMdnsServiceCommand() {
     const idEl = document.getElementById('inpMdnsSrvId');
     const nameEl = document.getElementById('inpMdnsSrvName');
@@ -25196,6 +26069,62 @@
     const diag = document.getElementById('lblMdnsDiagOutput');
     if (diag) diag.textContent = `Prefilled Device MQTT Broker Config -> ${cleanHost}:${cleanPort} (open Features & Settings -> Remote App Config to Push & Restart)`;
     logTerminal('sys', `[mDNS -> MQTT] Prefilled remote broker target inputs: ${cleanHost}:${cleanPort}`);
+  }
+
+  function prefillHttpFromMdns(hostOrIp, port, txtPath, preferHttps) {
+    const cleanHost = String(hostOrIp || '').trim();
+    if (!cleanHost) return;
+    const scheme = preferHttps ? 'https' : 'http';
+    const cleanPort = Number(port || (preferHttps ? 443 : 80));
+    let cleanPath = String(txtPath || '/').trim();
+    if (!cleanPath) cleanPath = '/';
+    if (!cleanPath.startsWith('/')) cleanPath = '/' + cleanPath;
+    const hostFmt = (cleanHost.indexOf(':') >= 0 && cleanHost.charAt(0) !== '[') ? ('[' + cleanHost + ']') : cleanHost;
+    const urlStr = scheme + '://' + hostFmt + ((cleanPort > 0 && cleanPort !== 80 && cleanPort !== 443) || (cleanPort !== (preferHttps ? 443 : 80)) ? (':' + cleanPort) : '') + cleanPath;
+    const uEl = document.getElementById('inpMdnsHttpUrl');
+    if (uEl) uEl.value = urlStr;
+    const bEl = document.getElementById('lblMdnsHttpStatusBadge');
+    if (bEl) { bEl.textContent = 'READY'; bEl.className = 'badge-mini info'; }
+    logTerminal('sys', `[mDNS -> HTTP] Prefilled LAN HTTP Client URL: ${urlStr}`);
+  }
+
+  function prefillHttpFromResolve() {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const lr = dev && dev.mdnsLastResolve ? dev.mdnsLastResolve : null;
+    const inp = document.getElementById('inpMdnsResolveHost');
+    const target = (lr && lr.ok && lr.primaryIp) ? lr.primaryIp : (inp ? inp.value.trim() : '');
+    if (!target) { alert('Resolve a .local hostname or enter an IP first.'); return; }
+    prefillHttpFromMdns(target, 80, '/', false);
+  }
+
+  function sendLanHttpRequestCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const methodEl = document.getElementById('selMdnsHttpMethod');
+    const urlEl = document.getElementById('inpMdnsHttpUrl');
+    const hdrEl = document.getElementById('inpMdnsHttpHeaders');
+    const bodyEl = document.getElementById('inpMdnsHttpBody');
+    const url = urlEl ? urlEl.value.trim() : '';
+    if (!url) { alert('Enter a target IP / URL (e.g. http://192.168.1.50:8080/status).'); return; }
+    const method = methodEl ? methodEl.value : 'GET';
+    const rawHdr = hdrEl ? hdrEl.value.trim() : '';
+    let headers = {};
+    if (rawHdr) {
+      if (rawHdr.startsWith('{')) {
+        try { headers = JSON.parse(rawHdr); } catch (e) { headers = rawHdr; }
+      } else {
+        headers = rawHdr;
+      }
+    }
+    const body = bodyEl ? bodyEl.value : '';
+    const bEl = document.getElementById('lblMdnsHttpStatusBadge');
+    if (bEl) { bEl.textContent = 'SENDING...'; bEl.className = 'badge-mini warning'; }
+    publishRemoteCommand('LAN_HTTP_REQUEST', {
+      method: method,
+      url: url,
+      headers: headers,
+      body: body
+    });
+    logTerminal('cmd', `[LAN HTTP CLIENT] ${method} ${url} via ${currentTargetImei}`);
   }
 
   function renderConnectivityPage(syncHotspotInputs = true) {
@@ -25494,24 +26423,53 @@
     const mdDiscBody = document.getElementById('mdnsDiscoveredTableBody');
     if (mdDiscBody) {
       mdDiscBody.innerHTML = mdDiscList.length === 0
-        ? '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">No discovered LAN services. Click "Scan LAN" above.</td></tr>'
+        ? '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">No discovered LAN devices. Select a service type (e.g. _node._tcp.local) and click "Scan LAN".</td></tr>'
         : mdDiscList.map(s => {
-          const hostVal = s.host || s.hostName || '';
+          const ipVal = s.ip || s.host || '';
+          const hostVal = ipVal || s.hostName || '';
           const portVal = Number(s.port || 0);
-          const isTcp = String(s.serviceType || '').includes('_tcp');
-          const txtStr = formatMdnsTxtSummary(s.txt);
+          const sTypeStr = String(s.serviceType || '');
+          const isTcp = sTypeStr.includes('_tcp');
+          const isHttps = sTypeStr.includes('_https');
+          const txtObj = (s.txt && typeof s.txt === 'object') ? s.txt : {};
+          const txtPath = txtObj.path || txtObj.endpoint || txtObj.uri || '/';
+          const txtHtml = formatMdnsTxtChips(txtObj);
+          const ipsSub = (Array.isArray(s.ips) && s.ips.length > 1) ? (' +' + (s.ips.length - 1) + ' IPs') : '';
           return `
             <tr>
-              <td><strong style="color:#f8fafc;">${escapeHtml(s.serviceName || '--')}</strong><div style="font-size:0.62rem; font-family:monospace; color:#38bdf8;">${escapeHtml(s.serviceType || '')}</div></td>
-              <td style="font-family:monospace; font-size:0.68rem;">${hostVal ? `${escapeHtml(hostVal)}${portVal ? ':' + portVal : ''}` : '<span style="color:#94a3b8;">Unresolved</span>'}${s.hostName && s.hostName !== hostVal ? `<div style="font-size:0.6rem; color:#94a3b8;">${escapeHtml(s.hostName)}</div>` : ''}</td>
-              <td style="font-size:0.64rem; color:#cbd5e1; max-width:200px; word-break:break-word;">${escapeHtml(txtStr)}</td>
+              <td><strong style="color:#f8fafc;">${escapeHtml(s.serviceName || '--')}</strong><div style="font-size:0.62rem; font-family:monospace; color:#38bdf8;">${escapeHtml(sTypeStr)}</div>${s.source ? `<span class="badge-mini info" style="font-size:0.56rem;">${escapeHtml(s.source)}</span>` : ''}</td>
+              <td style="font-family:monospace; font-size:0.68rem;">${hostVal ? `<strong style="color:#6ee7b7;">${escapeHtml(hostVal)}</strong>${portVal ? ':' + portVal : ''}${ipsSub}` : '<span style="color:#94a3b8;">Unresolved</span>'}${s.hostName && s.hostName !== hostVal ? `<div style="font-size:0.6rem; color:#94a3b8;">${escapeHtml(s.hostName)}</div>` : ''}</td>
+              <td style="font-size:0.64rem; color:#cbd5e1; max-width:230px; word-break:break-word;">${txtHtml}</td>
               <td style="text-align:right; white-space:nowrap;">
-                ${hostVal ? `<button type="button" class="btn-ctrl btn-outline compact" onclick="navigator.clipboard && navigator.clipboard.writeText('${escJsArg(hostVal + (portVal ? ':' + portVal : ''))}'); logTerminal('sys','Copied ${escJsArg(hostVal)}');">Copy</button>` : ''}
+                ${hostVal ? `<button type="button" class="btn-ctrl btn-primary compact" onclick="prefillHttpFromMdns('${escJsArg(hostVal)}', ${portVal || 80}, '${escJsArg(txtPath)}', ${isHttps})">HTTP Req</button> ` : ''}
+                ${hostVal ? `<button type="button" class="btn-ctrl btn-outline compact" onclick="navigator.clipboard && navigator.clipboard.writeText('${escJsArg(hostVal + (portVal ? ':' + portVal : ''))}'); logTerminal('sys','Copied ${escJsArg(hostVal)}');">Copy</button> ` : ''}
                 ${(hostVal && isTcp) ? `<button type="button" class="btn-ctrl btn-secondary compact" onclick="prefillMqttFromMdns('${escJsArg(hostVal)}', ${portVal || 8883})">Use MQTT</button>` : ''}
               </td>
             </tr>
           `;
         }).join('');
+    }
+
+    const httpBadge = document.getElementById('lblMdnsHttpStatusBadge');
+    const httpPre = document.getElementById('preMdnsHttpResponse');
+    const httpResp = dev && dev.mdnsLastHttpResponse ? dev.mdnsLastHttpResponse : null;
+    if (httpBadge) {
+      if (!httpResp) {
+        httpBadge.textContent = 'IDLE';
+        httpBadge.className = 'badge-mini info';
+      } else if (httpResp.ok) {
+        httpBadge.textContent = 'HTTP ' + (httpResp.statusCode || 200) + ' (' + Number(httpResp.latencyMs || 0) + ' ms)';
+        httpBadge.className = 'badge-mini ' + (httpResp.httpSuccess !== false ? 'success' : 'warning');
+      } else {
+        httpBadge.textContent = 'ERR';
+        httpBadge.className = 'badge-mini danger';
+      }
+    }
+    if (httpPre && httpResp) {
+      const hdrTxt = httpResp.headers ? JSON.stringify(httpResp.headers, null, 2) : '{}';
+      const bodyTxt = httpResp.jsonBody ? JSON.stringify(httpResp.jsonBody, null, 2) : (httpResp.body || httpResp.error || httpResp.message || '');
+      httpPre.textContent = '[' + (httpResp.method || 'GET') + ' ' + (httpResp.url || '') + ' -> IP ' + (httpResp.targetIp || '--') + ']\n'
+        + (httpResp.message || '') + '\n--- Headers ---\n' + hdrTxt + '\n--- Body ---\n' + bodyTxt;
     }
 
     const mdRegList = (md && Array.isArray(md.registeredServices)) ? md.registeredServices : [];
@@ -25549,6 +26507,580 @@
   }
 
   // ==========================================
+  // MICROCONTROLLER UART, BT/BLE & AUDIO-TONE BRIDGE CONTROLLER
+  // ==========================================
+  let activeMcuSectionTab = 'ALL';
+
+  function setMcuBridgeSectionTab(tabKey) {
+    activeMcuSectionTab = tabKey || 'ALL';
+    const tabMap = {
+      ALL: 'mcuTabAll',
+      USB_UART: 'mcuTabUsb',
+      USB_AOA: 'mcuTabUsb',
+      BT_UART: 'mcuTabBt',
+      AUDIO_DTMF: 'mcuTabDtmf',
+      AUDIO_FSK: 'mcuTabFsk'
+    };
+    Object.keys(tabMap).forEach(function (k) {
+      const btn = document.getElementById(tabMap[k]);
+      if (btn) btn.classList.toggle('active', tabMap[k] === tabMap[activeMcuSectionTab]);
+    });
+    const showAll = activeMcuSectionTab === 'ALL';
+    const cUsb = document.getElementById('mcuCardUsb');
+    const cBt = document.getElementById('mcuCardBt');
+    const cAud = document.getElementById('mcuCardAudio');
+    const sDtmf = document.getElementById('mcuSubCardDtmf');
+    const sFsk = document.getElementById('mcuSubCardFsk');
+    if (cUsb) cUsb.style.display = (showAll || activeMcuSectionTab === 'USB_UART' || activeMcuSectionTab === 'USB_AOA') ? 'block' : 'none';
+    if (cBt) cBt.style.display = (showAll || activeMcuSectionTab === 'BT_UART') ? 'block' : 'none';
+    if (cAud) cAud.style.display = (showAll || activeMcuSectionTab === 'AUDIO_DTMF' || activeMcuSectionTab === 'AUDIO_FSK') ? 'block' : 'none';
+    if (sDtmf) sDtmf.style.display = (showAll || activeMcuSectionTab === 'AUDIO_DTMF') ? 'block' : 'none';
+    if (sFsk) sFsk.style.display = (showAll || activeMcuSectionTab === 'AUDIO_FSK') ? 'block' : 'none';
+  }
+
+  function updateMcuRailBadge(dev) {
+    const badge = document.getElementById('railBadgeMcu');
+    if (!badge) return;
+    const sum = dev && dev.mcuSummary ? dev.mcuSummary : null;
+    if (sum && sum.connected) {
+      badge.textContent = sum.transport === 'USB_UART' ? 'USB'
+        : (sum.transport === 'USB_AOA' ? 'AOA'
+        : (sum.transport === 'BT_SPP' ? 'SPP'
+        : (sum.transport === 'BLE_UART' ? 'BLE'
+        : (sum.transport === 'AUDIO_DTMF' ? 'DTMF'
+        : (sum.transport === 'AUDIO_FSK' ? 'FSK' : 'ON')))));
+      badge.className = 'rail-badge';
+    } else if (sum && sum.audioRxListening) {
+      badge.textContent = 'RX';
+      badge.className = 'rail-badge';
+    } else {
+      badge.textContent = 'OFF';
+      badge.className = 'rail-badge empty';
+    }
+  }
+
+  function pushMcuStreamLine(dev, dir, text) {
+    if (!dev) return;
+    if (!Array.isArray(dev.mcuStreamLines)) dev.mcuStreamLines = [];
+    const ts = new Date().toLocaleTimeString();
+    dev.mcuStreamLines.push('[' + ts + '] [' + dir + '] ' + String(text || ''));
+    if (dev.mcuStreamLines.length > 80) {
+      dev.mcuStreamLines.splice(0, dev.mcuStreamLines.length - 80);
+    }
+  }
+
+  function handleMcuBridgeAck(imei, action, data, isSuccess) {
+    const dev = devicesFleet[imei];
+    if (!dev) return;
+    if (!dev.mcuState) dev.mcuState = {};
+    if (data.status && typeof data.status === 'object') {
+      dev.mcuSummary = Object.assign({}, dev.mcuSummary || {}, data.status);
+    }
+    if (action === 'MCU_GET_STATUS') {
+      dev.mcuState = Object.assign({}, dev.mcuState, data);
+      dev.mcuSummary = Object.assign({}, dev.mcuSummary || {}, {
+        enabled: data.enabled !== undefined ? !!data.enabled : true,
+        connected: !!data.connected,
+        transport: data.transport || '',
+        target: data.target || '',
+        label: data.label || '',
+        audioRxListening: !!data.audioRxListening,
+        baudRate: Number(data.baudRate || (data.serialConfig && data.serialConfig.baudRate) || 0),
+        autoBaudRecoveryEnabled: data.autoBaudRecoveryEnabled !== undefined ? !!data.autoBaudRecoveryEnabled : true,
+        autoBaudVerified: !!data.autoBaudVerified,
+        autoBaudInProgress: !!data.autoBaudInProgress,
+        autoBaudExhausted: !!data.autoBaudExhausted,
+        autoBaudMatchedRate: Number(data.autoBaudMatchedRate || 0),
+        consecutiveMismatchCount: Number(data.consecutiveMismatchCount || 0),
+        consecutiveUnknownRxCount: Number(data.consecutiveUnknownRxCount || 0),
+        rxBytes: Number(data.rxBytes || 0),
+        txBytes: Number(data.txBytes || 0),
+        rxFrames: Number(data.rxFrames || 0),
+        txFrames: Number(data.txFrames || 0)
+      });
+      if (data.usbScan) dev.mcuUsbScan = data.usbScan;
+      if (data.aoaScan) dev.mcuAoaScan = data.aoaScan;
+      if (data.audioEndpoint) dev.mcuAudioEndpoint = data.audioEndpoint;
+      if (Array.isArray(data.profiles)) dev.mcuProfiles = data.profiles;
+    } else if (action === 'MCU_SCAN_TRANSPORTS') {
+      if (data.usb) dev.mcuUsbScan = data.usb;
+      if (data.aoa) dev.mcuAoaScan = data.aoa;
+      if (data.audio) dev.mcuAudioEndpoint = data.audio;
+      if (data.bluetooth && Array.isArray(data.bluetooth.devices)) dev.btDevices = data.bluetooth.devices;
+      pushMcuStreamLine(dev, 'SYS', data.message || 'Transports scanned');
+    } else if (action === 'MCU_CONNECT' || action === 'MCU_DISCONNECT' || action === 'MCU_STATE_CHANGED') {
+      const conn = (action === 'MCU_DISCONNECT') ? false : !!data.connected;
+      dev.mcuSummary = Object.assign({}, dev.mcuSummary || {}, {
+        connected: conn,
+        transport: conn ? (data.transport || data.eventTransport || '') : '',
+        target: conn ? (data.deviceName || data.address || data.target || '') : '',
+        label: conn ? (data.label || '') : '',
+        baudRate: conn && data.baudRate ? Number(data.baudRate) : (dev.mcuSummary ? dev.mcuSummary.baudRate : 0)
+      });
+      if (data.audioEndpoint) dev.mcuAudioEndpoint = data.audioEndpoint;
+      pushMcuStreamLine(dev, 'SYS', data.message || (conn ? 'Connected' : 'Disconnected'));
+    } else if (action === 'MCU_AUTO_BAUD') {
+      const matched = !!data.matched;
+      const br = Number(data.baudRate || 0);
+      dev.mcuLastAutoBaud = data;
+      dev.mcuSummary = Object.assign({}, dev.mcuSummary || {}, {
+        baudRate: br || (dev.mcuSummary ? dev.mcuSummary.baudRate : 0),
+        autoBaudVerified: matched,
+        autoBaudMatchedRate: matched ? br : 0,
+        autoBaudInProgress: false,
+        autoBaudExhausted: !matched,
+        consecutiveMismatchCount: Number(data.consecutiveMismatchCount || 0),
+        consecutiveUnknownRxCount: Number(data.consecutiveUnknownRxCount || 0)
+      });
+      if (imei === currentTargetImei && matched && br > 0) {
+        const selBaud = document.getElementById('selMcuBaud');
+        if (selBaud && Array.from(selBaud.options || []).some(function (o) { return Number(o.value) === br; })) {
+          selBaud.value = String(br);
+        }
+      }
+      const ratesTxt = Array.isArray(data.testedRates) ? data.testedRates.join(',') : '';
+      pushMcuStreamLine(dev, matched ? 'OK' : 'WARN',
+        (data.message || ('Auto-Baud ' + (matched ? ('Matched ' + br + ' bps') : 'No OK response')))
+        + (ratesTxt ? (' [' + ratesTxt + ']') : ''));
+    } else if (action === 'MCU_START_AUDIO_RX' || action === 'MCU_STOP_AUDIO_RX') {
+      dev.mcuSummary = Object.assign({}, dev.mcuSummary || {}, {
+        audioRxListening: !!data.listening,
+        audioRxMode: data.mode || ''
+      });
+      pushMcuStreamLine(dev, 'SYS', data.message || (data.listening ? 'Audio RX listening' : 'Audio RX stopped'));
+    } else if (action === 'MCU_SEND_DATA' || action === 'MCU_SEND_DTMF' || action === 'MCU_SEND_FSK' || action === 'MCU_COMMAND') {
+      const txTxt = data.wire || data.sequence || data.text || data.hex || data.message || action;
+      pushMcuStreamLine(dev, isSuccess ? 'TX' : 'ERR', txTxt + (data.mcuReply && data.mcuReply.text ? (' => ' + data.mcuReply.text) : ''));
+    } else if (action === 'MCU_RX_DATA') {
+      pushMcuStreamLine(dev, 'RX[' + (data.transport || 'MCU') + ']', data.text || data.latestHex || '');
+    } else if (action === 'MCU_SAVE_PROFILE' || action === 'MCU_DELETE_PROFILE' || action === 'MCU_GET_PROFILES') {
+      if (Array.isArray(data.profiles)) dev.mcuProfiles = data.profiles;
+      pushMcuStreamLine(dev, 'SYS', data.message || action);
+    } else if (action === 'MCU_GET_LOGS' || action === 'MCU_CLEAR_LOGS') {
+      dev.mcuLogs = Array.isArray(data.logs) ? data.logs : [];
+    } else if (action === 'MCU_USB_PERMISSION') {
+      pushMcuStreamLine(dev, 'SYS', data.message || data.error || 'USB Permission check');
+    }
+
+    updateMcuRailBadge(dev);
+    if (imei === currentTargetImei && typeof renderMcuBridgePage === 'function') {
+      renderMcuBridgePage();
+    }
+  }
+
+  function renderMcuBridgePage() {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const lblTgt = document.getElementById('mcuPageTargetLabel');
+    const lblStats = document.getElementById('mcuPageStatsLabel');
+    const stBadge = document.getElementById('mcuPageStatusBadge');
+    const usbBadge = document.getElementById('mcuUsbHostBadge');
+    const aoaBadge = document.getElementById('mcuUsbAoaBadge');
+    const autoBaudBadge = document.getElementById('mcuAutoBaudStatusBadge');
+    const audBadge = document.getElementById('mcuAudioPathBadge');
+    const rxBadge = document.getElementById('mcuAudioRxBadge');
+
+    if (lblTgt) lblTgt.textContent = dev ? ((dev.tagName || dev.deviceName || currentTargetImei) + ' (' + currentTargetImei + ')') : '--';
+    const sum = (dev && dev.mcuSummary) ? dev.mcuSummary : {};
+    if (stBadge) {
+      if (!dev) {
+        stBadge.textContent = 'NO DEVICE';
+        stBadge.className = 'badge-mini info';
+      } else if (sum.connected) {
+        stBadge.textContent = 'CONNECTED: ' + (sum.transport || 'MCU');
+        stBadge.className = 'badge-mini success';
+      } else {
+        stBadge.textContent = sum.enabled === false ? 'DISABLED' : 'IDLE';
+        stBadge.className = 'badge-mini ' + (sum.enabled === false ? 'danger' : 'info');
+      }
+    }
+    if (lblStats) {
+      lblStats.textContent = 'RX: ' + Number(sum.rxBytes || 0) + 'B (' + Number(sum.rxFrames || 0) + ' frames) • TX: '
+        + Number(sum.txBytes || 0) + 'B (' + Number(sum.txFrames || 0) + ' frames)'
+        + (sum.label ? (' • Active: ' + sum.label) : '');
+    }
+
+    const usbScan = (dev && dev.mcuUsbScan) ? dev.mcuUsbScan : {};
+    const aoaScan = (dev && dev.mcuAoaScan) ? dev.mcuAoaScan : {};
+    const aoaList = Array.isArray(usbScan.aoaAccessories) ? usbScan.aoaAccessories
+      : (Array.isArray(aoaScan.accessories) ? aoaScan.accessories : []);
+    const aoaCountVal = Number(usbScan.aoaCount !== undefined ? usbScan.aoaCount : (aoaScan.accessoryCount || aoaList.length || 0));
+    if (usbBadge) {
+      const hasHost = usbScan.usbHostSupported !== undefined ? !!usbScan.usbHostSupported : true;
+      usbBadge.textContent = 'USB Host: ' + (hasHost ? 'READY' : 'UNSUPPORTED') + ' (' + Number(usbScan.usbCount || 0) + ')';
+      usbBadge.className = 'badge-mini ' + (Number(usbScan.usbCount || 0) > 0 ? 'success' : 'info');
+    }
+    if (aoaBadge) {
+      const hasAoa = (usbScan.usbAccessorySupported !== undefined) ? !!usbScan.usbAccessorySupported
+        : ((aoaScan.usbAccessorySupported !== undefined) ? !!aoaScan.usbAccessorySupported : true);
+      aoaBadge.textContent = 'USB AOA: ' + (hasAoa ? 'READY' : 'UNSUPPORTED') + ' (' + aoaCountVal + ')';
+      aoaBadge.className = 'badge-mini ' + (aoaCountVal > 0 ? 'success' : 'info');
+    }
+    if (autoBaudBadge) {
+      const mis = Number(sum.consecutiveMismatchCount || 0);
+      const unk = Number(sum.consecutiveUnknownRxCount || 0);
+      if (sum.autoBaudInProgress) {
+        autoBaudBadge.textContent = 'Auto-Baud: PROBING...';
+        autoBaudBadge.className = 'badge-mini warning';
+      } else if (sum.autoBaudVerified && Number(sum.autoBaudMatchedRate || sum.baudRate || 0) > 0) {
+        autoBaudBadge.textContent = 'Auto-Baud: OK @ ' + Number(sum.autoBaudMatchedRate || sum.baudRate) + ' bps';
+        autoBaudBadge.className = 'badge-mini success';
+      } else if (sum.autoBaudExhausted) {
+        autoBaudBadge.textContent = 'Auto-Baud: NO OK MATCH';
+        autoBaudBadge.className = 'badge-mini danger';
+      } else {
+        autoBaudBadge.textContent = 'Auto-Baud: READY (' + mis + '/10 err, ' + unk + '/5 unk)';
+        autoBaudBadge.className = 'badge-mini ' + (mis > 0 || unk > 0 ? 'warning' : 'info');
+      }
+    }
+
+    const usbBody = document.getElementById('mcuUsbDevicesBody');
+    if (usbBody) {
+      const usbList = Array.isArray(usbScan.usbDevices) ? usbScan.usbDevices : [];
+      const ttyList = Array.isArray(usbScan.rootTtyDevices) ? usbScan.rootTtyDevices : [];
+      if (usbList.length === 0 && aoaList.length === 0 && ttyList.length === 0) {
+        usbBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">No USB-to-UART converters or AOA Host-MCUs detected yet. Plug USB OTG or AOA MCU and click "Scan USB & Audio".</td></tr>';
+      } else {
+        const rows = [];
+        usbList.forEach(function (u) {
+          const permOk = !!u.hasPermission;
+          const devName = String(u.deviceName || '');
+          rows.push(
+            '<tr>'
+            + '<td><strong style="color:#f8fafc;">' + escapeHtml(u.label || u.product || devName) + '</strong><div style="font-size:0.62rem; font-family:monospace; color:#94a3b8;">' + escapeHtml(devName) + '</div></td>'
+            + '<td style="font-family:monospace; font-size:0.68rem;">' + escapeHtml((u.vidHex || u.vid || '') + ':' + (u.pidHex || u.pid || '')) + '</td>'
+            + '<td><span class="badge-mini info">' + escapeHtml(u.driver || 'UNKNOWN') + '</span></td>'
+            + '<td><span class="badge-mini ' + (permOk ? 'success' : 'warning') + '">' + (permOk ? 'GRANTED' : 'NEED PERM') + '</span></td>'
+            + '<td style="text-align:right; white-space:nowrap;">'
+            + (!permOk ? '<button type="button" class="btn-ctrl btn-outline compact" onclick="requestMcuUsbPermissionCommand(\'' + escJsArg(devName) + '\')">Grant</button> ' : '')
+            + '<button type="button" class="btn-ctrl btn-success compact" onclick="connectMcuUsbUartCommand(\'' + escJsArg(devName) + '\')">Connect</button>'
+            + '</td></tr>'
+          );
+        });
+        aoaList.forEach(function (a) {
+          const permOk = !!a.hasPermission;
+          const tgt = String(a.target || a.deviceName || a.model || '');
+          const mfgTxt = [a.manufacturer, a.model, a.version].filter(Boolean).join(' / ') || 'USB Accessory';
+          rows.push(
+            '<tr>'
+            + '<td><strong style="color:#38bdf8;">' + escapeHtml(a.label || tgt || 'USB AOA Bridge') + '</strong><div style="font-size:0.62rem; font-family:monospace; color:#94a3b8;">' + escapeHtml(tgt + (a.serial ? (' #' + a.serial) : '')) + '</div></td>'
+            + '<td style="font-family:monospace; font-size:0.68rem;">' + escapeHtml(mfgTxt) + '</td>'
+            + '<td><span class="badge-mini success">USB_AOA (No-OTG)</span></td>'
+            + '<td><span class="badge-mini ' + (permOk ? 'success' : 'warning') + '">' + (permOk ? 'GRANTED' : 'NEED PERM') + '</span></td>'
+            + '<td style="text-align:right; white-space:nowrap;">'
+            + (!permOk ? '<button type="button" class="btn-ctrl btn-outline compact" onclick="requestMcuUsbAoaPermissionCommand(\'' + escJsArg(tgt) + '\')">Grant AOA</button> ' : '')
+            + '<button type="button" class="btn-ctrl btn-primary compact" onclick="connectMcuUsbAoaCommand(\'' + escJsArg(tgt) + '\')">Connect AOA</button>'
+            + '</td></tr>'
+          );
+        });
+        ttyList.forEach(function (t) {
+          const p = String(t.path || '');
+          rows.push(
+            '<tr>'
+            + '<td><strong style="color:#c084fc;">Root TTY ' + escapeHtml(p) + '</strong></td>'
+            + '<td>--</td><td><span class="badge-mini purple">ROOT_TTY</span></td><td><span class="badge-mini success">SU</span></td>'
+            + '<td style="text-align:right;"><button type="button" class="btn-ctrl btn-success compact" onclick="connectMcuUsbUartCommand(\'' + escJsArg(p) + '\')">Connect</button></td>'
+            + '</tr>'
+          );
+        });
+        usbBody.innerHTML = rows.join('');
+      }
+    }
+
+    const audEp = (dev && dev.mcuAudioEndpoint) ? dev.mcuAudioEndpoint : {};
+    if (audBadge) {
+      const pathStr = audEp.activeAudioPath || '--';
+      audBadge.textContent = 'Path: ' + pathStr;
+      audBadge.className = 'badge-mini ' + ((pathStr === 'TRRS_3_5MM' || pathStr === 'USB_C_AUDIO_ADAPTER') ? 'success' : 'warning');
+    }
+    if (rxBadge) {
+      const rxOn = !!sum.audioRxListening;
+      rxBadge.textContent = rxOn ? ('RX: ' + (sum.audioRxMode || 'ON')) : 'RX: OFF';
+      rxBadge.className = 'badge-mini ' + (rxOn ? 'success' : 'info');
+    }
+
+    const streamEl = document.getElementById('mcuLiveStreamBox');
+    if (streamEl) {
+      const lines = (dev && Array.isArray(dev.mcuStreamLines)) ? dev.mcuStreamLines : [];
+      streamEl.textContent = lines.length > 0 ? lines.join('\n') : 'Waiting for MCU bridge activity...';
+      streamEl.scrollTop = streamEl.scrollHeight;
+    }
+
+    const profs = (dev && Array.isArray(dev.mcuProfiles)) ? dev.mcuProfiles : [];
+    const lblProf = document.getElementById('lblMcuProfileCount');
+    if (lblProf) lblProf.textContent = String(profs.length);
+    const profBody = document.getElementById('mcuProfilesTableBody');
+    if (profBody) {
+      profBody.innerHTML = profs.length === 0
+        ? '<tr><td colspan="3" style="text-align:center; color:#94a3b8;">No saved MCU profiles yet.</td></tr>'
+        : profs.map(function (p) {
+            return '<tr>'
+              + '<td><strong style="color:#f8fafc;">' + escapeHtml(p.name || p.profileId) + '</strong><div style="font-size:0.62rem; font-family:monospace; color:#94a3b8;">' + escapeHtml(p.targetAddress || 'auto') + '</div></td>'
+              + '<td><span class="badge-mini info">' + escapeHtml(p.transport || 'USB_UART') + '</span></td>'
+              + '<td style="text-align:right; white-space:nowrap;">'
+              + '<button type="button" class="btn-ctrl btn-success compact" onclick="connectMcuSavedProfile(\'' + escJsArg(p.profileId) + '\')">Connect</button> '
+              + '<button type="button" class="btn-ctrl btn-danger compact" onclick="deleteMcuProfileCommand(\'' + escJsArg(p.profileId) + '\')">Delete</button>'
+              + '</td></tr>';
+          }).join('');
+    }
+
+    const logs = (dev && Array.isArray(dev.mcuLogs)) ? dev.mcuLogs : [];
+    const logsBody = document.getElementById('mcuLogsTableBody');
+    if (logsBody) {
+      logsBody.innerHTML = logs.length === 0
+        ? '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Click "Sync DB Logs" to view device SQLite MCU bridge logs.</td></tr>'
+        : logs.slice(0, 60).map(function (l) {
+            const tsStr = l.timestamp ? new Date(l.timestamp).toLocaleTimeString() : '--';
+            const body = l.payloadText || l.payloadHex || '';
+            return '<tr>'
+              + '<td style="font-size:0.64rem; color:#94a3b8; white-space:nowrap;">' + escapeHtml(tsStr) + '</td>'
+              + '<td><span class="badge-mini ' + (l.direction === 'RX' ? 'success' : (l.direction === 'TX' ? 'info' : 'warning')) + '">' + escapeHtml(l.direction || 'SYS') + '</span></td>'
+              + '<td style="font-size:0.65rem;">' + escapeHtml(l.transport || '--') + '</td>'
+              + '<td style="font-family:monospace; font-size:0.66rem; max-width:260px; word-break:break-all;">' + escapeHtml(body) + '</td>'
+              + '<td><span class="badge-mini ' + (l.status === 'OK' ? 'success' : 'danger') + '">' + escapeHtml(l.status || 'OK') + '</span></td>'
+              + '</tr>';
+          }).join('');
+    }
+  }
+
+  function readMcuSerialParams() {
+    const baudEl = document.getElementById('selMcuBaud');
+    const frameEl = document.getElementById('selMcuSerialFrame');
+    const endEl = document.getElementById('selMcuLineEnding');
+    const dtrEl = document.getElementById('chkMcuDtr');
+    const rtsEl = document.getElementById('chkMcuRts');
+    const frame = frameEl ? frameEl.value : '8N1';
+    const dataBits = parseInt(frame.charAt(0), 10) || 8;
+    const parChar = frame.charAt(1) || 'N';
+    const parity = parChar === 'E' ? 'EVEN' : (parChar === 'O' ? 'ODD' : 'NONE');
+    const stopBits = parseInt(frame.charAt(2), 10) || 1;
+    return {
+      baudRate: baudEl ? Number(baudEl.value || 115200) : 115200,
+      dataBits: dataBits,
+      stopBits: stopBits,
+      parity: parity,
+      lineEnding: endEl ? endEl.value : 'LF',
+      dtr: dtrEl ? !!dtrEl.checked : true,
+      rts: rtsEl ? !!rtsEl.checked : true
+    };
+  }
+
+  function readMcuAudioParams() {
+    const chEl = document.getElementById('selMcuAudioChannel');
+    const gainEl = document.getElementById('inpMcuAudioGain');
+    const srEl = document.getElementById('selMcuAudioSr');
+    const toneEl = document.getElementById('inpMcuDtmfToneMs');
+    const pauseEl = document.getElementById('inpMcuDtmfPauseMs');
+    const bpsEl = document.getElementById('selMcuFskBps');
+    const fskModeEl = document.getElementById('selMcuFskMode');
+    const markEl = document.getElementById('inpMcuFskMarkHz');
+    const spaceEl = document.getElementById('inpMcuFskSpaceHz');
+    return {
+      channel: chEl ? chEl.value : 'MONO',
+      gainPct: Math.max(5, Math.min(85, Number((gainEl && gainEl.value) || 75))),
+      sampleRateHz: srEl ? Number(srEl.value || 16000) : 16000,
+      toneMs: toneEl ? Number(toneEl.value || 80) : 80,
+      pauseMs: pauseEl ? Number(pauseEl.value || 60) : 60,
+      fskBps: bpsEl ? Number(bpsEl.value || 300) : 300,
+      fskMode: fskModeEl ? fskModeEl.value : 'UART_8N1',
+      markFreqHz: markEl ? Number(markEl.value || 1200) : 1200,
+      spaceFreqHz: spaceEl ? Number(spaceEl.value || 2200) : 2200
+    };
+  }
+
+  function refreshMcuBridgeStatusCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('MCU_GET_STATUS', {});
+  }
+
+  function scanMcuTransportsCommand(scanBt) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('MCU_SCAN_TRANSPORTS', { scanBluetooth: !!scanBt, btDurationMs: 2500 });
+    logTerminal('cmd', '[MCU BRIDGE] Scanning USB-UART, Audio Jack' + (scanBt ? ' & Bluetooth' : '') + '...');
+  }
+
+  function requestMcuUsbPermissionCommand(explicitTarget) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const tgtEl = document.getElementById('inpMcuUsbTarget');
+    const target = explicitTarget || (tgtEl ? tgtEl.value.trim() : '');
+    publishRemoteCommand('MCU_USB_PERMISSION', { target: target });
+  }
+
+  function requestMcuUsbAoaPermissionCommand(explicitTarget) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const tgtEl = document.getElementById('inpMcuUsbTarget');
+    const target = explicitTarget || (tgtEl ? tgtEl.value.trim() : '');
+    publishRemoteCommand('MCU_USB_PERMISSION', { transport: 'USB_AOA', target: target });
+    logTerminal('cmd', '[MCU USB AOA] Requesting Android Open Accessory permission' + (target ? (' (' + target + ')') : ''));
+  }
+
+  function connectMcuUsbUartCommand(explicitTarget) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const tgtEl = document.getElementById('inpMcuUsbTarget');
+    const target = explicitTarget || (tgtEl ? tgtEl.value.trim() : '');
+    const payload = Object.assign({ transport: 'USB_UART', target: target, allowRootTtyFallback: true }, readMcuSerialParams());
+    publishRemoteCommand('MCU_CONNECT', payload);
+    logTerminal('cmd', '[MCU USB-UART] Connecting ' + (target || 'Auto') + ' @ ' + payload.baudRate + ' bps');
+  }
+
+  function connectMcuUsbAoaCommand(explicitTarget) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const tgtEl = document.getElementById('inpMcuUsbTarget');
+    const target = explicitTarget || (tgtEl ? tgtEl.value.trim() : '');
+    const payload = Object.assign({ transport: 'USB_AOA', target: target }, readMcuSerialParams());
+    publishRemoteCommand('MCU_CONNECT', payload);
+    logTerminal('cmd', '[MCU USB AOA] Connecting Android Open Accessory ' + (target || 'Auto') + ' (No-OTG Host MCU)');
+  }
+
+  function connectMcuBtUartCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const addrEl = document.getElementById('inpMcuBtAddr');
+    const modeEl = document.getElementById('selMcuBtMode');
+    const presetEl = document.getElementById('selMcuBlePreset');
+    const wrEl = document.getElementById('inpMcuBleCustomWrite');
+    const address = addrEl ? addrEl.value.trim() : '';
+    if (!address) { alert('Enter Bluetooth MAC address.'); return; }
+    const mode = modeEl ? modeEl.value : 'BLE_UART';
+    publishRemoteCommand('MCU_CONNECT', {
+      transport: mode,
+      target: address,
+      preset: presetEl ? presetEl.value : 'AUTO',
+      writeUuid: wrEl ? wrEl.value.trim() : ''
+    });
+    logTerminal('cmd', '[MCU BT] Connecting ' + mode + ' -> ' + address);
+  }
+
+  function disconnectMcuBridgeCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('MCU_DISCONNECT', { reason: 'ADMIN_DISCONNECT' });
+  }
+
+  function autoCheckMcuBaudCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('MCU_AUTO_BAUD', {
+      probeCommand: '@PING',
+      probeTimeoutMs: 280,
+      triggerReason: 'DASHBOARD_MANUAL_CHECK'
+    });
+    logTerminal('cmd', '[MCU AUTO-BAUD] Testing Arduino common baud rates (9600, 115200, 57600, 38400, 19200, 4800, 2400, 1200, 300) once for @OK reply...');
+  }
+
+  function appendMcuDtmfKey(sym) {
+    const inp = document.getElementById('inpMcuDtmfSeq');
+    if (inp) inp.value = String(inp.value || '') + sym;
+  }
+
+  function sendMcuDtmfCommand() {
+    const seqEl = document.getElementById('inpMcuDtmfSeq');
+    const pktEl = document.getElementById('chkMcuDtmfPacket');
+    const seq = seqEl ? seqEl.value.trim() : '';
+    if (!seq) { alert('Enter a DTMF sequence (e.g. *21#) or packet text.'); return; }
+    const payload = Object.assign({ sequence: seq, packetFrame: pktEl ? !!pktEl.checked : false }, readMcuAudioParams());
+    dispatchTargetOrGroupCommand('MCU_SEND_DTMF', payload);
+    logTerminal('cmd', '[MCU DTMF] TX ' + seq + (payload.packetFrame ? ' (Framed)' : ''));
+  }
+
+  function sendMcuFskCommand() {
+    const dataEl = document.getElementById('inpMcuFskData');
+    const txt = dataEl ? dataEl.value : '';
+    if (!txt) { alert('Enter FSK payload text.'); return; }
+    const payload = Object.assign({ data: txt, encoding: 'TEXT' }, readMcuAudioParams());
+    dispatchTargetOrGroupCommand('MCU_SEND_FSK', payload);
+    logTerminal('cmd', '[MCU FSK] TX @ ' + payload.fskBps + ' bps (' + payload.fskMode + '): ' + txt);
+  }
+
+  function startMcuAudioRxCommand(mode) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const payload = Object.assign({ mode: mode || 'AUDIO_FSK' }, readMcuAudioParams());
+    publishRemoteCommand('MCU_START_AUDIO_RX', payload);
+  }
+
+  function stopMcuAudioRxCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('MCU_STOP_AUDIO_RX', {});
+  }
+
+  function sendMcuStructuredCommand() {
+    const opEl = document.getElementById('selMcuCmdOp');
+    const pinEl = document.getElementById('inpMcuCmdPin');
+    const valEl = document.getElementById('inpMcuCmdVal');
+    const fmtEl = document.getElementById('selMcuCmdWireFmt');
+    const payload = {
+      op: opEl ? opEl.value : 'STATUS',
+      pin: pinEl ? Number(pinEl.value || 0) : 0,
+      value: valEl ? Number(valEl.value || 0) : 0,
+      wireFormat: fmtEl ? fmtEl.value : 'TEXT',
+      waitAckMs: 600
+    };
+    dispatchTargetOrGroupCommand('MCU_COMMAND', payload);
+    logTerminal('cmd', '[MCU CMD] ' + payload.op + ' pin=' + payload.pin + ' val=' + payload.value);
+  }
+
+  function sendMcuRawDataCommand() {
+    const encEl = document.getElementById('selMcuTxEncoding');
+    const dataEl = document.getElementById('inpMcuTxData');
+    const endEl = document.getElementById('selMcuLineEnding');
+    const raw = dataEl ? dataEl.value : '';
+    if (!raw) { alert('Enter raw TX text or hex.'); return; }
+    const enc = encEl ? encEl.value : 'TEXT';
+    dispatchTargetOrGroupCommand('MCU_SEND_DATA', {
+      encoding: enc,
+      data: raw,
+      lineEnding: endEl ? endEl.value : 'LF'
+    });
+    logTerminal('cmd', '[MCU TX ' + enc + '] ' + raw);
+  }
+
+  function saveMcuProfileCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const name = prompt('Friendly name for this MCU Bridge profile:', 'Lab Microcontroller');
+    if (!name) return;
+    const btAddr = document.getElementById('inpMcuBtAddr');
+    const usbTgt = document.getElementById('inpMcuUsbTarget');
+    const tab = activeMcuSectionTab;
+    const tr = (tab === 'BT_UART') ? (document.getElementById('selMcuBtMode') ? document.getElementById('selMcuBtMode').value : 'BLE_UART')
+      : (tab === 'USB_AOA' ? 'USB_AOA' : ((tab === 'AUDIO_DTMF' || tab === 'AUDIO_FSK') ? tab : 'USB_UART'));
+    const tgt = (tr === 'BT_SPP' || tr === 'BLE_UART') ? (btAddr ? btAddr.value.trim() : '') : (usbTgt ? usbTgt.value.trim() : '');
+    publishRemoteCommand('MCU_SAVE_PROFILE', {
+      profileId: 'mcu_' + Date.now(),
+      name: name.trim(),
+      transport: tr,
+      target: tgt,
+      config: Object.assign({}, readMcuSerialParams(), readMcuAudioParams())
+    });
+  }
+
+  function connectMcuSavedProfile(profileId) {
+    if (!currentTargetImei) return;
+    const dev = devicesFleet[currentTargetImei];
+    const prof = (dev && Array.isArray(dev.mcuProfiles))
+      ? dev.mcuProfiles.find(function (p) { return p && p.profileId === profileId; })
+      : null;
+    if (!prof) return;
+    const cfg = prof.config || {};
+    publishRemoteCommand('MCU_CONNECT', Object.assign({
+      transport: prof.transport || 'USB_UART',
+      target: prof.targetAddress || '',
+      vid: prof.vid || 0,
+      pid: prof.pid || 0
+    }, cfg));
+  }
+
+  function deleteMcuProfileCommand(profileId) {
+    if (!currentTargetImei) return;
+    publishRemoteCommand('MCU_DELETE_PROFILE', { profileId: profileId });
+  }
+
+  function fetchMcuLogsCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('MCU_GET_LOGS', { direction: 'ALL', limit: 80 });
+  }
+
+  function clearMcuLogsCommand() {
+    if (!currentTargetImei) return;
+    publishRemoteCommand('MCU_CLEAR_LOGS', {});
+  }
+
+  // ==========================================
   // ON-DEVICE LOCAL AI & AUTOMATION RULES CONTROLLER
   // ==========================================
   const automationRulesByDevice = {};
@@ -25559,17 +27091,20 @@
     'is_messaging_app', 'is_vip_sender', 'bluetooth_connected',
     'wifi_connected', 'network_connected', 'network_type',
     'mqtt_action', 'mqtt_topic', 'mqtt_payload',
+    'mcu_transport', 'mcu_text', 'mcu_hex', 'mcu_kind', 'mcu_op', 'mcu_pin', 'mcu_value',
     'light_lux', 'proximity_cm', 'accel_mag', 'accel_shake',
     'call_state', 'call_number', 'call_direction', 'call_blocked',
     'sms_from', 'sms_body', 'is_screen_on', 'is_device_locked',
     'foreground_app', 'package_event', 'in_safe_zone', 'zone_name',
-    'notification_text', 'package_name', 'sender', 'ai_status'
+    'notification_text', 'package_name', 'sender', 'ai_status',
+    'active_simtool_profiles', 'active_simtool_count'
   ];
   const AUTO_CMP_OPTIONS = ['==', '!=', '<=', '>=', '<', '>', 'contains', 'in', 'not_in', 'regex'];
   const AUTO_ACTION_OPTIONS = [
     'SPEAK_TTS', 'SEND_AUTO_REPLY', 'SEND_SMS', 'SUPPRESS_VIBRATION', 'SET_RINGER_MODE',
     'LOG_TO_LOCAL_FILE', 'DISMISS_NOTIFICATION', 'PLAY_CHIME',
-    'SET_DEVICE_SETTING', 'SHOW_ALERT_BANNER', 'PUBLISH_MQTT', 'TRIGGER_ALARM', 'STOP_ALARM'
+    'SET_DEVICE_SETTING', 'SHOW_ALERT_BANNER', 'PUBLISH_MQTT', 'SEND_MCU_COMMAND',
+    'TRIGGER_ALARM', 'STOP_ALARM', 'SET_SIMTOOL_PROFILE'
   ];
 
   let autoBuilderDraftBranches = [];
@@ -25994,6 +27529,11 @@
   function extractAutoActionParamText(act) {
     if (!act || !act.params) return '';
     const p = act.params;
+    if (act.type === 'SET_SIMTOOL_PROFILE') {
+      const prof = p.profile || p.profileName || p.filename || p.profileId || '';
+      const mode = p.mode || 'ACTIVATE';
+      return prof ? `${prof}|${mode}` : String(mode);
+    }
     if (act.type === 'SET_DEVICE_SETTING' && p.setting !== undefined) {
       return p.enabled !== undefined ? `${p.setting}=${!!p.enabled}` : String(p.setting);
     }
@@ -26002,6 +27542,7 @@
     }
     if (p.text_template !== undefined) return p.text_template;
     if (p.message !== undefined) return p.message;
+    if (p.rawCommand !== undefined) return p.rawCommand;
     if (p.file !== undefined) return p.file;
     if (p.mode !== undefined) return p.mode;
     if (p.tone !== undefined) return p.tone;
@@ -26015,6 +27556,7 @@
     if (type === 'SPEAK_TTS') return { text_template: val || 'Notification from {{sender}}: {{notification_text}}' };
     if (type === 'SEND_AUTO_REPLY' || type === 'SHOW_ALERT_BANNER') return { message: val || 'Driving right now, will call you shortly.' };
     if (type === 'PUBLISH_MQTT') return { message: val || 'Rule triggered on {{event_type}}' };
+    if (type === 'SEND_MCU_COMMAND') return { op: 'CUSTOM', rawCommand: val || '@STATUS' };
     if (type === 'SEND_SMS') {
       const idx = val.indexOf(':');
       if (idx > 0 && /^[+0-9]{7,}$/.test(val.slice(0, idx).trim())) {
@@ -26039,6 +27581,16 @@
         sk = sk.slice(0, eqIdx).trim();
       }
       return { setting: (sk || 'BATTERY_SAVER').toUpperCase(), enabled: en };
+    }
+    if (type === 'SET_SIMTOOL_PROFILE') {
+      let prof = val || 'night_guard.simtool';
+      let mode = 'ACTIVATE';
+      const pipeIdx = prof.indexOf('|');
+      if (pipeIdx > 0) {
+        mode = prof.slice(pipeIdx + 1).trim().toUpperCase() || 'ACTIVATE';
+        prof = prof.slice(0, pipeIdx).trim();
+      }
+      return { profile: prof, mode: mode };
     }
     return {};
   }
@@ -26517,6 +28069,642 @@
 
   let pendingSimtoolPushToGroup = false;
   let pendingSimtoolExportImei = null;
+  let pendingSimtoolSaveToVaultImei = null;
+  let pendingSimtoolVaultLabel = '';
+
+  const SIMTOOL_VAULT_DB_NAME = 'SimToolSettingsVaultDB';
+  const SIMTOOL_VAULT_DB_VERSION = 1;
+  const SIMTOOL_VAULT_STORE = 'simtool_bundles';
+  let simtoolVaultDbPromise = null;
+  const simtoolVaultMemoryFallback = new Map();
+  let simtoolVaultCachedItems = [];
+
+  const SIMTOOL_SETTING_PRESETS = {
+    DPC_MDM_SAFETY: {
+      presetKey: 'DPC_MDM_SAFETY',
+      label: 'DPC / MDM Enterprise Safety & Control',
+      appMode: 'COMMON',
+      features: {
+        appMode: 'COMMON',
+        trackingEnabled: true,
+        autoStartBootEnabled: true,
+        wakeLockEnabled: true,
+        intruderAlertEnabled: true,
+        wrongPwdPhotoEnabled: true,
+        simSwapAlertEnabled: true,
+        lowBatteryAlertEnabled: true,
+        shutdownAlertEnabled: true,
+        powerMenuGuardEnabled: true,
+        powerOffGuardMode: 'BLOCK_LOCKED',
+        blockStatusBarOnLock: true,
+        securityLoggingEnabled: true,
+        networkLoggingEnabled: true,
+        callMonitorEnabled: true,
+        smsMonitorEnabled: true,
+        notifMonitorEnabled: true,
+        automationEnabled: true,
+        geofenceEnabled: true
+      },
+      dpcPolicies: {
+        autoGrantPermissions: true,
+        enforceLockdown: true,
+        blockUninstall: true,
+        blockFactoryReset: true,
+        lockGpsOn: true,
+        blockAdb: false
+      },
+      settingLocks: {
+        GPS: { locked: true, desiredState: true },
+        AIRPLANE: { locked: true, desiredState: false }
+      }
+    },
+    ROOT_FULL_SAFETY: {
+      presetKey: 'ROOT_FULL_SAFETY',
+      label: 'Root Device Full Watchdog & Magisk Protection',
+      appMode: 'ROOT_FULL',
+      features: {
+        appMode: 'ROOT_FULL',
+        trackingEnabled: true,
+        autoStartBootEnabled: true,
+        wakeLockEnabled: true,
+        intruderAlertEnabled: true,
+        wrongPwdPhotoEnabled: true,
+        simSwapAlertEnabled: true,
+        lowBatteryAlertEnabled: true,
+        shutdownAlertEnabled: true,
+        powerMenuGuardEnabled: true,
+        powerOffGuardMode: 'BLOCK_LOCKED',
+        blockStatusBarOnLock: true,
+        sirenOnPowerOffAttempt: true,
+        rootWatchdogEnabled: true,
+        magiskUninstallBlocked: true,
+        requireAdminApprovalForRemoval: true,
+        callMonitorEnabled: true,
+        smsMonitorEnabled: true,
+        notifMonitorEnabled: true,
+        automationEnabled: true,
+        geofenceEnabled: true
+      },
+      dpcPolicies: {
+        autoGrantPermissions: true,
+        enforceLockdown: true,
+        blockUninstall: true,
+        blockFactoryReset: true,
+        lockGpsOn: true,
+        blockAdb: false,
+        rootWatchdogEnabled: true,
+        magiskUninstallBlocked: true,
+        adminApprovalRequired: true
+      },
+      settingLocks: {
+        GPS: { locked: true, desiredState: true },
+        AIRPLANE: { locked: true, desiredState: false }
+      }
+    },
+    MICRO_GPS_FAST: {
+      presetKey: 'MICRO_GPS_FAST',
+      filename: 'gps_fast.simtool',
+      label: 'GPS Fast + Boot Auto-Start Micro',
+      isMacro: true,
+      features: {
+        trackingEnabled: true,
+        autoStartBootEnabled: true,
+        intervalSeconds: 15
+      },
+      settingLocks: {
+        GPS: { locked: true, desiredState: true }
+      }
+    },
+    MICRO_SAFETY_GUARD: {
+      presetKey: 'MICRO_SAFETY_GUARD',
+      filename: 'safety_guard.simtool',
+      label: 'Power-Off & Airplane Guard Micro',
+      isMacro: true,
+      features: {
+        powerMenuGuardEnabled: true,
+        powerOffGuardMode: 'BLOCK_LOCKED',
+        blockStatusBarOnLock: true,
+        shutdownAlertEnabled: true,
+        intruderAlertEnabled: true,
+        wrongPwdPhotoEnabled: true,
+        simSwapAlertEnabled: true
+      },
+      settingLocks: {
+        AIRPLANE: { locked: true, desiredState: false }
+      }
+    },
+    MICRO_ROOT_WATCHDOG: {
+      presetKey: 'MICRO_ROOT_WATCHDOG',
+      filename: 'root_watchdog.simtool',
+      label: 'Root Watchdog & Magisk Guard Micro',
+      isMacro: true,
+      features: {
+        appMode: 'ROOT_FULL',
+        rootWatchdogEnabled: true,
+        magiskUninstallBlocked: true,
+        requireAdminApprovalForRemoval: true
+      },
+      dpcPolicies: {
+        rootWatchdogEnabled: true,
+        magiskUninstallBlocked: true,
+        adminApprovalRequired: true,
+        blockUninstall: true
+      }
+    },
+    GPS_ONLY_BASELINE: {
+      presetKey: 'GPS_ONLY_BASELINE',
+      label: 'GPS-Only + Boot Auto-Start Baseline (Empty)',
+      appMode: 'POWER_SAVING',
+      isEmpty: true,
+      features: {},
+      dpcPolicies: {},
+      settingLocks: {}
+    }
+  };
+
+  function buildPredefinedSimtoolBundle(presetKey, overrides) {
+    const def = SIMTOOL_SETTING_PRESETS[presetKey] || SIMTOOL_SETTING_PRESETS.DPC_MDM_SAFETY;
+    const isEmpty = !!def.isEmpty;
+    const bundle = {
+      magic: 'SIMTOOL_SETTINGS_V1',
+      schemaVersion: 2,
+      filename: def.filename || 'setting.simtool',
+      profileName: def.filename || def.presetKey,
+      presetType: def.presetKey,
+      exportedAtMs: Date.now(),
+      serviceActivated: true,
+      autoStartBoot: true,
+      adminConfigured: !isEmpty,
+      adminServicesActivated: !isEmpty,
+      isEmpty: isEmpty,
+      macro: !!def.isMacro,
+      additive: !!def.isMacro,
+      features: Object.assign({}, def.features || {}),
+      dpcPolicies: Object.assign({}, def.dpcPolicies || {}),
+      settingLocks: Object.assign({}, def.settingLocks || {}),
+      automationRules: [],
+      geofenceZones: []
+    };
+    if (overrides && typeof overrides === 'object') {
+      Object.assign(bundle, overrides);
+    }
+    return bundle;
+  }
+
+  function applyPredefinedSimtoolPreset(presetKey, useTargetOrGroup) {
+    const def = SIMTOOL_SETTING_PRESETS[presetKey];
+    if (!def) return false;
+    const useGroup = !!useTargetOrGroup && typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0;
+    if (!currentTargetImei && !useGroup) {
+      showActionResultToast('Select a device first', true);
+      return false;
+    }
+    if (presetKey === 'GPS_ONLY_BASELINE') {
+      if (useTargetOrGroup && typeof dispatchTargetOrGroupCommand === 'function') {
+        dispatchTargetOrGroupCommand('CLEAR_ALL_SETTINGS', { clearMqtt: false });
+      } else {
+        publishRemoteCommand('CLEAR_ALL_SETTINGS', { clearMqtt: false });
+      }
+      logTerminal('cmd', `[PRESET APPLIED] ${def.label} -> GPS-only + Boot Auto-Start baseline`);
+      return true;
+    }
+    if (def.isMacro) {
+      const customName = def.filename || (def.presetKey.toLowerCase() + '.simtool');
+      const multiEl = document.getElementById('chkSimtoolMultiActive');
+      const exclusive = multiEl ? !multiEl.checked : false;
+      const macroBundle = buildPredefinedSimtoolBundle(presetKey, { filename: customName, profileName: customName });
+      const payload = {
+        profileName: customName,
+        filename: customName,
+        description: def.label,
+        activate: true,
+        exclusive: exclusive,
+        bundle: macroBundle
+      };
+      if (useGroup && typeof dispatchTargetOrGroupCommand === 'function') {
+        dispatchTargetOrGroupCommand('PUSH_SIMTOOL_PROFILE', payload);
+      } else {
+        publishRemoteCommand('PUSH_SIMTOOL_PROFILE', payload);
+      }
+      showActionResultToast({
+        ok: true,
+        taskName: 'Macro Pushed: ' + customName,
+        message: 'Pushed & activated ' + customName + (exclusive ? ' (exclusive)' : ' (multi-active)')
+      });
+      return true;
+    }
+    const bundle = buildPredefinedSimtoolBundle(presetKey);
+    pushParsedSimtoolBundle(bundle, useGroup, def.label);
+    showActionResultToast({
+      ok: true,
+      taskName: 'Preset: ' + def.label,
+      message: 'Pushed setting.simtool preset -> ' + (useGroup ? 'Selected Fleet Group' : currentTargetImei)
+    });
+    return true;
+  }
+
+  function openSimtoolVaultDb() {
+    if (simtoolVaultDbPromise) return simtoolVaultDbPromise;
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    simtoolVaultDbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(SIMTOOL_VAULT_DB_NAME, SIMTOOL_VAULT_DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(SIMTOOL_VAULT_STORE)) {
+            const st = db.createObjectStore(SIMTOOL_VAULT_STORE, { keyPath: 'id' });
+            st.createIndex('by_savedAt', 'savedAtMs', { unique: false });
+          }
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          db.onclose = () => { simtoolVaultDbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => {
+          simtoolVaultDbPromise = null;
+          resolve(null);
+        };
+      } catch (e) {
+        simtoolVaultDbPromise = null;
+        resolve(null);
+      }
+    });
+    return simtoolVaultDbPromise;
+  }
+
+  function summarizeVaultEntry(id, label, bundle, sourceDeviceId) {
+    const b = bundle || {};
+    const f = b.features || {};
+    const dp = b.dpcPolicies || {};
+    const locksCount = b.settingLocks ? Object.keys(b.settingLocks).filter((k) => b.settingLocks[k] && b.settingLocks[k].locked).length : 0;
+    const rulesCount = Array.isArray(b.automationRules) ? b.automationRules.length : 0;
+    const zonesCount = Array.isArray(b.geofenceZones) ? b.geofenceZones.length : 0;
+    const mode = f.appMode || (dp.rootWatchdogEnabled ? 'ROOT_FULL' : (dp.enforceLockdown ? 'COMMON' : 'CUSTOM'));
+    return {
+      id: id,
+      label: String(label || b.presetType || sourceDeviceId || 'Verified Device Profile').trim(),
+      sourceDeviceId: String(sourceDeviceId || b.sourceDeviceId || ''),
+      mode: String(mode),
+      isEmpty: !!b.isEmpty && rulesCount === 0 && zonesCount === 0 && locksCount === 0,
+      rulesCount: rulesCount,
+      zonesCount: zonesCount,
+      locksCount: locksCount,
+      savedAtMs: Date.now(),
+      bundle: b
+    };
+  }
+
+  async function saveSimtoolBundleToVault(bundle, customLabel, customId) {
+    if (!bundle || typeof bundle !== 'object' || bundle.magic !== 'SIMTOOL_SETTINGS_V1') {
+      throw new Error('Invalid setting.simtool bundle (missing SIMTOOL_SETTINGS_V1 magic)');
+    }
+    const id = customId || ('vault_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+    const entry = summarizeVaultEntry(id, customLabel, bundle, bundle.sourceDeviceId);
+    const db = await openSimtoolVaultDb();
+    if (db) {
+      await new Promise((resolve, reject) => {
+        try {
+          const tx = db.transaction([SIMTOOL_VAULT_STORE], 'readwrite');
+          const store = tx.objectStore(SIMTOOL_VAULT_STORE);
+          store.put(entry);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    } else {
+      simtoolVaultMemoryFallback.set(entry.id, entry);
+    }
+    await renderSimtoolVaultUi();
+    return entry;
+  }
+
+  async function listSimtoolVaultBundles() {
+    const db = await openSimtoolVaultDb();
+    let list = [];
+    if (db) {
+      list = await new Promise((resolve) => {
+        try {
+          const tx = db.transaction([SIMTOOL_VAULT_STORE], 'readonly');
+          const store = tx.objectStore(SIMTOOL_VAULT_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch (err) {
+          resolve([]);
+        }
+      });
+    } else {
+      list = Array.from(simtoolVaultMemoryFallback.values());
+    }
+    list.sort((a, b) => Number(b.savedAtMs || 0) - Number(a.savedAtMs || 0));
+    simtoolVaultCachedItems = list;
+    return list;
+  }
+
+  async function getSimtoolBundleFromVault(id) {
+    if (!id) return null;
+    const list = await listSimtoolVaultBundles();
+    return list.find((it) => it && it.id === id) || null;
+  }
+
+  async function deleteVaultSimtoolBundle(id) {
+    if (!id) return false;
+    const db = await openSimtoolVaultDb();
+    if (db) {
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction([SIMTOOL_VAULT_STORE], 'readwrite');
+          tx.objectStore(SIMTOOL_VAULT_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    } else {
+      simtoolVaultMemoryFallback.delete(id);
+    }
+    await renderSimtoolVaultUi();
+    return true;
+  }
+
+  async function renderSimtoolVaultUi() {
+    const items = await listSimtoolVaultBundles();
+    const cntPill = document.getElementById('simtoolVaultCountBadge');
+    if (cntPill) {
+      cntPill.className = 'bin-status-pill ' + (items.length > 0 ? 'on' : 'off');
+      cntPill.textContent = `Vault: ${items.length} Saved`;
+    }
+    const sel = document.getElementById('selOverviewSimtoolVault');
+    if (sel) {
+      const prevVal = sel.value;
+      if (items.length === 0) {
+        sel.innerHTML = '<option value="">IndexedDB Vault (No saved profiles)</option>';
+      } else {
+        sel.innerHTML = items.map((it) => {
+          const tag = it.sourceDeviceId ? ` [${it.sourceDeviceId}]` : '';
+          return `<option value="${escapeHtml(it.id)}">${escapeHtml(it.label)}${escapeHtml(tag)} (${escapeHtml(it.mode)})</option>`;
+        }).join('');
+        if (prevVal && items.some((x) => x.id === prevVal)) sel.value = prevVal;
+      }
+    }
+    const host = document.getElementById('simtoolVaultList');
+    if (!host) return items;
+    if (items.length === 0) {
+      host.innerHTML = '<div style="font-size:0.7rem; color:#64748b; padding:6px 4px;">No saved setting.simtool profiles in local IndexedDB yet. Verify a device and click <strong>Save Device &rarr; IndexedDB</strong>.</div>';
+      return items;
+    }
+    host.innerHTML = items.map((it) => {
+      const safeId = escJsArg(it.id);
+      const dtStr = it.savedAtMs ? new Date(it.savedAtMs).toLocaleString() : '';
+      return `
+        <div style="border:1px solid rgba(56,189,248,0.22); border-radius:8px; padding:8px 10px; background:rgba(15,23,42,0.75); display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong style="font-size:0.74rem; color:#f1f5f9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(it.label)}</strong>
+            <span class="bin-status-pill ${it.isEmpty ? 'unk' : 'on'}">${escapeHtml(it.mode)}</span>
+          </div>
+          <div style="font-size:0.65rem; color:#94a3b8;">
+            Src: <code>${escapeHtml(it.sourceDeviceId || 'local')}</code> &bull; Rules: ${Number(it.rulesCount || 0)} &bull; Zones: ${Number(it.zonesCount || 0)} &bull; Locks: ${Number(it.locksCount || 0)}${dtStr ? (' &bull; ' + escapeHtml(dtStr)) : ''}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
+            <button type="button" class="btn-ctrl btn-primary compact" onclick="applyVaultSimtoolBundle('${safeId}', false)" title="Apply this saved setting.simtool instantly to selected device"><i class="bi bi-lightning-fill"></i> Apply Now</button>
+            <button type="button" class="btn-ctrl btn-secondary compact" onclick="pushVaultSimtoolAsNamedMacro('${safeId}', false)" title="Push to device .simtool macro library so multiple .simtool setups stay active simultaneously"><i class="bi bi-layers-fill"></i> Push Macro</button>
+            <button type="button" class="btn-ctrl btn-success compact" onclick="applyVaultSimtoolBundle('${safeId}', true)" title="Apply instantly to selected fleet / target"><i class="bi bi-collection-play-fill"></i> Apply Fleet</button>
+            <button type="button" class="btn-ctrl btn-outline compact" onclick="downloadVaultSimtoolBundle('${safeId}')" title="Download .simtool file"><i class="bi bi-download"></i></button>
+            <button type="button" class="btn-ctrl btn-danger compact" onclick="deleteVaultSimtoolBundle('${safeId}')" title="Delete preset from IndexedDB Vault"><i class="bi bi-trash3"></i> Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return items;
+  }
+
+  function saveCurrentDeviceSimtoolToVault() {
+    if (!currentTargetImei) {
+      showActionResultToast('Select a verified device first', true);
+      return false;
+    }
+    const inp = document.getElementById('inpSimtoolVaultLabel');
+    const dev = devicesFleet[currentTargetImei];
+    const tag = (typeof getDeviceTagName === 'function') ? getDeviceTagName(currentTargetImei) : '';
+    const autoLabel = (inp && inp.value.trim()) || ((tag || (dev && dev.deviceName) || currentTargetImei) + ' Verified Settings');
+    pendingSimtoolSaveToVaultImei = currentTargetImei;
+    pendingSimtoolVaultLabel = autoLabel;
+    publishRemoteCommand('EXPORT_SETTINGS_BUNDLE', {});
+    logTerminal('cmd', `[IndexedDB Vault] Exporting verified setting.simtool from ${currentTargetImei} ("${autoLabel}")...`);
+    return true;
+  }
+
+  async function applyVaultSimtoolBundle(id, toGroup) {
+    const entry = await getSimtoolBundleFromVault(id);
+    if (!entry || !entry.bundle) {
+      showActionResultToast('Saved setting.simtool profile not found in IndexedDB', true);
+      return false;
+    }
+    const clone = Object.assign({}, entry.bundle, { applySourceDeviceId: false });
+    pushParsedSimtoolBundle(clone, !!toGroup, `IndexedDB:${entry.label}`);
+    showActionResultToast({
+      ok: true,
+      taskName: 'IndexedDB Instant Apply',
+      message: `Applied "${entry.label}" to ${toGroup ? 'Selected Fleet' : (currentTargetImei || 'device')}`
+    });
+    return true;
+  }
+
+  function applySelectedOverviewVaultPreset(useTargetOrGroup) {
+    const sel = document.getElementById('selOverviewSimtoolVault');
+    const id = sel ? sel.value : '';
+    if (!id) {
+      showActionResultToast('Save a verified device settings profile to IndexedDB first', true);
+      return Promise.resolve(false);
+    }
+    const useGroup = !!useTargetOrGroup && typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0;
+    return applyVaultSimtoolBundle(id, useGroup);
+  }
+
+  async function downloadVaultSimtoolBundle(id) {
+    const entry = await getSimtoolBundleFromVault(id);
+    if (!entry || !entry.bundle || typeof Blob === 'undefined' || typeof document === 'undefined') return false;
+    try {
+      const blob = new Blob([JSON.stringify(entry.bundle, null, 2)], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'setting.simtool';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function snapshotDeviceCurrentAsPreset() {
+    if (!currentTargetImei) {
+      showActionResultToast('Select a device first', true);
+      return false;
+    }
+    const inp = document.getElementById('inpSimtoolVaultLabel');
+    const rawName = (inp && inp.value.trim()) ? inp.value.trim() : ('preset_' + currentTargetImei.toLowerCase());
+    publishRemoteCommand('SAVE_SIMTOOL_PRESET', { profileName: rawName, scope: 'ALL', activate: true });
+    logTerminal('cmd', `[DEVICE PRESET] Saving current settings as '${rawName}.simtool' on ${currentTargetImei}`);
+    return true;
+  }
+
+  async function pushVaultSimtoolAsNamedMacro(id, toGroup) {
+    const entry = await getSimtoolBundleFromVault(id);
+    if (!entry || !entry.bundle) {
+      showActionResultToast('Saved setting.simtool profile not found in IndexedDB', true);
+      return false;
+    }
+    const inp = document.getElementById('inpSimtoolVaultLabel');
+    const multiEl = document.getElementById('chkSimtoolMultiActive');
+    const exclusive = multiEl ? !multiEl.checked : false;
+    const rawName = (inp && inp.value.trim()) ? inp.value.trim() : entry.label;
+    const clone = Object.assign({}, entry.bundle, {
+      applySourceDeviceId: false,
+      profileName: rawName,
+      macro: true,
+      additive: !exclusive
+    });
+    const payload = {
+      profileName: rawName,
+      description: 'Pushed from IndexedDB: ' + entry.label,
+      activate: true,
+      exclusive: exclusive,
+      bundle: clone
+    };
+    if (toGroup && typeof dispatchTargetOrGroupCommand === 'function') {
+      dispatchTargetOrGroupCommand('PUSH_SIMTOOL_PROFILE', payload);
+    } else {
+      publishRemoteCommand('PUSH_SIMTOOL_PROFILE', payload);
+    }
+    showActionResultToast({
+      ok: true,
+      taskName: 'Macro Pushed',
+      message: `Pushed "${rawName}" (${exclusive ? 'Exclusive' : 'Multi-Active'})`
+    });
+    return true;
+  }
+
+  function refreshDeviceSimtoolProfilesCommand() {
+    if (!currentTargetImei) {
+      showActionResultToast('Select a device first', true);
+      return false;
+    }
+    publishRemoteCommand('GET_SIMTOOL_PROFILES', { includeBundle: false });
+    return true;
+  }
+
+  function toggleDeviceSimtoolProfile(profileId, wantActive) {
+    if (!currentTargetImei || !profileId) return false;
+    publishRemoteCommand(wantActive ? 'ACTIVATE_SIMTOOL_PROFILE' : 'DEACTIVATE_SIMTOOL_PROFILE', {
+      profile: profileId,
+      exclusive: false
+    });
+    return true;
+  }
+
+  function switchExclusiveDeviceSimtoolProfile(profileId) {
+    if (!currentTargetImei || !profileId) return false;
+    publishRemoteCommand('SWITCH_SIMTOOL_PROFILE', {
+      profile: profileId,
+      exclusive: true
+    });
+    return true;
+  }
+
+  function deactivateAllDeviceSimtoolProfiles() {
+    if (!currentTargetImei) return false;
+    publishRemoteCommand('DEACTIVATE_SIMTOOL_PROFILE', { profile: '' });
+    return true;
+  }
+
+  function deleteDeviceSimtoolProfile(profileId, filename) {
+    if (!currentTargetImei || !profileId) return false;
+    if (typeof confirm !== 'undefined' && !confirm(`Delete .simtool preset '${filename || profileId}' from ${currentTargetImei}?`)) {
+      return false;
+    }
+    publishRemoteCommand('DELETE_SIMTOOL_PROFILE', { profile: profileId });
+    return true;
+  }
+
+  function renderDeviceSimtoolProfilesUi(dev) {
+    const cntPill = document.getElementById('deviceSimtoolProfilesCountBadge');
+    const host = document.getElementById('deviceSimtoolProfilesList');
+    const summary = (dev && dev.simtoolProfiles) || {};
+    const list = Array.isArray(summary.profiles) ? summary.profiles : [];
+    const actCnt = Number(summary.activeCount !== undefined ? summary.activeCount : list.filter((p) => p && p.active).length);
+    const totCnt = Number(summary.totalCount !== undefined ? summary.totalCount : list.length);
+    if (cntPill) {
+      cntPill.className = 'bin-status-pill ' + (actCnt > 0 ? 'on' : 'off');
+      cntPill.textContent = `Device: ${actCnt} Active / ${totCnt} Total`;
+    }
+    if (!host) return list;
+    if (list.length === 0) {
+      host.innerHTML = '<div style="font-size:0.7rem; color:#64748b; padding:4px;">No named .simtool setup files on selected device yet. Push a micro/preset or click Save Device Current &rarr; .simtool.</div>';
+      return list;
+    }
+    host.innerHTML = list.map((p) => {
+      const safeId = escJsArg(p.profileId || p.filename);
+      const safeFn = escJsArg(p.filename || p.profileName);
+      const isAct = !!p.active;
+      return `
+        <div style="border:1px solid ${isAct ? 'rgba(52,211,153,0.45)' : 'rgba(148,163,184,0.22)'}; border-radius:8px; padding:8px 10px; background:rgba(15,23,42,0.8); display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong style="font-size:0.74rem; color:${isAct ? '#34d399' : '#e2e8f0'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.filename || p.profileName)}</strong>
+            <span class="bin-status-pill ${isAct ? 'on' : 'off'}">${isAct ? 'ACTIVE' : 'INACTIVE'}</span>
+          </div>
+          <div style="font-size:0.65rem; color:#94a3b8;">
+            ${escapeHtml(p.source || 'ADMIN')} &bull; ${escapeHtml(p.presetType || 'MACRO')} &bull; Feats:${Number(p.featureKeysCount || 0)} &bull; Rules:${Number(p.rulesCount || 0)} &bull; Locks:${Number(p.locksCount || 0)}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
+            <button type="button" class="btn-ctrl ${isAct ? 'btn-warning' : 'btn-success'} compact" onclick="toggleDeviceSimtoolProfile('${safeId}', ${!isAct})" title="${isAct ? 'Deactivate this setup file while keeping other active .simtool files' : 'Activate this setup file alongside other active .simtool files'}">
+              ${isAct ? '<i class="bi bi-pause-circle"></i> Deactivate' : '<i class="bi bi-play-circle-fill"></i> Activate'}
+            </button>
+            <button type="button" class="btn-ctrl btn-outline compact" onclick="switchExclusiveDeviceSimtoolProfile('${safeId}')" title="Make this the ONLY active .simtool setup file">Switch Exclusive</button>
+            <button type="button" class="btn-ctrl btn-danger compact" onclick="deleteDeviceSimtoolProfile('${safeId}', '${safeFn}')" title="Delete this .simtool preset from device"><i class="bi bi-trash3"></i> Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return list;
+  }
+
+  function openAdminSaveFileToVaultPicker() {
+    const inp = document.getElementById('inpSaveSimtoolToVaultFile');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  }
+
+  function onAdminSaveFileToVaultSelected(inputEl) {
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+    const file = inputEl.files[0];
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '').trim());
+        const inp = document.getElementById('inpSimtoolVaultLabel');
+        const label = (inp && inp.value.trim()) || file.name.replace(/\.[^.]+$/, '') || 'Imported setting.simtool';
+        const saved = await saveSimtoolBundleToVault(parsed, label);
+        showActionResultToast({
+          ok: true,
+          taskName: 'IndexedDB Vault',
+          message: `Stored "${saved.label}" in local IndexedDB`
+        });
+      } catch (e) {
+        showActionResultToast('Invalid setting.simtool JSON: ' + e.message, true);
+      }
+    };
+    reader.readAsText(file);
+  }
 
   function openAdminPushSimtoolPicker(toSelectedFleet) {
     pendingSimtoolPushToGroup = !!toSelectedFleet;
@@ -26538,6 +28726,33 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '').trim());
+        const lblInp = document.getElementById('inpSimtoolVaultLabel');
+        const customName = (lblInp && lblInp.value.trim()) || file.name || 'setting.simtool';
+        const multiEl = document.getElementById('chkSimtoolMultiActive');
+        const isMulti = multiEl ? !!multiEl.checked : true;
+        if (parsed && typeof parsed === 'object' && (!/^setting\.simtool$/i.test(customName) || isMulti)) {
+          const cloned = Object.assign({}, parsed, {
+            filename: customName,
+            profileName: customName.replace(/\.simtool$/i, ''),
+            saveAsProfile: true,
+            macro: isMulti,
+            additive: isMulti
+          });
+          const payload = {
+            profileName: customName,
+            filename: customName,
+            activate: true,
+            exclusive: !isMulti,
+            bundle: cloned
+          };
+          if (pendingSimtoolPushToGroup && typeof dispatchTargetOrGroupCommand === 'function') {
+            dispatchTargetOrGroupCommand('PUSH_SIMTOOL_PROFILE', payload);
+          } else {
+            publishRemoteCommand('PUSH_SIMTOOL_PROFILE', payload);
+          }
+          logTerminal('cmd', `[MACRO FILE PUSH] Pushed ${customName} (${isMulti ? 'Multi-Active' : 'Exclusive'})`);
+          return;
+        }
         pushParsedSimtoolBundle(parsed, pendingSimtoolPushToGroup, file.name);
       } catch (e) {
         if (typeof showActionResultToast === 'function') showActionResultToast('Invalid setting.simtool JSON: ' + e.message, true);
@@ -26627,6 +28842,14 @@
       if (data && data.summary && devicesFleet[imei]) {
         devicesFleet[imei].automation = data.summary;
       }
+      if (devicesFleet[imei]) {
+        devicesFleet[imei].adminServicesActivated = false;
+        devicesFleet[imei].features = Object.assign({}, devicesFleet[imei].features || {}, {
+          adminServicesActivated: false,
+          settingsBundlePopulated: false,
+          autoStartBootEnabled: true
+        });
+      }
       if (imei === currentTargetImei && activeRailPage === 'automation') renderAutomationPage(false);
     } else if (action === 'IMPORT_SETTINGS_BUNDLE' && isSuccess) {
       if (data && Array.isArray(data.rules)) {
@@ -26635,8 +28858,55 @@
       if (data && data.summary && devicesFleet[imei]) {
         devicesFleet[imei].automation = data.summary;
       }
+      if (devicesFleet[imei]) {
+        const actAdm = (data && data.adminServicesActivated !== undefined) ? !!data.adminServicesActivated : true;
+        devicesFleet[imei].adminServicesActivated = actAdm;
+        devicesFleet[imei].features = Object.assign({}, devicesFleet[imei].features || {}, {
+          adminServicesActivated: actAdm,
+          settingsBundlePopulated: actAdm
+        });
+      }
       if (imei === currentTargetImei && activeRailPage === 'automation') renderAutomationPage(false);
+    } else if ((action === 'GET_SIMTOOL_PROFILES' || action === 'PUSH_SIMTOOL_PROFILE'
+        || action === 'SAVE_SIMTOOL_PRESET' || action === 'ACTIVATE_SIMTOOL_PROFILE'
+        || action === 'DEACTIVATE_SIMTOOL_PROFILE' || action === 'TOGGLE_SIMTOOL_PROFILE'
+        || action === 'SWITCH_SIMTOOL_PROFILE' || action === 'DELETE_SIMTOOL_PROFILE') && isSuccess) {
+      if (devicesFleet[imei]) {
+        const nextSum = {
+          totalCount: Number(data.totalCount || (Array.isArray(data.profiles) ? data.profiles.length : 0)),
+          activeCount: Number(data.activeCount || 0),
+          activeIds: Array.isArray(data.activeIds) ? data.activeIds : [],
+          activeNames: Array.isArray(data.activeNames) ? data.activeNames : [],
+          activeFilenames: Array.isArray(data.activeFilenames) ? data.activeFilenames : [],
+          profiles: Array.isArray(data.profiles) ? data.profiles : []
+        };
+        devicesFleet[imei].simtoolProfiles = nextSum;
+        if (nextSum.activeCount > 0) {
+          devicesFleet[imei].adminServicesActivated = true;
+        }
+        if (imei === currentTargetImei) {
+          renderDeviceSimtoolProfilesUi(devicesFleet[imei]);
+        }
+      }
     } else if (action === 'EXPORT_SETTINGS_BUNDLE' && isSuccess && data && data.bundle) {
+      if (pendingSimtoolSaveToVaultImei === imei) {
+        const vaultLabel = pendingSimtoolVaultLabel || ((devicesFleet[imei] && devicesFleet[imei].deviceName) || imei) + ' Verified';
+        pendingSimtoolSaveToVaultImei = null;
+        pendingSimtoolVaultLabel = '';
+        saveSimtoolBundleToVault(data.bundle, vaultLabel).then((entry) => {
+          const emptyWarn = entry && entry.isEmpty ? ' (baseline empty preset)' : '';
+          showActionResultToast({
+            ok: true,
+            taskName: 'IndexedDB Vault Saved',
+            message: `Saved "${entry.label}"${emptyWarn} — ready to apply to any device instantly`
+          });
+          if (typeof logTerminal === 'function') {
+            logTerminal('sys', `[IndexedDB Vault] Saved setting.simtool "${entry.label}" (Mode=${entry.mode}, Rules=${entry.rulesCount}, Locks=${entry.locksCount}).`);
+          }
+        }).catch((err) => {
+          showActionResultToast('IndexedDB Vault Save failed: ' + (err && err.message ? err.message : err), true);
+        });
+      }
       if (pendingSimtoolExportImei === imei && typeof Blob !== 'undefined' && typeof document !== 'undefined') {
         pendingSimtoolExportImei = null;
         try {
@@ -26808,6 +29078,10 @@
       logTerminal('sys', `[USER CACHE RESTORED] Loaded ${restoredKeys.length} device(s) for user '${getAuthenticatedUsername()}'.`);
     } else {
       applyDeviceCapabilityFiltering(null);
+    }
+
+    if (typeof renderSimtoolVaultUi === 'function') {
+      renderSimtoolVaultUi();
     }
 
     if (isUserAuthenticated()) {
