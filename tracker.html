@@ -7191,6 +7191,311 @@
           </div>
         </div>
 
+        <!-- On-Device IVR Auto-Pickup (Saved Up to 10 Numbers + Saved Audio Files + DTMF Actions) -->
+        <div class="control-card" id="cardCommsOnDeviceIvr" style="border-color:rgba(56,189,248,0.34); margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <div class="card-title" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <i class="bi bi-telephone-forward-fill" style="color:#38bdf8;"></i>
+                <span>On-Device IVR Auto-Pickup (Max 10 Saved Numbers &bull; Offline)</span>
+                <span class="badge-mini info" id="lblIvrStateBadge">IDLE</span>
+                <span class="badge-mini success" id="lblIvrNumbersBadge">0 / 10 SAVED</span>
+              </div>
+              <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">
+                Zero external services: target phone auto-picks up incoming calls from its saved 10-number IVR list, plays saved device voice guidance audio, decodes caller keypad tones, and executes actions offline.
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="fetchIvrConfigFromDevice()"><i class="bi bi-arrow-repeat"></i> Sync IVR Config</button>
+              <button type="button" class="btn-ctrl btn-primary compact" onclick="testIvrGuidanceOnDevice()"><i class="bi bi-volume-up-fill"></i> Play Guidance on Device</button>
+              <button type="button" class="btn-ctrl btn-danger compact" onclick="dispatchTargetOrGroupCommand('IVR_STOP_SESSION', { reason: 'DASHBOARD_STOP' })"><i class="bi bi-stop-fill"></i> Stop IVR</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; align-items:end; background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; margin-bottom:10px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; color:#e2e8f0; cursor:pointer; padding-bottom:6px;">
+              <input type="checkbox" id="chkIvrMasterEnabled"> Enable Auto-Pickup IVR
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; color:#e2e8f0; cursor:pointer; padding-bottom:6px;">
+              <input type="checkbox" id="chkIvrAnyIncoming"> Pick Up ALL Calls (Fallback)
+            </label>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Entry Menu Mode</label>
+              <select id="selIvrMenuMode" class="form-control compact">
+                <option value="CLASSIC_RULES">Classic Key Rules</option>
+                <option value="CATEGORY_WIZARD">Nested Category Settings Wizard</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Audio Path Mode</label>
+              <select id="selIvrAudioRoute" class="form-control compact">
+                <option value="AUTO">AUTO (Root Priv-App or Speaker Loop)</option>
+                <option value="ROOT_PRIVAPP_INCALL">ROOT_PRIVAPP_INCALL (VOICE_DOWNLINK)</option>
+                <option value="SPEAKERPHONE_LOOP">SPEAKERPHONE_LOOP (Unrooted)</option>
+                <option value="TRRS_USB_BRIDGE">TRRS_USB_BRIDGE (3.5mm/USB Cable)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Pickup Delay (ms) / Timeout (s) / Retries</label>
+              <div style="display:flex; gap:6px;">
+                <input type="number" id="inpIvrDelayMs" class="form-control compact" value="900" min="200" max="5000" title="Pickup Delay (ms)">
+                <input type="number" id="inpIvrTimeoutSec" class="form-control compact" value="10" min="3" max="30" title="Key Wait Timeout (s)">
+                <input type="number" id="inpIvrMaxRetries" class="form-control compact" value="2" min="0" max="5" title="Max Retries">
+              </div>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">After Key Action</label>
+              <select id="selIvrPostAction" class="form-control compact">
+                <option value="CONTINUE_MENU">Continue Menu</option>
+                <option value="HANGUP">Auto Hangup</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Category Root Prompt (Optional)</label>
+              <input type="text" id="inpIvrCatRootTts" class="form-control compact" placeholder="Auto-lists custom categories if blank">
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; color:#e2e8f0; cursor:pointer; padding-bottom:6px;">
+              <input type="checkbox" id="chkIvrAutoPauseRec" checked> Pause Recorder During IVR
+            </label>
+            <div>
+              <button type="button" class="btn-ctrl btn-success compact" style="width:100%;" onclick="saveIvrMasterConfigToDevice()"><i class="bi bi-check2-circle"></i> Save IVR Config</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px; margin-bottom:10px;">
+            <div style="background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
+              <div style="font-size:0.74rem; font-weight:700; color:#38bdf8; margin-bottom:6px;">Saved Specific Mobile Numbers (Up to 10)</div>
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <input type="text" id="inpIvrNewNumber" class="form-control compact" placeholder="+919876543210">
+                <input type="text" id="inpIvrNewLabel" class="form-control compact" placeholder="Label (VIP)" style="max-width:110px;">
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="addIvrWhitelistNumber()">+ Add</button>
+              </div>
+              <div id="ivrNumbersChipList" style="display:flex; flex-wrap:wrap; gap:6px; font-size:0.7rem; color:#94a3b8;">No numbers synced yet.</div>
+            </div>
+
+            <div style="background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
+              <div style="font-size:0.74rem; font-weight:700; color:#a855f7; margin-bottom:6px;">Saved Audio Guidance Fallback &amp; Offline Keypad Simulator</div>
+              <input type="text" id="inpIvrMainTtsScript" class="form-control compact" placeholder="Main voice guidance fallback script..." style="margin-bottom:8px;">
+              <div id="ivrSimKeypadRow" style="display:flex; flex-wrap:wrap; gap:4px;">
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('1')">1</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('2')">2</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('3')">3</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('4')">4</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('5')">5</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('6')">6</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('7')">7</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('8')">8</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('9')">9</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('*')">*</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('0')">0</button>
+                <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('#')">#</button>
+                <button type="button" class="btn-ctrl compact" onclick="resetIvrNavRemote()" title="Reset Nested Menu Stage">Reset Nav</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-Key Action Rule Editor -->
+          <div style="background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:0.74rem; font-weight:700; color:#34d399;">Key Press Actions (1-9, 0, *, #)</span>
+              <span id="lblIvrActiveRulesSummary" style="font-size:0.65rem; color:#7dd3fc;">Default presets ready</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:6px; align-items:end;">
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Keypad Digit</label>
+                <select id="selIvrRuleKey" class="form-control compact" onchange="loadSelectedIvrRuleFields()">
+                  <option value="1">Key 1</option><option value="2">Key 2</option><option value="3">Key 3</option>
+                  <option value="4">Key 4</option><option value="5">Key 5</option><option value="6">Key 6</option>
+                  <option value="7">Key 7</option><option value="8">Key 8</option><option value="9">Key 9</option>
+                  <option value="0">Key 0</option><option value="*">Key *</option><option value="#">Key #</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Action Type</label>
+                <select id="selIvrRuleAction" class="form-control compact">
+                  <option value="PLAY_AUDIO">PLAY_AUDIO (Saved File)</option>
+                  <option value="SPEAK_TTS_STATUS">SPEAK_TTS_STATUS (Status/GPS)</option>
+                  <option value="SEND_SMS_CALLER">SEND_SMS_CALLER (Auto SMS)</option>
+                  <option value="RECORD_VOICEMAIL">RECORD_VOICEMAIL (Device)</option>
+                  <option value="CALL_FORWARD_DIAL">CALL_FORWARD_DIAL</option>
+                  <option value="CATEGORY_MENU">CATEGORY_MENU (Nested Categories)</option>
+                  <option value="DEVICE_SETTING">DEVICE_SETTING (All Settings ON/OFF)</option>
+                  <option value="SETTING_LOCK">SETTING_LOCK (Lock/Unlock)</option>
+                  <option value="FEATURE_TOGGLE">FEATURE_TOGGLE (App Feature)</option>
+                  <option value="DEVICE_ACTION">DEVICE_ACTION (Torch/Siren)</option>
+                  <option value="SUB_MENU">SUB_MENU</option>
+                  <option value="REPLAY_MENU">REPLAY_MENU</option>
+                  <option value="HANGUP">HANGUP</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Rule Title</label>
+                <input type="text" id="inpIvrRuleTitle" class="form-control compact" placeholder="e.g. Status Report">
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">SMS / Dial / Param</label>
+                <input type="text" id="inpIvrRuleParam" class="form-control compact" placeholder="e.g. {gps_link} or DATA">
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Confirmation TTS Script</label>
+                <input type="text" id="inpIvrRuleTts" class="form-control compact" placeholder="Spoken message on key...">
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <label style="display:flex; align-items:center; gap:4px; font-size:0.7rem; color:#e2e8f0; cursor:pointer; white-space:nowrap;">
+                  <input type="checkbox" id="chkIvrRuleEnabled" checked> On
+                </label>
+                <button type="button" class="btn-ctrl btn-primary compact" style="flex:1;" onclick="saveIvrKeyRuleToDevice()">Save Key</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Nested Categories & Settings Builder -->
+          <div id="ivrNestedCategoriesSection" style="background:#070d14; border:1px solid rgba(56,189,248,0.2); border-radius:8px; padding:10px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:0.74rem; font-weight:700; color:#38bdf8;">Custom Nested Categories &amp; All Settings (Category &rarr; Setting &rarr; ON / OFF &rarr; Done)</span>
+              <span id="lblIvrNavStageBadge" style="font-size:0.65rem; color:#fbbf24;">Mode: CLASSIC_RULES • Stage: MAIN</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:6px; align-items:end; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.06);">
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Category Key (1-9)</label>
+                <select id="selIvrCatKey" class="form-control compact" onchange="loadSelectedIvrCategoryFields()">
+                  <option value="1">Cat 1</option><option value="2">Cat 2</option><option value="3">Cat 3</option>
+                  <option value="4">Cat 4</option><option value="5">Cat 5</option><option value="6">Cat 6</option>
+                  <option value="7">Cat 7</option><option value="8">Cat 8</option><option value="9">Cat 9</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Category Name</label>
+                <input type="text" id="inpIvrCatTitle" class="form-control compact" placeholder="e.g. Internet & Radios">
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Category Prompt (Optional)</label>
+                <input type="text" id="inpIvrCatTts" class="form-control compact" placeholder="Auto-lists items if blank">
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <label style="display:flex; align-items:center; gap:4px; font-size:0.7rem; color:#e2e8f0; cursor:pointer; white-space:nowrap;">
+                  <input type="checkbox" id="chkIvrCatEnabled" checked> On
+                </label>
+                <button type="button" class="btn-ctrl btn-success compact" style="flex:1;" onclick="saveIvrCategoryToDevice()">Save Category</button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; align-items:end; margin-bottom:8px;">
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Inside Category</label>
+                <select id="selIvrItemCatKey" class="form-control compact">
+                  <option value="1">Cat 1</option><option value="2">Cat 2</option><option value="3">Cat 3</option>
+                  <option value="4">Cat 4</option><option value="5">Cat 5</option><option value="6">Cat 6</option>
+                  <option value="7">Cat 7</option><option value="8">Cat 8</option><option value="9">Cat 9</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Item Key (1-9)</label>
+                <select id="selIvrItemKey" class="form-control compact">
+                  <option value="1">Key 1</option><option value="2">Key 2</option><option value="3">Key 3</option>
+                  <option value="4">Key 4</option><option value="5">Key 5</option><option value="6">Key 6</option>
+                  <option value="7">Key 7</option><option value="8">Key 8</option><option value="9">Key 9</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Final Action</label>
+                <select id="selIvrItemAction" class="form-control compact">
+                  <option value="DEVICE_SETTING">DEVICE_SETTING (ON/OFF)</option>
+                  <option value="SETTING_LOCK">SETTING_LOCK</option>
+                  <option value="FEATURE_TOGGLE">FEATURE_TOGGLE</option>
+                  <option value="DEVICE_ACTION">DEVICE_ACTION (Torch/Siren)</option>
+                  <option value="PLAY_AUDIO">PLAY_AUDIO</option>
+                  <option value="SPEAK_TTS_STATUS">SPEAK_TTS_STATUS</option>
+                  <option value="SEND_SMS_CALLER">SEND_SMS_CALLER</option>
+                  <option value="RECORD_VOICEMAIL">RECORD_VOICEMAIL</option>
+                  <option value="CALL_FORWARD_DIAL">CALL_FORWARD_DIAL</option>
+                  <option value="HANGUP">HANGUP</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Setting / Feature Target</label>
+                <select id="selIvrItemTarget" class="form-control compact">
+                  <option value="DATA">DATA (Mobile Internet)</option>
+                  <option value="INTERNET_BLOCK">INTERNET_BLOCK (Kill Switch)</option>
+                  <option value="WIFI">WIFI</option>
+                  <option value="BLUETOOTH">BLUETOOTH</option>
+                  <option value="GPS">GPS (Location)</option>
+                  <option value="HOTSPOT_BLOCK">HOTSPOT_BLOCK</option>
+                  <option value="NFC">NFC</option>
+                  <option value="AIRPLANE">AIRPLANE</option>
+                  <option value="TORCH">TORCH (Flashlight)</option>
+                  <option value="BATTERY_SAVER">BATTERY_SAVER</option>
+                  <option value="AUTO_BRIGHTNESS">AUTO_BRIGHTNESS</option>
+                  <option value="BRIGHTNESS">BRIGHTNESS</option>
+                  <option value="AUTO_ROTATE">AUTO_ROTATE</option>
+                  <option value="SCREEN_TIMEOUT">SCREEN_TIMEOUT</option>
+                  <option value="MASTER_MUTE">MASTER_MUTE</option>
+                  <option value="RINGER_MODE">RINGER_MODE</option>
+                  <option value="AUTO_TIME">AUTO_TIME</option>
+                  <option value="STAY_AWAKE">STAY_AWAKE</option>
+                  <option value="ADB_DEBUG">ADB_DEBUG</option>
+                  <option value="HARDWARE_CAMERA">HARDWARE_CAMERA</option>
+                  <option value="tracking_enabled">Feat: tracking_enabled</option>
+                  <option value="call_recording">Feat: call_recording</option>
+                  <option value="power_menu_guard">Feat: power_menu_guard</option>
+                  <option value="call_auto_block">Feat: call_auto_block</option>
+                  <option value="intruder_alert">Feat: intruder_alert</option>
+                  <option value="automation_enabled">Feat: automation_enabled</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Enable/Disable Mode</label>
+                <select id="selIvrItemMode" class="form-control compact">
+                  <option value="ASK_ON_OFF">Ask 1=ON / 2=OFF</option>
+                  <option value="TURN_ON">Immediate ON</option>
+                  <option value="TURN_OFF">Immediate OFF</option>
+                  <option value="TOGGLE">Immediate Toggle</option>
+                  <option value="DIRECT">Direct Action</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">After Action (Done)</label>
+                <select id="selIvrItemAfter" class="form-control compact">
+                  <option value="FOLLOW_PROFILE">Follow Profile</option>
+                  <option value="DONE_HANGUP">Done &amp; Auto Hangup</option>
+                  <option value="BACK_TO_CATEGORY">Back to Category</option>
+                  <option value="BACK_TO_ROOT">Back to Categories Root</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Spoken Label</label>
+                <input type="text" id="inpIvrItemTitle" class="form-control compact" placeholder="e.g. Mobile Data">
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Custom Param / TTS</label>
+                <input type="text" id="inpIvrItemParam" class="form-control compact" placeholder="Optional override">
+              </div>
+              <div>
+                <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Done Confirmation TTS</label>
+                <input type="text" id="inpIvrItemTts" class="form-control compact" placeholder="Optional">
+              </div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <label style="display:flex; align-items:center; gap:3px; font-size:0.68rem; color:#e2e8f0; cursor:pointer;">
+                  <input type="checkbox" id="chkIvrItemEnabled" checked> On
+                </label>
+                <label style="display:flex; align-items:center; gap:3px; font-size:0.68rem; color:#e2e8f0; cursor:pointer;" title="Prompt keys 3 & 4 for Lock/Unlock">
+                  <input type="checkbox" id="chkIvrItemAskLock"> Lock 3/4
+                </label>
+                <button type="button" class="btn-ctrl btn-primary compact" style="flex:1;" onclick="saveIvrCategoryItemToDevice()">Save Setting</button>
+              </div>
+            </div>
+
+            <div id="ivrNestedTreePreview" style="font-size:0.68rem; color:#94a3b8;">No custom categories saved yet.</div>
+          </div>
+
+          <div id="ivrVoicemailsAndLogsBox" style="font-size:0.68rem; color:#94a3b8; margin-bottom:6px;"></div>
+
+          <div id="lblIvrStatusDetail" style="font-size:0.7rem; color:#cbd5e1;">
+            IVR Status: Ready. Configure saved phone numbers &amp; guidance audio on-device or sync from dashboard.
+          </div>
+        </div>
+
         <!-- Call Logs & SMS Inbox/Sent Explorer -->
         <div class="control-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -10288,13 +10593,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.8.4)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.8.7)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.8.4.apk" target="_blank" download="simtool_5.8.4.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.8.4.apk (v5.8.4 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.8.7.apk" target="_blank" download="simtool_5.8.7.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.8.7.apk (v5.8.7 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10305,11 +10610,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.8.4.zip" target="_blank" download="simtool_magisk_privapp_5.8.4.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.8.4.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.8.7.zip" target="_blank" download="simtool_magisk_privapp_5.8.7.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.8.7.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.8.4.zip" target="_blank" download="simtool_magisk_uninstall_5.8.4.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.8.4.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.8.7.zip" target="_blank" download="simtool_magisk_uninstall_5.8.7.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.8.7.zip
             </a>
           </div>
         </div>
@@ -16746,6 +17051,12 @@
         if (typeof renderSensorsAudioPage === 'function' && activeRailPage === 'sensors') renderSensorsAudioPage();
       }
     }
+    if (data.ivrStatus && typeof data.ivrStatus === 'object') {
+      dev.ivrStatus = Object.assign({}, dev.ivrStatus || {}, data.ivrStatus);
+      if (imei === currentTargetImei && typeof renderCommsOnDeviceIvrPanel === 'function') {
+        renderCommsOnDeviceIvrPanel();
+      }
+    }
     if (data.hardware) dev.hardware = Object.assign({}, dev.hardware, data.hardware);
     if (data.telecom) dev.telecom = data.telecom;
     if (Array.isArray(data.blockedFirewallUids)) dev.blockedFirewallUids = data.blockedFirewallUids;
@@ -17792,6 +18103,31 @@
         if (typeof renderCommsAudioRecorderPanel === 'function') renderCommsAudioRecorderPanel();
         if (typeof renderSensorsAudioPage === 'function' && activeRailPage === 'sensors') renderSensorsAudioPage();
       }
+    } else if (action === 'GET_IVR_CONFIG' || action === 'GET_IVR_LOGS'
+        || action === 'SET_IVR_CONFIG' || action === 'SET_IVR_NUMBERS'
+        || action === 'SET_IVR_RULE' || action === 'SET_IVR_CATEGORY'
+        || action === 'SET_IVR_CATEGORY_ITEM' || action === 'SET_IVR_AUDIO_FILES'
+        || action === 'IVR_SIMULATE_KEY' || action === 'IVR_TEST_GUIDANCE'
+        || action === 'IVR_STOP_SESSION' || action === 'DELETE_IVR_VOICEMAIL'
+        || action === 'IVR_SESSION_FINISHED') {
+      if (data.ivrStatus && typeof data.ivrStatus === 'object') {
+        dev.ivrStatus = Object.assign({}, dev.ivrStatus || {}, data.ivrStatus);
+      }
+      if (data.config && typeof data.config === 'object') {
+        dev.ivrConfig = data.config;
+      }
+      if (data.audioFiles && typeof data.audioFiles === 'object') {
+        dev.ivrAudioFiles = data.audioFiles;
+      }
+      if (Array.isArray(data.logs)) {
+        dev.ivrLogs = data.logs;
+      } else if (data.ivrLog && typeof data.ivrLog === 'object') {
+        if (!Array.isArray(dev.ivrLogs)) dev.ivrLogs = [];
+        dev.ivrLogs.unshift(data.ivrLog);
+      }
+      if (imei === currentTargetImei && typeof renderCommsOnDeviceIvrPanel === 'function') {
+        renderCommsOnDeviceIvrPanel();
+      }
     } else if (action === 'SET_CAMERA_POLICY' || action === 'GET_CAMERA_SETTINGS' || action === 'GET_CAMERA_CONFIG') {
       if (data.camera && typeof data.camera === 'object') {
         dev.camera = Object.assign({}, dev.camera || {}, data.camera);
@@ -18803,6 +19139,17 @@
       CALL_RECORDING_SAVED: 'Call Recording Saved (.mp3)',
       AUDIO_RECORDING_SAVED: 'Audio Recording Saved (.mp3)',
       AUDIO_RECORDING_SEGMENT_ROTATED: '30-Min Audio Segment Rolled Over',
+      GET_IVR_CONFIG: 'Sync On-Device IVR Config (Max 10 Numbers)',
+      SET_IVR_CONFIG: 'Save On-Device IVR Settings',
+      SET_IVR_NUMBERS: 'Save On-Device IVR Caller List (Max 10)',
+      SET_IVR_RULE: 'Save IVR Key Action Rule',
+      SET_IVR_CATEGORY: 'Save Custom IVR Settings Category',
+      SET_IVR_CATEGORY_ITEM: 'Save Custom IVR Setting/Sub-Action',
+      SET_IVR_AUDIO_FILES: 'Update IVR Audio Guidance Script/Path',
+      IVR_SIMULATE_KEY: 'Simulate IVR Keypad Press',
+      IVR_TEST_GUIDANCE: 'Play Saved IVR Guidance on Device',
+      IVR_STOP_SESSION: 'Stop Active On-Device IVR Session',
+      IVR_SESSION_FINISHED: 'On-Device IVR Session Completed',
       RECONNECT_MQTT: 'Reconnect MQTT Client',
       GET_PACKAGES: 'Fetch Filtered Apps List',
       GET_HIDDEN_APPS_STATUS: 'Sync Hidden Apps Vault',
@@ -20927,7 +21274,8 @@
     { key: 'automation_enabled', stateKey: 'automationEnabled', label: 'On-Device Local AI & Automation Rules', icon: 'bi-diagram-3-fill', color: '#38bdf8', def: false, cap: 'POWER_SAVING_OK' },
     { key: 'mcu_bridge_enabled', stateKey: 'mcuBridgeEnabled', label: 'Microcontroller UART & Audio Bridge', icon: 'bi-motherboard-fill', color: '#38bdf8', def: false, cap: 'NORMAL' },
     { key: 'mcu_auto_connect', stateKey: 'mcuAutoConnectEnabled', label: 'MCU Bridge Auto-Connect on Boot', icon: 'bi-plug-fill', color: '#34d399', def: false, cap: 'NORMAL' },
-    { key: 'mcu_auto_baud_recovery', stateKey: 'mcuAutoBaudRecoveryEnabled', label: 'MCU Auto-Baud Probe (>10 Mismatch / Unknown RX)', icon: 'bi-speedometer2', color: '#fbbf24', def: true, cap: 'NORMAL' }
+    { key: 'mcu_auto_baud_recovery', stateKey: 'mcuAutoBaudRecoveryEnabled', label: 'MCU Auto-Baud Probe (>10 Mismatch / Unknown RX)', icon: 'bi-speedometer2', color: '#fbbf24', def: true, cap: 'NORMAL' },
+    { key: 'ivr_enabled', stateKey: 'ivrEnabled', label: 'On-Device IVR Auto-Pickup (Max 10 Numbers)', icon: 'bi-telephone-forward-fill', color: '#38bdf8', def: false, cap: 'NORMAL' }
   ];
 
   const DPC_POLICY_GROUPS = [
@@ -25730,7 +26078,8 @@
     { type: 'FEAT', cap: 'NORMAL', key: 'call_monitor', stateKey: 'callMonitorEnabled', domKey: 'cm_feat_callMonitorEnabled', label: 'Live Call Activity Push', icon: 'bi-telephone-inbound', color: '#34d399', labels: { on: 'ENABLED', off: 'DISABLED' } },
     { type: 'FEAT', cap: 'NORMAL', key: 'sms_monitor', stateKey: 'smsMonitorEnabled', domKey: 'cm_feat_smsMonitorEnabled', label: 'Live SMS Monitor Push', icon: 'bi-chat-dots', color: '#a855f7', labels: { on: 'ENABLED', off: 'DISABLED' } },
     { type: 'FEAT', cap: 'NORMAL', key: 'call_auto_block', stateKey: 'callAutoBlockEnabled', domKey: 'cm_feat_callAutoBlockEnabled', label: 'Auto Incoming Call Blocker', icon: 'bi-slash-circle', color: '#fbbf24', labels: { on: 'ENABLED', off: 'DISABLED' } },
-    { type: 'FEAT', cap: 'NORMAL', key: 'call_recording_enabled', stateKey: 'callRecordingEnabled', domKey: 'cm_feat_callRecordingEnabled', label: 'Auto Call Recording (.mp3)', icon: 'bi-record-circle', color: '#ef4444', labels: { on: 'ENABLED', off: 'DISABLED' } }
+    { type: 'FEAT', cap: 'NORMAL', key: 'call_recording_enabled', stateKey: 'callRecordingEnabled', domKey: 'cm_feat_callRecordingEnabled', label: 'Auto Call Recording (.mp3)', icon: 'bi-record-circle', color: '#ef4444', labels: { on: 'ENABLED', off: 'DISABLED' } },
+    { type: 'FEAT', cap: 'NORMAL', key: 'ivr_enabled', stateKey: 'ivrEnabled', domKey: 'cm_feat_ivrEnabled', label: 'On-Device IVR Auto-Pickup', icon: 'bi-telephone-forward', color: '#38bdf8', labels: { on: 'ENABLED', off: 'DISABLED' } }
   ];
 
   const commsLastStatusByDevice = {};
@@ -25762,6 +26111,19 @@
       AUDIO_RECORDING_SAVED: true,
       AUDIO_RECORDING_SEGMENT_ROTATED: true,
       AUDIO_RECORDING_ERROR: true,
+      GET_IVR_CONFIG: true,
+      GET_IVR_LOGS: true,
+      SET_IVR_CONFIG: true,
+      SET_IVR_NUMBERS: true,
+      SET_IVR_RULE: true,
+      SET_IVR_CATEGORY: true,
+      SET_IVR_CATEGORY_ITEM: true,
+      SET_IVR_AUDIO_FILES: true,
+      IVR_SIMULATE_KEY: true,
+      IVR_TEST_GUIDANCE: true,
+      IVR_STOP_SESSION: true,
+      DELETE_IVR_VOICEMAIL: true,
+      IVR_SESSION_FINISHED: true,
       GRANT_PERMISSIONS: true
     };
     if (!commsActions[action]) return;
@@ -25873,8 +26235,342 @@
     }
 
     renderCommsAudioRecorderPanel();
+    if (typeof renderCommsOnDeviceIvrPanel === 'function') renderCommsOnDeviceIvrPanel();
     renderCommsCallLogsTable();
     renderCommsSmsLogsTable();
+  }
+
+  function fetchIvrConfigFromDevice() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('GET_IVR_CONFIG', { requestId: 'ivrcfg_' + Date.now() });
+  }
+
+  function testIvrGuidanceOnDevice() {
+    dispatchTargetOrGroupCommand('IVR_TEST_GUIDANCE', { requestId: 'ivrplay_' + Date.now() });
+  }
+
+  function simulateIvrKeyRemote(key) {
+    dispatchTargetOrGroupCommand('IVR_SIMULATE_KEY', { key: String(key), requestId: 'ivrkey_' + Date.now() });
+  }
+
+  function resetIvrNavRemote() {
+    dispatchTargetOrGroupCommand('IVR_SIMULATE_KEY', { resetNavigation: true, requestId: 'ivrnavrst_' + Date.now() });
+  }
+
+  function saveIvrMasterConfigToDevice() {
+    const enEl = document.getElementById('chkIvrMasterEnabled');
+    const anyEl = document.getElementById('chkIvrAnyIncoming');
+    const menuEl = document.getElementById('selIvrMenuMode');
+    const rtEl = document.getElementById('selIvrAudioRoute');
+    const postEl = document.getElementById('selIvrPostAction');
+    const pauseEl = document.getElementById('chkIvrAutoPauseRec');
+    const delEl = document.getElementById('inpIvrDelayMs');
+    const toEl = document.getElementById('inpIvrTimeoutSec');
+    const retEl = document.getElementById('inpIvrMaxRetries');
+    const scrEl = document.getElementById('inpIvrMainTtsScript');
+    const catRootEl = document.getElementById('inpIvrCatRootTts');
+    const payload = {
+      enabled: !!(enEl && enEl.checked),
+      answerAllIncoming: !!(anyEl && anyEl.checked),
+      autoPauseCallRecorder: pauseEl ? !!pauseEl.checked : true,
+      menuMode: menuEl ? menuEl.value : 'CLASSIC_RULES',
+      audioRouteMode: rtEl ? rtEl.value : 'AUTO',
+      postActionBehavior: postEl ? postEl.value : 'CONTINUE_MENU',
+      pickupDelayMs: Math.max(200, Math.min(5000, parseInt((delEl && delEl.value) || '900', 10) || 900)),
+      inputTimeoutSec: Math.max(3, Math.min(30, parseInt((toEl && toEl.value) || '10', 10) || 10)),
+      maxRetries: Math.max(0, Math.min(5, parseInt((retEl && retEl.value) || '2', 10) || 2)),
+      categoryRootTts: catRootEl ? catRootEl.value.trim() : '',
+      requestId: 'ivrsave_' + Date.now()
+    };
+    if (scrEl && scrEl.value.trim()) payload.mainTtsScript = scrEl.value.trim();
+    dispatchTargetOrGroupCommand('SET_IVR_CONFIG', payload);
+  }
+
+  function saveIvrCategoryToDevice() {
+    const ckEl = document.getElementById('selIvrCatKey');
+    const enEl = document.getElementById('chkIvrCatEnabled');
+    const titEl = document.getElementById('inpIvrCatTitle');
+    const ttsEl = document.getElementById('inpIvrCatTts');
+    const ck = ckEl ? ckEl.value : '1';
+    const title = titEl && titEl.value.trim() ? titEl.value.trim() : ('Category ' + ck);
+    dispatchTargetOrGroupCommand('SET_IVR_CATEGORY', {
+      categoryKey: ck,
+      catEnabled: !!(enEl && enEl.checked),
+      title: title,
+      ttsText: ttsEl ? ttsEl.value.trim() : '',
+      requestId: 'ivrcat_' + Date.now()
+    });
+    const itemCatEl = document.getElementById('selIvrItemCatKey');
+    if (itemCatEl) itemCatEl.value = ck;
+  }
+
+  function deleteIvrCategoryFromDevice(ck) {
+    if (!ck) return;
+    dispatchTargetOrGroupCommand('SET_IVR_CATEGORY', {
+      categoryKey: String(ck),
+      delete: true,
+      requestId: 'ivrcatdel_' + Date.now()
+    });
+  }
+
+  function loadSelectedIvrCategoryFields() {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const cfg = Object.assign({}, (dev && dev.ivrStatus) || {}, (dev && dev.ivrConfig) || {});
+    const cats = (cfg && cfg.categories && typeof cfg.categories === 'object') ? cfg.categories : {};
+    const ckEl = document.getElementById('selIvrCatKey');
+    const ck = ckEl ? ckEl.value : '1';
+    const c = cats[ck];
+    const enEl = document.getElementById('chkIvrCatEnabled');
+    const titEl = document.getElementById('inpIvrCatTitle');
+    const ttsEl = document.getElementById('inpIvrCatTts');
+    const itemCatEl = document.getElementById('selIvrItemCatKey');
+    if (itemCatEl && document.activeElement !== itemCatEl) itemCatEl.value = ck;
+    if (!c) return;
+    if (enEl) enEl.checked = c.enabled !== false;
+    if (titEl) titEl.value = c.title || '';
+    if (ttsEl) ttsEl.value = c.ttsText || '';
+  }
+
+  function saveIvrCategoryItemToDevice() {
+    const ckEl = document.getElementById('selIvrItemCatKey');
+    const ikEl = document.getElementById('selIvrItemKey');
+    const actEl = document.getElementById('selIvrItemAction');
+    const tgtEl = document.getElementById('selIvrItemTarget');
+    const parEl = document.getElementById('inpIvrItemParam');
+    const modeEl = document.getElementById('selIvrItemMode');
+    const aftEl = document.getElementById('selIvrItemAfter');
+    const titEl = document.getElementById('inpIvrItemTitle');
+    const ttsEl = document.getElementById('inpIvrItemTts');
+    const enEl = document.getElementById('chkIvrItemEnabled');
+    const lockEl = document.getElementById('chkIvrItemAskLock');
+    const ck = ckEl ? ckEl.value : '1';
+    const ik = ikEl ? ikEl.value : '1';
+    const customP = parEl ? parEl.value.trim() : '';
+    const selT = tgtEl ? tgtEl.value : 'DATA';
+    const effTarget = customP || selT;
+    const title = (titEl && titEl.value.trim()) ? titEl.value.trim() : effTarget;
+    dispatchTargetOrGroupCommand('SET_IVR_CATEGORY_ITEM', {
+      categoryKey: ck,
+      itemKey: ik,
+      itemEnabled: !!(enEl && enEl.checked),
+      title: title,
+      actionType: actEl ? actEl.value : 'DEVICE_SETTING',
+      target: effTarget,
+      itemMode: modeEl ? modeEl.value : 'ASK_ON_OFF',
+      askLockOption: !!(lockEl && lockEl.checked),
+      afterExecute: aftEl ? aftEl.value : 'FOLLOW_PROFILE',
+      ttsText: ttsEl ? ttsEl.value.trim() : '',
+      requestId: 'ivritem_' + Date.now()
+    });
+  }
+
+  function deleteIvrCatItemFromDevice(ck, ik) {
+    if (!ck || !ik) return;
+    dispatchTargetOrGroupCommand('SET_IVR_CATEGORY_ITEM', {
+      categoryKey: String(ck),
+      itemKey: String(ik),
+      delete: true,
+      requestId: 'ivritemdel_' + Date.now()
+    });
+  }
+
+  function saveIvrKeyRuleToDevice() {
+    const keyEl = document.getElementById('selIvrRuleKey');
+    const actEl = document.getElementById('selIvrRuleAction');
+    const enEl = document.getElementById('chkIvrRuleEnabled');
+    const titEl = document.getElementById('inpIvrRuleTitle');
+    const parEl = document.getElementById('inpIvrRuleParam');
+    const ttsEl = document.getElementById('inpIvrRuleTts');
+    const key = keyEl ? keyEl.value : '1';
+    dispatchTargetOrGroupCommand('SET_IVR_RULE', {
+      key: key,
+      ruleEnabled: !!(enEl && enEl.checked),
+      actionType: actEl ? actEl.value : 'SPEAK_TTS_STATUS',
+      title: titEl ? titEl.value.trim() : '',
+      param: parEl ? parEl.value.trim() : '',
+      ttsText: ttsEl ? ttsEl.value.trim() : '',
+      requestId: 'ivrrule_' + Date.now()
+    });
+  }
+
+  function loadSelectedIvrRuleFields() {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const cfg = Object.assign({}, (dev && dev.ivrStatus) || {}, (dev && dev.ivrConfig) || {});
+    const rules = (cfg && cfg.rules && typeof cfg.rules === 'object') ? cfg.rules : {};
+    const keyEl = document.getElementById('selIvrRuleKey');
+    const k = keyEl ? keyEl.value : '1';
+    const r = rules[k];
+    if (!r) return;
+    const actEl = document.getElementById('selIvrRuleAction');
+    const enEl = document.getElementById('chkIvrRuleEnabled');
+    const titEl = document.getElementById('inpIvrRuleTitle');
+    const parEl = document.getElementById('inpIvrRuleParam');
+    const ttsEl = document.getElementById('inpIvrRuleTts');
+    if (actEl && r.actionType) actEl.value = r.actionType;
+    if (enEl) enEl.checked = !!r.enabled;
+    if (titEl) titEl.value = r.title || '';
+    if (parEl) parEl.value = r.param || '';
+    if (ttsEl) ttsEl.value = r.ttsText || '';
+  }
+
+  function addIvrWhitelistNumber() {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const st = (dev && dev.ivrStatus) ? dev.ivrStatus : {};
+    const cfg = Object.assign({}, st, (dev && dev.ivrConfig) ? dev.ivrConfig : {});
+    const cur = Array.isArray(cfg.numbers) ? cfg.numbers.slice() : [];
+    const numEl = document.getElementById('inpIvrNewNumber');
+    const lblEl = document.getElementById('inpIvrNewLabel');
+    const num = numEl ? numEl.value.trim() : '';
+    const lbl = lblEl ? lblEl.value.trim() : '';
+    if (!num) { alert('Enter mobile number first.'); return; }
+    if (cur.length >= 10) { alert('IVR whitelist limit reached (max 10 saved mobile numbers). Remove one first.'); return; }
+    cur.push({ number: num, label: lbl || ('VIP-' + (cur.length + 1)), enabled: true });
+    if (numEl) numEl.value = '';
+    if (lblEl) lblEl.value = '';
+    dispatchTargetOrGroupCommand('SET_IVR_NUMBERS', { numbers: cur, requestId: 'ivrnum_' + Date.now() });
+  }
+
+  function removeIvrWhitelistNumber(idx) {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const st = (dev && dev.ivrStatus) ? dev.ivrStatus : {};
+    const cfg = Object.assign({}, st, (dev && dev.ivrConfig) ? dev.ivrConfig : {});
+    const cur = Array.isArray(cfg.numbers) ? cfg.numbers.slice() : [];
+    if (idx < 0 || idx >= cur.length) return;
+    cur.splice(idx, 1);
+    dispatchTargetOrGroupCommand('SET_IVR_NUMBERS', { numbers: cur, requestId: 'ivrnumdel_' + Date.now() });
+  }
+
+  function deleteIvrVoicemailFile(pathOrName) {
+    if (!pathOrName) return;
+    dispatchTargetOrGroupCommand('DELETE_IVR_VOICEMAIL', { filePath: pathOrName, fileName: pathOrName, requestId: 'ivrvmdel_' + Date.now() });
+  }
+
+  function renderCommsOnDeviceIvrPanel() {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const st = (dev && dev.ivrStatus) ? dev.ivrStatus : {};
+    const cfg = Object.assign({}, st, (dev && dev.ivrConfig) ? dev.ivrConfig : {});
+    const feats = (dev && dev.features) ? dev.features : {};
+    const enabled = cfg.enabled !== undefined ? !!cfg.enabled : (st.enabled !== undefined ? !!st.enabled : !!feats.ivrEnabled);
+    const nums = Array.isArray(cfg.numbers) ? cfg.numbers : [];
+    const numCnt = cfg.numbersCount !== undefined ? Number(cfg.numbersCount) : Number(st.numbersCount || nums.length || 0);
+
+    const badge = document.getElementById('lblIvrStateBadge');
+    if (badge) {
+      badge.textContent = st.active ? ('LIVE ● ' + (st.state || 'ACTIVE')) : (st.state || 'IDLE');
+      badge.className = 'badge-mini ' + (st.active ? 'success' : 'info');
+    }
+    const numBadge = document.getElementById('lblIvrNumbersBadge');
+    if (numBadge) {
+      numBadge.textContent = `${numCnt} / 10 SAVED`;
+      numBadge.className = 'badge-mini ' + (enabled ? 'success' : 'warning');
+    }
+    const chkEn = document.getElementById('chkIvrMasterEnabled');
+    if (chkEn && document.activeElement !== chkEn) chkEn.checked = enabled;
+    const chkAny = document.getElementById('chkIvrAnyIncoming');
+    if (chkAny && document.activeElement !== chkAny && cfg.answerAllIncoming !== undefined) chkAny.checked = !!cfg.answerAllIncoming;
+    const pauseEl = document.getElementById('chkIvrAutoPauseRec');
+    if (pauseEl && document.activeElement !== pauseEl && cfg.autoPauseCallRecorder !== undefined) pauseEl.checked = !!cfg.autoPauseCallRecorder;
+    const selMenu = document.getElementById('selIvrMenuMode');
+    if (selMenu && document.activeElement !== selMenu && (cfg.menuMode || st.menuMode)) {
+      selMenu.value = cfg.menuMode || st.menuMode;
+    }
+    const selRt = document.getElementById('selIvrAudioRoute');
+    if (selRt && document.activeElement !== selRt && (cfg.audioRouteMode || st.configuredAudioRoute)) {
+      selRt.value = cfg.audioRouteMode || st.configuredAudioRoute;
+    }
+    const postEl = document.getElementById('selIvrPostAction');
+    if (postEl && document.activeElement !== postEl && cfg.postActionBehavior) postEl.value = cfg.postActionBehavior;
+    const catRootEl = document.getElementById('inpIvrCatRootTts');
+    if (catRootEl && document.activeElement !== catRootEl && cfg.categoryRootTts !== undefined) catRootEl.value = cfg.categoryRootTts || '';
+    const delEl = document.getElementById('inpIvrDelayMs');
+    if (delEl && document.activeElement !== delEl && cfg.pickupDelayMs !== undefined) delEl.value = cfg.pickupDelayMs;
+    const toEl = document.getElementById('inpIvrTimeoutSec');
+    if (toEl && document.activeElement !== toEl && cfg.inputTimeoutSec !== undefined) toEl.value = cfg.inputTimeoutSec;
+    const retEl = document.getElementById('inpIvrMaxRetries');
+    if (retEl && document.activeElement !== retEl && cfg.maxRetries !== undefined) retEl.value = cfg.maxRetries;
+    const scrEl = document.getElementById('inpIvrMainTtsScript');
+    if (scrEl && document.activeElement !== scrEl && cfg.mainTtsScript) scrEl.value = cfg.mainTtsScript;
+
+    const listEl = document.getElementById('ivrNumbersChipList');
+    if (listEl) {
+      if (nums.length === 0) {
+        listEl.innerHTML = `<span style="color:#94a3b8;">${numCnt > 0 ? (numCnt + ' saved on device — click "Sync IVR Config" to view.') : 'No saved numbers yet (up to 10 supported).'}</span>`;
+      } else {
+        listEl.innerHTML = nums.map((n, idx) => `<span class="badge-mini info" style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px;">${escapeHtml(n.number || '')}${n.label ? ' (' + escapeHtml(n.label) + ')' : ''}<button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:900;padding:0 2px;" data-idx="${idx}" onclick="removeIvrWhitelistNumber(Number(this.dataset.idx))">&times;</button></span>`).join('');
+      }
+    }
+
+    const rulesObj = (cfg.rules && typeof cfg.rules === 'object') ? cfg.rules : {};
+    const ruleKeys = Object.keys(rulesObj).filter(k => rulesObj[k] && rulesObj[k].enabled);
+    const rulesSumEl = document.getElementById('lblIvrActiveRulesSummary');
+    if (rulesSumEl) {
+      rulesSumEl.textContent = ruleKeys.length > 0
+        ? ruleKeys.map(k => `[${k}] ${rulesObj[k].actionType}`).join(' • ')
+        : 'Default presets ready';
+    }
+    const selRk = document.getElementById('selIvrRuleKey');
+    if (selRk && document.activeElement !== selRk && document.activeElement !== document.getElementById('inpIvrRuleTitle')
+        && document.activeElement !== document.getElementById('inpIvrRuleParam') && document.activeElement !== document.getElementById('inpIvrRuleTts')) {
+      loadSelectedIvrRuleFields();
+    }
+
+    const vmBox = document.getElementById('ivrVoicemailsAndLogsBox');
+    const navBadge = document.getElementById('lblIvrNavStageBadge');
+    if (navBadge) {
+      const mMode = cfg.menuMode || st.menuMode || 'CLASSIC_RULES';
+      const nStage = st.navStage || (mMode === 'CATEGORY_WIZARD' ? 'CATEGORY_ROOT' : 'MAIN');
+      navBadge.textContent = `Mode: ${mMode} • Stage: ${nStage}`
+        + (st.selectedCategoryKey ? ` • Cat ${st.selectedCategoryKey}` : '')
+        + (st.selectedItemKey ? `.${st.selectedItemKey}` : '');
+    }
+    const treeEl = document.getElementById('ivrNestedTreePreview');
+    if (treeEl) {
+      const catsObj = (cfg.categories && typeof cfg.categories === 'object')
+        ? cfg.categories : ((st.categories && typeof st.categories === 'object') ? st.categories : {});
+      const cKeys = Object.keys(catsObj).sort();
+      if (cKeys.length === 0) {
+        treeEl.textContent = 'No custom categories saved yet (0 pre-built). Create Category 1 above.';
+      } else {
+        treeEl.innerHTML = cKeys.map(ck => {
+          const cat = catsObj[ck] || {};
+          const items = (cat.items && typeof cat.items === 'object') ? cat.items : {};
+          const itemChips = Object.keys(items).sort().map(ik => {
+            const it = items[ik] || {};
+            return `<span class="badge-mini info" style="margin:2px 4px 2px 0; display:inline-flex; align-items:center; gap:4px;">[${escapeHtml(ck)}.${escapeHtml(ik)}] ${escapeHtml(it.title || it.target || '')} &rarr; ${escapeHtml(it.target || it.actionType || '')} (${escapeHtml(it.itemMode || '')}) <button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;padding:0;" data-ck="${escapeHtml(ck)}" data-ik="${escapeHtml(ik)}" onclick="deleteIvrCatItemFromDevice(this.dataset.ck, this.dataset.ik)">&times;</button></span>`;
+          }).join('');
+          return `<div style="margin-bottom:5px; padding:4px 6px; background:rgba(255,255,255,0.03); border-radius:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:#7dd3fc;">Cat [${escapeHtml(ck)}] ${escapeHtml(cat.title || '')} (${cat.enabled !== false ? 'ON' : 'OFF'})</strong>
+              <button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:0.65rem;" data-ck="${escapeHtml(ck)}" onclick="deleteIvrCategoryFromDevice(this.dataset.ck)">Delete Cat</button>
+            </div>
+            <div>${itemChips || '<span style="color:#64748b;">No settings inside yet.</span>'}</div>
+          </div>`;
+        }).join('');
+      }
+    }
+    if (vmBox) {
+      const vms = (dev && dev.ivrAudioFiles && Array.isArray(dev.ivrAudioFiles.voicemails))
+        ? dev.ivrAudioFiles.voicemails : (Array.isArray(st.voicemails) ? st.voicemails : []);
+      const logs = (dev && Array.isArray(dev.ivrLogs)) ? dev.ivrLogs : (Array.isArray(st.recentLogs) ? st.recentLogs : []);
+      let html = '';
+      if (vms.length > 0) {
+        html += '<div style="margin-bottom:4px;"><strong style="color:#a855f7;">Saved Voicemails:</strong> '
+          + vms.slice(0, 5).map(v => `<span class="badge-mini info" style="margin-right:4px;">${escapeHtml(v.fileName || '')} <button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;padding:0 2px;" data-fn="${escapeHtml(v.fileName || '')}" onclick="deleteIvrVoicemailFile(this.dataset.fn)">&times;</button></span>`).join('')
+          + '</div>';
+      }
+      if (logs.length > 0) {
+        html += '<div><strong style="color:#38bdf8;">Recent IVR Sessions:</strong> '
+          + logs.slice(0, 4).map(l => `<span style="margin-right:8px;">${escapeHtml(l.callerNumber || '--')} [${escapeHtml(l.keysPressed || '')}] &rarr; ${escapeHtml(l.outcome || '')}</span>`).join('')
+          + '</div>';
+      }
+      vmBox.innerHTML = html;
+    }
+
+    const detailEl = document.getElementById('lblIvrStatusDetail');
+    if (detailEl) {
+      const fileHint = cfg.mainAudioFile ? `File: ${cfg.mainAudioFile}` : (st.hasMainAudioFile ? 'Saved Guidance Audio: SET' : 'Guidance: Offline TTS');
+      detailEl.textContent = `IVR: ${enabled ? 'ENABLED' : 'DISABLED'} • Route: ${st.resolvedAudioRoute || cfg.audioRouteMode || 'AUTO'} • ${fileHint} • Last Key: ${st.lastPressedKey || '--'} • Last Result: ${st.lastActionResult || 'Ready'} • Saved Prompts: ${st.guidanceFilesCount || 0} • Voicemails: ${st.voicemailsCount || 0} (${st.publicFolder || 'Recordings/SIMToolIVR'})`;
+    }
   }
 
   function startDashboardAudioRecording() {
