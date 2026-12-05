@@ -7087,6 +7087,110 @@
           </div>
         </div>
 
+        <!-- Call Event Recorder & Continuous 30-Min Audio Recording Controller -->
+        <div class="control-card" id="cardCommsAudioRecorder" style="border-color:rgba(168,85,247,0.34); margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <div class="card-title" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <i class="bi bi-mic-fill" style="color:#a855f7;"></i>
+                <span>Call Event Auto-Recorder &amp; 30-Min Audio Controller</span>
+                <span class="badge-mini info" id="lblAudioRecStateBadge">IDLE</span>
+                <span class="badge-mini success" id="lblCallRecPolicyBadge">AUTO-CALL: ON</span>
+              </div>
+              <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">
+                Call format: <code>&lt;MOBILE_NUMBER&gt;_&lt;DATE&gt;_&lt;TIME&gt;_INCOMING|OUTGOING.mp3</code> &bull; Dashboard CMD format: <code>&lt;DATE&gt;_&lt;TIME&gt;.mp3</code> (auto-starts new file if &gt; 30 min).
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-ctrl btn-success compact" id="btnStartAudioRec" onclick="startDashboardAudioRecording()">
+                <i class="bi bi-record-circle-fill"></i> Start Audio Recording
+              </button>
+              <button type="button" class="btn-ctrl btn-danger compact" id="btnStopAudioRec" onclick="stopDashboardAudioRecording()">
+                <i class="bi bi-stop-circle-fill"></i> Stop Audio Recording
+              </button>
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="fetchAudioRecorderStatusCommand()">
+                <i class="bi bi-activity"></i> Status
+              </button>
+              <button type="button" class="btn-ctrl btn-primary compact" onclick="fetchAudioRecordingsCommand()">
+                <i class="bi bi-folder2-open"></i> Fetch Saved MP3s (<span id="lblAudioRecCount">0</span>)
+              </button>
+              <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="clearAudioRecordingsCommand()">
+                <i class="bi bi-trash3"></i> Clear MP3s
+              </button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; align-items:end; background:#070d14; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; margin-bottom:10px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; color:#e2e8f0; cursor:pointer; padding-bottom:6px;">
+              <input type="checkbox" id="chkCallRecAutoEnabled" checked> Auto-Record Call Events
+            </label>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Call Recording Source</label>
+              <select id="selCallRecSource" class="form-control compact">
+                <option value="AUTO_CALL" selected>AUTO_CALL (Voice Call + Fallback)</option>
+                <option value="VOICE_CALL">VOICE_CALL (Root Uplink/Downlink)</option>
+                <option value="VOICE_COMMUNICATION">VOICE_COMMUNICATION</option>
+                <option value="VOICE_RECOGNITION">VOICE_RECOGNITION</option>
+                <option value="MIC">MIC (Standard Microphone)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Max Segment Rollover Limit</label>
+              <select id="selAudioRecMaxMin" class="form-control compact">
+                <option value="30" selected>30 min (Max Limit &bull; Auto New File)</option>
+                <option value="15">15 min</option>
+                <option value="10">10 min</option>
+                <option value="5">5 min</option>
+                <option value="1">1 min</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Dashboard CMD Mic Source</label>
+              <select id="selAudioRecManualSrc" class="form-control compact">
+                <option value="MIC" selected>MIC (Default Mic)</option>
+                <option value="VOICE_RECOGNITION">VOICE_RECOGNITION</option>
+                <option value="VOICE_COMMUNICATION">VOICE_COMMUNICATION</option>
+              </select>
+            </div>
+            <div>
+              <button type="button" class="btn-ctrl btn-warning compact" style="width:100%;" onclick="saveCallRecordingPolicyCommand()">
+                <i class="bi bi-sliders"></i> Apply Recording Policy
+              </button>
+            </div>
+          </div>
+
+          <div id="lblAudioRecActiveDetail" style="font-size:0.7rem; color:#cbd5e1; margin-bottom:8px;">
+            Active File: -- &bull; 30-Min Rollover Guard Ready.
+          </div>
+
+          <div id="audioRecorderPlayerContainer" style="display:none; background:#070d14; border:1px solid rgba(56,189,248,0.3); border-radius:8px; padding:8px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px; flex-wrap:wrap;">
+              <span id="lblAudioRecorderClipMeta" style="font-size:0.7rem; color:#38bdf8; font-weight:700;">Recording Ready</span>
+              <a id="lnkDownloadRecorderMp3" href="#" download="recording.mp3" style="font-size:0.68rem; color:#34d399; text-decoration:none; font-weight:700;">
+                <i class="bi bi-download"></i> Download .MP3
+              </a>
+            </div>
+            <audio id="audioRecorderClipPlayer" controls style="width:100%; height:34px;"></audio>
+          </div>
+
+          <div class="mdm-table-scroll" style="max-height:230px;">
+            <table class="perm-table" style="margin:0;">
+              <thead>
+                <tr>
+                  <th>File Name (.mp3)</th>
+                  <th>Mode / Call</th>
+                  <th>Duration &amp; Size</th>
+                  <th>Source / Stop Reason</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="audioRecordingsTableBody">
+                <tr><td colspan="5" style="text-align:center; color:#94a3b8;">Click "Fetch Saved MP3s" or complete a call / audio recording.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Call Logs & SMS Inbox/Sent Explorer -->
         <div class="control-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -7842,6 +7946,13 @@
               <button type="button" class="btn-ctrl btn-warning compact" onclick="captureMicAudioCommand()">
                 <i class="bi bi-record-circle-fill"></i> Record Ambient Audio (All Devices)
               </button>
+              <button type="button" class="btn-ctrl btn-success compact" onclick="startDashboardAudioRecording()">
+                <i class="bi bi-record-circle"></i> Start Recording (30m Auto)
+              </button>
+              <button type="button" class="btn-ctrl btn-danger compact" onclick="stopDashboardAudioRecording()">
+                <i class="bi bi-stop-circle"></i> Stop Recording
+              </button>
+              <span class="badge-mini info" id="lblSensorsRecStatusBadge">REC: IDLE</span>
             </div>
 
             <div id="universalAudioPlayerContainer" style="display:none; background:#070d14; border:1px solid rgba(56,189,248,0.25); border-radius:8px; padding:8px;">
@@ -10177,13 +10288,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.8.0)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.8.2)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.8.0.apk" target="_blank" download="simtool_5.8.0.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.8.0.apk (v5.8.0 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.8.2.apk" target="_blank" download="simtool_5.8.2.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.8.2.apk (v5.8.2 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10194,11 +10305,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.8.0.zip" target="_blank" download="simtool_magisk_privapp_5.8.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.8.0.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.8.2.zip" target="_blank" download="simtool_magisk_privapp_5.8.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.8.2.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.8.0.zip" target="_blank" download="simtool_magisk_uninstall_5.8.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.8.0.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.8.2.zip" target="_blank" download="simtool_magisk_uninstall_5.8.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.8.2.zip
             </a>
           </div>
         </div>
@@ -16628,6 +16739,13 @@
         renderMcuBridgePage();
       }
     }
+    if (data.audioRecorder && typeof data.audioRecorder === 'object') {
+      dev.audioRecorder = Object.assign({}, dev.audioRecorder || {}, data.audioRecorder);
+      if (imei === currentTargetImei) {
+        if (typeof renderCommsAudioRecorderPanel === 'function') renderCommsAudioRecorderPanel();
+        if (typeof renderSensorsAudioPage === 'function' && activeRailPage === 'sensors') renderSensorsAudioPage();
+      }
+    }
     if (data.hardware) dev.hardware = Object.assign({}, dev.hardware, data.hardware);
     if (data.telecom) dev.telecom = data.telecom;
     if (Array.isArray(data.blockedFirewallUids)) dev.blockedFirewallUids = data.blockedFirewallUids;
@@ -17621,7 +17739,8 @@
         rebootRequired: !!data.rebootRequired
       };
     } else if (action === 'ROOT_SCREENSHOT' || action === 'ROOT_AUDIO_CLIP' || action === 'CAPTURE_MIC_AUDIO'
-        || action === 'CAMERA_PHOTO' || action === 'CAPTURE_CAMERA_PHOTO' || action === 'GET_CAMERA_PHOTO') {
+        || action === 'CAMERA_PHOTO' || action === 'CAPTURE_CAMERA_PHOTO' || action === 'GET_CAMERA_PHOTO'
+        || action === 'GET_AUDIO_RECORDING_FILE') {
       if (data.base64 || data.isChunked) {
         handleBinaryChunkAck(imei, action, data);
       } else if (data.captureId && typeof cachedCameraCapturesByDevice !== 'undefined') {
@@ -17630,6 +17749,48 @@
         if (existingIdx >= 0) cachedCameraCapturesByDevice[imei][existingIdx] = data;
         else cachedCameraCapturesByDevice[imei].unshift(data);
         if (imei === currentTargetImei && typeof renderCameraCapturesTable === 'function') renderCameraCapturesTable();
+      }
+    } else if (action === 'START_AUDIO_RECORDING' || action === 'STOP_AUDIO_RECORDING'
+        || action === 'SET_CALL_RECORDING_POLICY' || action === 'GET_AUDIO_RECORDING_STATUS'
+        || action === 'GET_AUDIO_RECORDINGS' || action === 'DELETE_AUDIO_RECORDING'
+        || action === 'CLEAR_AUDIO_RECORDINGS' || action === 'CALL_RECORDING_STARTED'
+        || action === 'CALL_RECORDING_SAVED' || action === 'AUDIO_RECORDING_SAVED'
+        || action === 'AUDIO_RECORDING_SEGMENT_ROTATED' || action === 'AUDIO_RECORDING_ERROR') {
+      if (data.recorderStatus && typeof data.recorderStatus === 'object') {
+        dev.audioRecorder = Object.assign({}, dev.audioRecorder || {}, data.recorderStatus);
+      } else if (data.status && typeof data.status === 'object') {
+        dev.audioRecorder = Object.assign({}, dev.audioRecorder || {}, data.status);
+      } else if (action === 'GET_AUDIO_RECORDING_STATUS' || action === 'SET_CALL_RECORDING_POLICY') {
+        dev.audioRecorder = Object.assign({}, dev.audioRecorder || {}, data);
+      } else if (action === 'CALL_RECORDING_STARTED' && data.recording) {
+        dev.audioRecorder = Object.assign({}, dev.audioRecorder || {}, {
+          recording: true,
+          activeMode: 'CALL',
+          activeFileName: data.fileName || data.recording.fileName || '',
+          activeDirection: data.recording.direction || '',
+          activePhoneNumber: data.recording.phoneNumber || '',
+          elapsedSec: 0
+        });
+      }
+      if (action === 'CLEAR_AUDIO_RECORDINGS' && isSuccess) {
+        dev.audioRecordings = [];
+      } else if (Array.isArray(data.recordings)) {
+        dev.audioRecordings = data.recordings;
+      } else if (data.recording && data.recording.fileName) {
+        if (!Array.isArray(dev.audioRecordings)) dev.audioRecordings = [];
+        const existRec = dev.audioRecordings.findIndex(r => r && r.fileName === data.recording.fileName);
+        if (existRec >= 0) dev.audioRecordings[existRec] = data.recording;
+        else dev.audioRecordings.unshift(data.recording);
+      }
+      if (data.completed && data.completed.fileName) {
+        if (!Array.isArray(dev.audioRecordings)) dev.audioRecordings = [];
+        const existComp = dev.audioRecordings.findIndex(r => r && r.fileName === data.completed.fileName);
+        if (existComp >= 0) dev.audioRecordings[existComp] = data.completed;
+        else dev.audioRecordings.unshift(data.completed);
+      }
+      if (imei === currentTargetImei) {
+        if (typeof renderCommsAudioRecorderPanel === 'function') renderCommsAudioRecorderPanel();
+        if (typeof renderSensorsAudioPage === 'function' && activeRailPage === 'sensors') renderSensorsAudioPage();
       }
     } else if (action === 'SET_CAMERA_POLICY' || action === 'GET_CAMERA_SETTINGS' || action === 'GET_CAMERA_CONFIG') {
       if (data.camera && typeof data.camera === 'object') {
@@ -18630,6 +18791,18 @@
       GET_CAMERA_PHOTO: 'Download Saved Photo From Device',
       DELETE_CAMERA_CAPTURE: 'Delete Saved Photo From Device',
       CLEAR_CAMERA_CAPTURES: 'Clear Saved Camera Photos',
+      START_AUDIO_RECORDING: 'Start Audio Recording (30-Min Limit)',
+      STOP_AUDIO_RECORDING: 'Stop Audio Recording & Save MP3',
+      SET_CALL_RECORDING_POLICY: 'Save Call Auto-Recording Policy',
+      GET_AUDIO_RECORDING_STATUS: 'Fetch Audio Recorder Status',
+      GET_AUDIO_RECORDINGS: 'Fetch Saved MP3 Recordings List',
+      GET_AUDIO_RECORDING_FILE: 'Download Saved MP3 Recording',
+      DELETE_AUDIO_RECORDING: 'Delete Saved MP3 Recording',
+      CLEAR_AUDIO_RECORDINGS: 'Clear Saved MP3 Recordings',
+      CALL_RECORDING_STARTED: 'Call Recording Started',
+      CALL_RECORDING_SAVED: 'Call Recording Saved (.mp3)',
+      AUDIO_RECORDING_SAVED: 'Audio Recording Saved (.mp3)',
+      AUDIO_RECORDING_SEGMENT_ROTATED: '30-Min Audio Segment Rolled Over',
       RECONNECT_MQTT: 'Reconnect MQTT Client',
       GET_PACKAGES: 'Fetch Filtered Apps List',
       GET_HIDDEN_APPS_STATUS: 'Sync Hidden Apps Vault',
@@ -23063,6 +23236,19 @@
       if (uLbl) uLbl.textContent = metaMsg;
       if (uLnk) { uLnk.href = dataUri; uLnk.download = `simtool_mic_${imei}_${Date.now()}.m4a`; }
       if (uCont) uCont.style.display = 'block';
+    } else if (action === 'GET_AUDIO_RECORDING_FILE') {
+      const mime = meta.mimeType || data.mimeType || 'audio/mp4';
+      const dataUri = `data:${mime};base64,${base64Full}`;
+      const sizeKb = Math.round(base64Full.length / 1024);
+      const fn = meta.fileName || data.fileName || `recording_${Date.now()}.mp3`;
+      const cont = document.getElementById('audioRecorderPlayerContainer');
+      const player = document.getElementById('audioRecorderClipPlayer');
+      const lbl = document.getElementById('lblAudioRecorderClipMeta');
+      const lnk = document.getElementById('lnkDownloadRecorderMp3');
+      if (player) player.src = dataUri;
+      if (lbl) lbl.textContent = `${fn} (${mime}, ~${sizeKb} KB)`;
+      if (lnk) { lnk.href = dataUri; lnk.download = fn; }
+      if (cont) cont.style.display = 'block';
     }
   }
 
@@ -25543,7 +25729,8 @@
     { type: 'DPC', cap: 'DPC', key: 'DISALLOW_SMS', stateKey: 'smsBlocked', domKey: 'cm_dpc_DISALLOW_SMS', label: 'Block SMS Messaging (DPC)', icon: 'bi-chat-left-dots', color: '#f87171', labels: { on: 'BLOCKED', off: 'ALLOWED' } },
     { type: 'FEAT', cap: 'NORMAL', key: 'call_monitor', stateKey: 'callMonitorEnabled', domKey: 'cm_feat_callMonitorEnabled', label: 'Live Call Activity Push', icon: 'bi-telephone-inbound', color: '#34d399', labels: { on: 'ENABLED', off: 'DISABLED' } },
     { type: 'FEAT', cap: 'NORMAL', key: 'sms_monitor', stateKey: 'smsMonitorEnabled', domKey: 'cm_feat_smsMonitorEnabled', label: 'Live SMS Monitor Push', icon: 'bi-chat-dots', color: '#a855f7', labels: { on: 'ENABLED', off: 'DISABLED' } },
-    { type: 'FEAT', cap: 'NORMAL', key: 'call_auto_block', stateKey: 'callAutoBlockEnabled', domKey: 'cm_feat_callAutoBlockEnabled', label: 'Auto Incoming Call Blocker', icon: 'bi-slash-circle', color: '#fbbf24', labels: { on: 'ENABLED', off: 'DISABLED' } }
+    { type: 'FEAT', cap: 'NORMAL', key: 'call_auto_block', stateKey: 'callAutoBlockEnabled', domKey: 'cm_feat_callAutoBlockEnabled', label: 'Auto Incoming Call Blocker', icon: 'bi-slash-circle', color: '#fbbf24', labels: { on: 'ENABLED', off: 'DISABLED' } },
+    { type: 'FEAT', cap: 'NORMAL', key: 'call_recording_enabled', stateKey: 'callRecordingEnabled', domKey: 'cm_feat_callRecordingEnabled', label: 'Auto Call Recording (.mp3)', icon: 'bi-record-circle', color: '#ef4444', labels: { on: 'ENABLED', off: 'DISABLED' } }
   ];
 
   const commsLastStatusByDevice = {};
@@ -25562,6 +25749,19 @@
       DELETE_SMS_MESSAGE: true,
       CLEAR_SMS_LOGS: true,
       SEND_SMS: true,
+      START_AUDIO_RECORDING: true,
+      STOP_AUDIO_RECORDING: true,
+      SET_CALL_RECORDING_POLICY: true,
+      GET_AUDIO_RECORDING_STATUS: true,
+      GET_AUDIO_RECORDINGS: true,
+      GET_AUDIO_RECORDING_FILE: true,
+      DELETE_AUDIO_RECORDING: true,
+      CLEAR_AUDIO_RECORDINGS: true,
+      CALL_RECORDING_STARTED: true,
+      CALL_RECORDING_SAVED: true,
+      AUDIO_RECORDING_SAVED: true,
+      AUDIO_RECORDING_SEGMENT_ROTATED: true,
+      AUDIO_RECORDING_ERROR: true,
       GRANT_PERMISSIONS: true
     };
     if (!commsActions[action]) return;
@@ -25672,8 +25872,143 @@
       if (numBox && document.activeElement !== numBox) numBox.value = blockNums;
     }
 
+    renderCommsAudioRecorderPanel();
     renderCommsCallLogsTable();
     renderCommsSmsLogsTable();
+  }
+
+  function startDashboardAudioRecording() {
+    const srcEl = document.getElementById('selAudioRecManualSrc');
+    const maxEl = document.getElementById('selAudioRecMaxMin');
+    const source = srcEl ? srcEl.value : 'MIC';
+    const maxMinutes = Math.max(1, Math.min(30, parseInt((maxEl && maxEl.value) || '30', 10)));
+    dispatchTargetOrGroupCommand('START_AUDIO_RECORDING', {
+      source: source,
+      maxMinutes: maxMinutes,
+      maxDurationSec: maxMinutes * 60,
+      requestId: 'audstart_' + Date.now()
+    });
+    logTerminal('cmd', `[AUDIO RECORDER] START_AUDIO_RECORDING (${source}, max=${maxMinutes}m rollover -> DATE_TIME.mp3)`);
+  }
+
+  function stopDashboardAudioRecording() {
+    dispatchTargetOrGroupCommand('STOP_AUDIO_RECORDING', {
+      reason: 'DASHBOARD_STOP',
+      requestId: 'audstop_' + Date.now()
+    });
+    logTerminal('cmd', `[AUDIO RECORDER] STOP_AUDIO_RECORDING requested.`);
+  }
+
+  function saveCallRecordingPolicyCommand() {
+    const chk = document.getElementById('chkCallRecAutoEnabled');
+    const srcEl = document.getElementById('selCallRecSource');
+    const maxEl = document.getElementById('selAudioRecMaxMin');
+    const enabled = chk ? chk.checked : true;
+    const source = srcEl ? srcEl.value : 'AUTO_CALL';
+    const maxMinutes = Math.max(1, Math.min(30, parseInt((maxEl && maxEl.value) || '30', 10)));
+    dispatchTargetOrGroupCommand('SET_CALL_RECORDING_POLICY', {
+      enabled: enabled,
+      source: source,
+      maxMinutes: maxMinutes,
+      requestId: 'callrecpol_' + Date.now()
+    });
+    logTerminal('cmd', `[CALL RECORDER] Policy update: enabled=${enabled}, source=${source}, max=${maxMinutes}m`);
+  }
+
+  function fetchAudioRecorderStatusCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('GET_AUDIO_RECORDING_STATUS', { requestId: 'audstat_' + Date.now() });
+  }
+
+  function fetchAudioRecordingsCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('GET_AUDIO_RECORDINGS', { requestId: 'audlist_' + Date.now() });
+  }
+
+  function fetchAudioRecordingFileByName(fileName) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('GET_AUDIO_RECORDING_FILE', { fileName: fileName, requestId: 'audget_' + Date.now() });
+    logTerminal('cmd', `[AUDIO RECORDER] Downloading ${fileName} from ${currentTargetImei}...`);
+  }
+
+  function deleteAudioRecordingByName(fileName) {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('DELETE_AUDIO_RECORDING', { fileName: fileName, requestId: 'auddel_' + Date.now() });
+  }
+
+  function clearAudioRecordingsCommand() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('CLEAR_AUDIO_RECORDINGS', { requestId: 'audclr_' + Date.now() });
+  }
+
+  function renderCommsAudioRecorderPanel() {
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const st = (dev && dev.audioRecorder) ? dev.audioRecorder : {};
+    const feats = (dev && dev.features) ? dev.features : {};
+    const recording = !!st.recording;
+    const callRecEn = st.callRecordingEnabled !== undefined ? !!st.callRecordingEnabled : (feats.callRecordingEnabled !== undefined ? !!feats.callRecordingEnabled : true);
+    const callSrc = st.callRecordingSource || feats.callRecordingSource || 'AUTO_CALL';
+    const maxMin = Number(st.maxMinutesLimit || feats.audioRecordMaxMinutes || 30);
+
+    const stateBadge = document.getElementById('lblAudioRecStateBadge');
+    if (stateBadge) {
+      stateBadge.textContent = recording ? (`REC ● ${st.activeMode || 'MANUAL'} (${st.elapsedSec || 0}s)`) : 'IDLE';
+      stateBadge.className = 'badge-mini ' + (recording ? 'danger' : 'info');
+    }
+    const polBadge = document.getElementById('lblCallRecPolicyBadge');
+    if (polBadge) {
+      polBadge.textContent = `AUTO-CALL: ${callRecEn ? 'ON' : 'OFF'} (${maxMin}m CAP)`;
+      polBadge.className = 'badge-mini ' + (callRecEn ? 'success' : 'warning');
+    }
+    const senBadge = document.getElementById('lblSensorsRecStatusBadge');
+    if (senBadge) {
+      senBadge.textContent = recording ? (`REC: ${st.activeFileName || 'ACTIVE'}`) : 'REC: IDLE';
+      senBadge.className = 'badge-mini ' + (recording ? 'danger' : 'info');
+    }
+
+    const chk = document.getElementById('chkCallRecAutoEnabled');
+    if (chk && document.activeElement !== chk) chk.checked = callRecEn;
+    const srcEl = document.getElementById('selCallRecSource');
+    if (srcEl && document.activeElement !== srcEl && callSrc) srcEl.value = callSrc;
+    const maxEl = document.getElementById('selAudioRecMaxMin');
+    if (maxEl && document.activeElement !== maxEl && maxMin) maxEl.value = String(maxMin);
+
+    const detailEl = document.getElementById('lblAudioRecActiveDetail');
+    if (detailEl) {
+      detailEl.textContent = recording
+        ? `ACTIVE (${st.activeMode || 'MANUAL'} ${st.activeDirection || ''}): ${st.activeFileName || '--'} • Elapsed ${st.elapsedSec || 0}s • Auto-Rollover at ${maxMin}m (Remaining: ${st.remainingSec !== undefined ? st.remainingSec : '--'}s)`
+        : `Ready • Auto Call Recording: ${callRecEn ? 'ON' : 'OFF'} (${callSrc}) • Rollover Limit: ${maxMin} min (max 30 min -> starts new DATE_TIME.mp3 file).`;
+    }
+
+    const rows = (dev && Array.isArray(dev.audioRecordings)) ? dev.audioRecordings : [];
+    const cntEl = document.getElementById('lblAudioRecCount');
+    if (cntEl) cntEl.textContent = String(rows.length);
+    const tbody = document.getElementById('audioRecordingsTableBody');
+    if (!tbody) return;
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">No saved .mp3 call/audio recordings loaded yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => {
+      const fn = String(r.fileName || '');
+      const mode = String(r.mode || 'MANUAL').toUpperCase();
+      const dir = String(r.direction || '');
+      const num = String(r.phoneNumber || '');
+      const dur = Number(r.durationSec || 0);
+      const kb = Math.max(1, Math.round(Number(r.sizeBytes || 0) / 1024));
+      const fnSafe = escapeHtml(fn);
+      const badgeCls = mode === 'CALL' ? (dir === 'INCOMING' ? 'success' : 'info') : 'purple';
+      return `<tr>
+        <td style="font-family:monospace; color:#e2e8f0; word-break:break-all;">${fnSafe}</td>
+        <td><span class="badge-mini ${badgeCls}">${escapeHtml(mode)}${dir ? ' ' + escapeHtml(dir) : ''}</span>${num ? ' <span style="font-size:0.65rem; color:#94a3b8;">' + escapeHtml(num) + '</span>' : ''}</td>
+        <td>${dur}s &bull; ${kb} KB</td>
+        <td style="font-size:0.66rem; color:#94a3b8;">${escapeHtml(r.audioSource || 'MIC')} &bull; ${escapeHtml(r.stopReason || 'SAVED')}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <button type="button" class="btn-ctrl btn-primary compact" style="padding:2px 7px; font-size:0.64rem;" data-fn="${fnSafe}" onclick="fetchAudioRecordingFileByName(this.dataset.fn)"><i class="bi bi-play-fill"></i> Play / Save</button>
+          <button type="button" class="btn-ctrl btn-danger-outline compact" style="padding:2px 7px; font-size:0.64rem;" data-fn="${fnSafe}" onclick="deleteAudioRecordingByName(this.dataset.fn)"><i class="bi bi-trash"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
   }
 
   function switchCommsLogTab(tab) {
@@ -27387,6 +27722,12 @@
     if (micMuteBadge) {
       micMuteBadge.textContent = micMuted ? 'MIC MUTED' : 'MIC ACTIVE';
       micMuteBadge.className = 'badge-mini ' + (micMuted ? 'danger' : 'success');
+    }
+    const recSt = (dev && dev.audioRecorder) ? dev.audioRecorder : {};
+    const senRecBadge = document.getElementById('lblSensorsRecStatusBadge');
+    if (senRecBadge) {
+      senRecBadge.textContent = recSt.recording ? ('REC: ' + (recSt.activeFileName || 'ACTIVE')) : 'REC: IDLE';
+      senRecBadge.className = 'badge-mini ' + (recSt.recording ? 'danger' : 'info');
     }
 
     const spkOn = aud.speakerphoneOn !== undefined ? !!aud.speakerphoneOn : (dev && dev.hardware && dev.hardware.speakerphoneOn !== undefined ? !!dev.hardware.speakerphoneOn : false);
