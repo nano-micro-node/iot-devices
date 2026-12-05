@@ -1453,6 +1453,66 @@
       left: 16px;
       right: 16px;
     }
+    #fullscreenMapControlHud {
+      display: none;
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      max-width: min(640px, calc(100% - 32px));
+      z-index: 625;
+      background: rgba(7, 13, 20, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 8px 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+    }
+    .map-stage-wrapper:fullscreen #fullscreenMapControlHud,
+    .map-stage-wrapper:-webkit-full-screen #fullscreenMapControlHud,
+    .pseudo-fullscreen-map #fullscreenMapControlHud {
+      display: flex;
+    }
+    .fs-hud-chip {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .fs-hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .fs-hud-btn.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.6);
+      color: #6ee7b7;
+    }
+    .fs-hud-btn.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+    }
+    .fs-hud-btn.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
 
     /* Chip Tag Name & Actions */
     .fleet-device-chip .chip-tag-name {
@@ -1906,6 +1966,73 @@
       border: 2px solid #34d399;
       pointer-events: none;
       animation: exactRippleWave 1.4s infinite ease-out;
+    }
+    .wave-ring-outer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid rgba(16, 185, 129, 0.58);
+      transform: translate(-50%, -50%) scale(0.35);
+      pointer-events: none;
+      animation: mapWaveSweepAnim 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .wave-ring-sweep {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      transform: translate(-50%, -50%) scale(0.25);
+      pointer-events: none;
+      animation: mapWaveSweepAnim 3.1s cubic-bezier(0.16, 1, 0.3, 1) infinite 0.55s;
+    }
+    .exact-marker-root.wave-breach .wave-ring-outer,
+    .exact-marker-root.wave-breach .exact-update-ripple {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.2);
+      animation: mapWaveBreachAnim 1.15s ease-out infinite;
+    }
+    .exact-marker-root.wave-breach .wave-ring-sweep {
+      border-color: rgba(251, 146, 60, 0.72);
+      animation: mapWaveBreachAnim 1.55s ease-out infinite 0.25s;
+    }
+    .exact-marker-root.wave-disabled .wave-ring-outer,
+    .exact-marker-root.wave-disabled .wave-ring-sweep,
+    .exact-marker-root.wave-disabled .exact-pulse-ring {
+      display: none !important;
+    }
+    @keyframes mapWaveSweepAnim {
+      0% { transform: translate(-50%, -50%) scale(0.32); opacity: 0.92; }
+      100% { transform: translate(-50%, -50%) scale(2.15); opacity: 0; }
+    }
+    @keyframes mapWaveBreachAnim {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(2.55); opacity: 0; }
+    }
+    #offlineVectorWaveCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 410;
+      display: none;
+      background: radial-gradient(circle at 50% 48%, #0c1f2e 0%, #061018 70%, #030712 100%);
+      cursor: crosshair;
+    }
+    .map-stage-wrapper.offline-wave-mode #offlineVectorWaveCanvas {
+      display: block;
+    }
+    .gf-wave-ring {
+      animation: gfWaveStrokeAnim 2.2s ease-in-out infinite;
+    }
+    @keyframes gfWaveStrokeAnim {
+      0%, 100% { stroke-opacity: 0.9; fill-opacity: 0.14; }
+      50% { stroke-opacity: 0.35; fill-opacity: 0.26; }
     }
 
     @keyframes exactPulseAnim {
@@ -3359,6 +3486,14 @@
       pointer-events: none;
       z-index: 4;
     }
+    .rbac-hidden-item {
+      display: none !important;
+    }
+    .rbac-locked-control {
+      opacity: 0.45 !important;
+      pointer-events: none !important;
+      filter: grayscale(0.4);
+    }
     .spa-tier-bar {
       display: flex;
       align-items: center;
@@ -3699,7 +3834,8 @@
       }
       .header-actions .badge-broker,
       #btnOpenMqttAuth,
-      #btnTopPoll {
+      #btnTopPoll,
+      #protocolSwitchGroup {
         padding: 4px 8px !important;
         height: 30px;
         font-size: 0.67rem !important;
@@ -4237,9 +4373,66 @@
         <i class="bi bi-box-arrow-right"></i>
       </button>
 
-      <!-- Live Broker Status Pill -->
-      <div class="badge-broker" id="topBrokerPill" title="MQTT Broker Status (Click to re-authenticate)" onclick="openMqttAuthModal(false)" style="cursor:pointer;">
+      <!-- Live Broker Status Pill (#1 MQTT Primary Always-On) -->
+      <div class="badge-broker" id="topBrokerPill" title="Protocol #1: MQTT Primary Always-On (Click to re-authenticate)" onclick="openMqttAuthModal(false)" style="cursor:pointer;">
         <i class="bi bi-broadcast"></i> <span id="topBrokerText">Connecting...</span>
+      </div>
+
+      <!-- Communication Protocol Switch Button (#1 MQTT Primary <-> #2 WebSocket + #3/#4 Planned) -->
+      <div id="protocolSwitchGroup" style="position:relative; display:inline-flex; align-items:center; border:1px solid rgba(56,189,248,0.45); background:rgba(15,23,42,0.85); border-radius:20px; padding:2px 4px; gap:3px;">
+        <button type="button" id="btnProtocolSwitch" onclick="cycleDashboardProtocol(event)" style="cursor:pointer; border:none; background:transparent; color:#34d399; display:inline-flex; align-items:center; gap:5px; padding:2px 6px; font-weight:700; font-size:0.73rem; border-radius:14px;" title="Click to switch active communication protocol (MQTT #1 Primary <-> WebSocket #2). MQTT stays always connected.">
+          <i class="bi bi-arrow-left-right"></i>
+          <span id="lblActiveProtoBtn">1. MQTT</span>
+          <span id="topWsDot" style="width:7px; height:7px; border-radius:50%; background:#64748b; display:inline-block;" title="WebSocket (2nd) status"></span>
+        </button>
+        <button type="button" id="btnProtocolMenu" onclick="toggleProtocolSwitchPopover(event)" style="cursor:pointer; border:none; border-left:1px solid rgba(148,163,184,0.28); background:transparent; color:#cbd5e1; padding:2px 6px; font-size:0.72rem; line-height:1;" title="Configure WebSocket (2nd) &amp; View All 4 Protocol Slots">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+
+        <!-- Protocol Switcher Popover -->
+        <div id="protocolSwitchPopover" style="display:none; position:fixed; top:56px; right:16px; width:340px; max-width:92vw; background:#0b1319; border:1px solid rgba(56,189,248,0.48); border-radius:12px; box-shadow:0 16px 40px rgba(0,0,0,0.85); z-index:99990; padding:12px; text-align:left;" onclick="event.stopPropagation()">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:6px;">
+            <div style="font-size:0.78rem; font-weight:800; color:#f8fafc; display:flex; align-items:center; gap:6px;">
+              <i class="bi bi-diagram-3-fill" style="color:#38bdf8;"></i> Communication Protocols (Same JSON)
+            </div>
+            <button type="button" onclick="closeProtocolSwitchPopover()" style="background:none; border:none; color:#94a3b8; font-size:1rem; cursor:pointer; line-height:1;">&times;</button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(16,185,129,0.08); border:1px solid rgba(52,211,153,0.3); border-radius:8px; padding:7px 9px;">
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; color:#34d399;">1. MQTT (Primary • Always-On)</div>
+                <div id="popMqttMeta" style="font-size:0.62rem; color:#94a3b8;">Always connected • Retained state</div>
+              </div>
+              <button type="button" id="btnPopUseMqtt" class="btn-ctrl btn-success compact" style="font-size:0.64rem; padding:3px 8px;" onclick="setDashboardProtocolMode('MQTT')">Active</button>
+            </div>
+
+            <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:8px; padding:7px 9px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <div>
+                  <div style="font-size:0.72rem; font-weight:800; color:#38bdf8;">2. WebSocket (2nd Protocol)</div>
+                  <div id="popWsMeta" style="font-size:0.62rem; color:#94a3b8;">Disconnected</div>
+                </div>
+                <button type="button" id="btnPopUseWs" class="btn-ctrl btn-outline compact" style="font-size:0.64rem; padding:3px 8px;" onclick="setDashboardProtocolMode('WEBSOCKET')">Use WS</button>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <input type="text" id="popWsUrlInput" class="form-control compact" placeholder="wss://iot-server/socket/websocket?vsn=2.0.0" style="font-size:0.68rem; flex:1;">
+                <button type="button" id="btnPopWsConnect" class="btn-ctrl btn-primary compact" style="font-size:0.64rem; padding:4px 8px;" onclick="connectWebSocketFromPopover()">Connect</button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(148,163,184,0.07); border:1px dashed rgba(148,163,184,0.28); border-radius:8px; padding:6px 9px;">
+              <div style="font-size:0.66rem; color:#cbd5e1;"><strong>3. Protocol #3</strong> &amp; <strong>4. Protocol #4</strong></div>
+              <span class="badge-mini unk" style="font-size:0.58rem;">2 PLANNED SLOTS</span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" id="btnPopUseAuto" class="btn-ctrl btn-outline compact" style="flex:1; font-size:0.64rem;" onclick="setDashboardProtocolMode('AUTO')">Auto Failover (MQTT ↔ WS)</button>
+            <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.64rem;" onclick="syncProtocolPriorityToDevice()" title="Push protocol priority &amp; WS settings to target Android device"><i class="bi bi-cloud-upload"></i> Sync Device</button>
+            <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.64rem;" onclick="pingAllTransports()" title="Test active protocols"><i class="bi bi-activity"></i> Ping</button>
+          </div>
+        </div>
       </div>
 
       <!-- Quick On-Demand Data Request / Poll Button -->
@@ -4533,6 +4726,15 @@
               <button type="button" class="spa-mode-btn" id="btnTopUiNormal" onclick="setDeviceUserUiRole(false)"><i class="bi bi-person-fill"></i> Normal User</button>
               <button type="button" class="spa-mode-btn" id="btnTopUiAdvanced" onclick="setDeviceUserUiRole(true)"><i class="bi bi-layout-wtf"></i> Advanced User (5-Tab)</button>
             </div>
+            <div class="spa-mode-pills" id="spaRbacRoleBar" title="Switch SIM Tool RBAC Workspace (Company Admin / Manager / Coordinator / Host Device)">
+              <button type="button" class="spa-mode-btn active-common" id="btnRbacRoleAdmin" onclick="setDashboardRbacRole('COMPANY_ADMIN', true)">Admin</button>
+              <button type="button" class="spa-mode-btn" id="btnRbacRoleManager" onclick="setDashboardRbacRole('MANAGER', true)">Manager</button>
+              <button type="button" class="spa-mode-btn" id="btnRbacRoleCoord" onclick="setDashboardRbacRole('COORDINATOR', true)">Coordinator</button>
+              <button type="button" class="spa-mode-btn" id="btnRbacRoleHost" onclick="setDashboardRbacRole('CLIENT_DEVICE_HOST', true)">Host Device</button>
+            </div>
+            <button type="button" class="btn-ctrl btn-outline compact" id="btnToggleRbacWorkspace" onclick="toggleRbacWorkspaceCard()" style="font-size:0.65rem;" title="Open Role Workspace, Manage Host &amp; Host Device Settings">
+              <i class="bi bi-person-badge"></i> RBAC &amp; Host
+            </button>
             <button type="button" class="btn-ctrl btn-outline compact" id="btnToggleStrictCapFilter" onclick="toggleStrictCapabilityFilter()" style="font-size:0.65rem;" title="Automatically hide controls unsupported by selected device tier">
               <i class="bi bi-funnel-fill"></i> Mode Filter: ON
             </button>
@@ -4563,6 +4765,105 @@
           <button type="button" class="btn-ctrl btn-outline compact" id="btnScopeToggleRight" onclick="toggleRightSidebar()">
             <i class="bi bi-sliders"></i> Device Panel
           </button>
+        </div>
+      </div>
+
+      <!-- Multi-Role RBAC Dashboard, Manage Host & Host Device Settings Panel -->
+      <div id="rbacRoleWorkspaceCard" style="display:none; background:#070d14; border:1px solid rgba(56,189,248,0.42); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.18); padding-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge-mini info" id="rbacWorkspaceBadge">COMPANY_ADMIN (Rank 60)</span>
+            <span class="badge-mini success" id="rbacActiveGroupScopeBadge" title="Active Role Fleet Group Scope">Scope: * (All Groups)</span>
+            <strong id="rbacWorkspaceTitle" style="color:#f8fafc; font-size:0.82rem;">Company Admin Executive RBAC &amp; Host Console</strong>
+            <span id="rbacWorkspaceSummary" style="color:#94a3b8; font-size:0.7rem;">Full Org Policy, Team Principals, Manage Host &amp; Transport Controls</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="inpRbacActiveScopeGroups" class="form-control compact" style="width:155px; font-size:0.68rem;" value="*" placeholder="Group Scope (* or comma list)" title="Comma-separated fleet groups for scoped MANAGER / COORDINATOR preview" onchange="setRbacAllowedGroups(this.value)">
+            <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleRbacWorkspaceCard(false)">Hide Panel</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
+          <!-- A. Manage Host Panel (COMPANY_ADMIN + Scoped MANAGER) -->
+          <div id="rbacManageHostPanel" style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.28); border-radius:10px; padding:10px;">
+            <div style="font-size:0.75rem; font-weight:800; color:#38bdf8; margin-bottom:6px;"><i class="bi bi-phone-vibrate"></i> Manage Host &amp; Device Allowlist</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+              <input type="text" id="inpRbacHostUsername" class="form-control compact" placeholder="Host Username (e.g. driver_1)">
+              <input type="number" id="inpRbacHostUserId" class="form-control compact" placeholder="Host User ID (opt)">
+              <input type="password" id="inpRbacHostPin" class="form-control compact" placeholder="Host Local PIN (Admin only)">
+              <input type="text" id="inpRbacHostCustodian" class="form-control compact" placeholder="Custodian Display Tag">
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.68rem; color:#cbd5e1; margin-bottom:8px;">
+              <label><input type="checkbox" id="chkRbacHostLocked" checked> Enforce Host Lock</label>
+              <label><input type="checkbox" id="chkRbacAllowInterval"> Allow Interval</label>
+              <label><input type="checkbox" id="chkRbacAllowWsUrl"> Allow WS URL</label>
+              <label><input type="checkbox" id="chkRbacAllowDiag" checked> Allow Diag</label>
+              <label><input type="checkbox" id="chkRbacAllowUnenroll" checked> Allow Request</label>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" id="btnRbacAssignHost" class="btn-ctrl btn-primary compact" onclick="dispatchAssignHostFromUi()">Assign Host</button>
+              <button type="button" id="btnRbacUpdateHostPolicy" class="btn-ctrl btn-secondary compact" onclick="dispatchUpdateHostPolicyFromUi()">Push Host Policy</button>
+              <button type="button" id="btnRbacGetHostProfile" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('GET_HOST_PROFILE', {})">Refresh Host</button>
+              <button type="button" id="btnRbacRevokeHost" class="btn-ctrl btn-danger compact" onclick="dispatchRevokeHostFromUi()">Revoke Host</button>
+            </div>
+          </div>
+
+          <!-- B. Team Principals & PIN Manager (COMPANY_ADMIN Only) -->
+          <div id="rbacTeamPrincipalsPanel" style="background:rgba(15,23,42,0.85); border:1px solid rgba(52,211,153,0.28); border-radius:10px; padding:10px;">
+            <div style="font-size:0.75rem; font-weight:800; color:#34d399; margin-bottom:6px;"><i class="bi bi-people-fill"></i> Team Principals &amp; Local PIN Reset</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+              <input type="text" id="inpRbacPrinActorId" class="form-control compact" placeholder="Actor ID (e.g. mgr_north)">
+              <select id="selRbacPrinRole" class="form-control compact">
+                <option value="MANAGER">MANAGER (Rank 40)</option>
+                <option value="COORDINATOR">COORDINATOR (Rank 20)</option>
+                <option value="CLIENT_DEVICE_HOST">CLIENT_DEVICE_HOST (Rank 10)</option>
+                <option value="COMPANY_ADMIN">COMPANY_ADMIN (Rank 60)</option>
+              </select>
+              <input type="text" id="inpRbacPrinGroups" class="form-control compact" placeholder="Allowed Groups (*)">
+              <input type="password" id="inpRbacPrinPin" class="form-control compact" placeholder="Local PIN (4-8 digits)">
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" id="btnRbacUpsertPrincipal" class="btn-ctrl btn-success compact" onclick="dispatchUpsertPrincipalFromUi()">Save Principal</button>
+              <button type="button" id="btnRbacResetPrinPin" class="btn-ctrl btn-warning compact" onclick="dispatchResetPrincipalPinFromUi()">Reset PIN</button>
+            </div>
+          </div>
+
+          <!-- C. Dual-Control Approvals Inbox (COMPANY_ADMIN & MANAGER) -->
+          <div id="rbacApprovalsPanel" style="background:rgba(15,23,42,0.85); border:1px solid rgba(251,191,36,0.28); border-radius:10px; padding:10px;">
+            <div style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-bottom:6px;"><i class="bi bi-check2-square"></i> Dual-Control Approval Resolver</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+              <input type="text" id="inpRbacApprTicketId" class="form-control compact" placeholder="Ticket ID (e.g. hst_123)">
+              <select id="selRbacApprDecision" class="form-control compact">
+                <option value="APPROVED">APPROVED</option>
+                <option value="REJECTED">REJECTED</option>
+              </select>
+            </div>
+            <button type="button" id="btnRbacResolveAppr" class="btn-ctrl btn-warning compact" onclick="dispatchResolveApprovalFromUi()">Resolve Ticket</button>
+          </div>
+
+          <!-- D. Coordinator Dispatch & Escalation Desk (COORDINATOR) -->
+          <div id="rbacCoordinatorPanel" style="display:none; background:rgba(15,23,42,0.85); border:1px solid rgba(167,139,250,0.3); border-radius:10px; padding:10px;">
+            <div style="font-size:0.75rem; font-weight:800; color:#a78bfa; margin-bottom:6px;"><i class="bi bi-send-check"></i> Coordinator Escalation &amp; Safe Dispatch</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+              <input type="text" id="inpRbacEscAction" class="form-control compact" placeholder="Target Action (e.g. WIPE)" value="WIPE">
+              <input type="text" id="inpRbacEscReason" class="form-control compact" placeholder="Reason for Manager Review">
+            </div>
+            <button type="button" id="btnRbacRequestAppr" class="btn-ctrl btn-secondary compact" onclick="dispatchCoordinatorRequestFromUi()">Submit Approval Request</button>
+          </div>
+
+          <!-- E. Host Device Settings Self-Portal (CLIENT_DEVICE_HOST) -->
+          <div id="rbacHostPortalPanel" style="display:none; background:rgba(15,23,42,0.85); border:1px solid rgba(251,191,36,0.38); border-radius:10px; padding:10px;">
+            <div style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-bottom:6px;"><i class="bi bi-gear-fill"></i> Host Device Settings (Self-Portal)</div>
+            <div id="rbacHostPortalLockBanner" style="font-size:0.68rem; color:#94a3b8; margin-bottom:6px;">Admin Policy Lock: ACTIVE (Request Approval below to change locked items)</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+              <input type="number" id="inpRbacHostSelfInterval" class="form-control compact" placeholder="Interval (s)" disabled>
+              <input type="text" id="inpRbacHostSelfWsUrl" class="form-control compact" placeholder="Phoenix WS URL (Locked)" disabled>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" id="inpRbacHostReqReason" class="form-control compact" placeholder="Request Approval / Service Stop Reason" style="flex:1;">
+              <button type="button" id="btnRbacSubmitHostReq" class="btn-ctrl btn-warning compact" onclick="dispatchHostApprovalReqFromUi()">Request Approval</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -5929,6 +6230,30 @@
               <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Active Data Topic</label>
               <input type="text" id="inpAppCfgTopic" class="form-control compact" readonly style="opacity:0.75; font-family:monospace; font-size:0.66rem;" placeholder="user/gps/ID/data">
             </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">2nd Protocol: WebSocket Enabled</label>
+              <select id="selAppCfgWsEnabled" class="form-control compact" onchange="markAppCfgDirty(this.id)">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled (2nd Protocol)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Phoenix WS Server URL (wss:// / ws://)</label>
+              <input type="text" id="inpAppCfgWsUrl" class="form-control compact" placeholder="wss://iot-server/socket/websocket?vsn=2.0.0" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">WebSocket Role</label>
+              <select id="selAppCfgWsMode" class="form-control compact" onchange="markAppCfgDirty(this.id)">
+                <option value="PHOENIX_CLIENT" selected>Phoenix Channels V2 Client (Mobile -&gt; Server)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Device Preferred Protocol</label>
+              <select id="selAppCfgPreferredProto" class="form-control compact" onchange="markAppCfgDirty(this.id)">
+                <option value="MQTT">1. MQTT (Primary Always-On)</option>
+                <option value="WEBSOCKET">2. WebSocket (2nd Protocol)</option>
+              </select>
+            </div>
           </div>
 
           <!-- Group 4: MCU UART, Audio Modem & mDNS Defaults -->
@@ -7038,7 +7363,7 @@
                 <button type="button" class="btn-ctrl btn-outline compact" style="flex:1; font-size:0.66rem;" onclick="fillGfCoordsFromDevice()">
                   <i class="bi bi-geo-alt-fill"></i> Use Device GPS
                 </button>
-                <button type="button" class="btn-ctrl btn-outline compact" style="flex:1; font-size:0.66rem;" onclick="startGeofenceMapPicker()">
+                <button type="button" class="btn-ctrl btn-outline compact" id="btnGfPickOnMap" style="flex:1; font-size:0.66rem;" onclick="startGeofenceMapPicker()">
                   <i class="bi bi-pin-map-fill"></i> Pick on Map
                 </button>
               </div>
@@ -7123,7 +7448,7 @@
                 </label>
               </div>
 
-              <button type="button" class="btn-ctrl btn-warning" style="width:100%;" onclick="applyGeofencePolicyCommand()">
+              <button type="button" class="btn-ctrl btn-warning" id="btnSaveGfPolicy" style="width:100%;" onclick="applyGeofencePolicyCommand()">
                 <i class="bi bi-check2-circle"></i> Apply Notification &amp; Auto-Action Policy
               </button>
             </div>
@@ -7136,7 +7461,7 @@
             <div style="font-size:0.84rem; font-weight:800; color:#fff;">
               <i class="bi bi-list-check" style="color:#38bdf8;"></i> Configured Safe Working Zones (<span id="lblGfZonesCount">0</span>)
             </div>
-            <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="clearAllGeofenceZonesCommand()">
+            <button type="button" class="btn-ctrl btn-danger-outline compact" id="btnClearAllGeofenceZones" onclick="clearAllGeofenceZonesCommand()">
               <i class="bi bi-trash3"></i> Clear All Zones
             </button>
           </div>
@@ -7174,7 +7499,7 @@
               <button type="button" class="btn-ctrl btn-primary compact" onclick="fetchGeofenceEventsFromDevice()">
                 <i class="bi bi-arrow-repeat"></i> Fetch Events
               </button>
-              <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="clearGeofenceEventsFromDevice()">
+              <button type="button" class="btn-ctrl btn-danger-outline compact" id="btnClearGeofenceEvents" onclick="clearGeofenceEventsFromDevice()">
                 <i class="bi bi-trash3"></i> Clear
               </button>
             </div>
@@ -8465,8 +8790,9 @@
       <div class="fleet-map-container">
 
         <!-- Left / Center: Interactive Map -->
-        <div class="map-stage-wrapper">
+        <div class="map-stage-wrapper" id="mapStageWrapper">
           <div id="liveFullMap"></div>
+          <canvas id="offlineVectorWaveCanvas" aria-label="Offline Vector Map Wave Canvas"></canvas>
 
           <div id="mapGeofencePickBanner" style="display:none; position:absolute; top:56px; left:50%; transform:translateX(-50%); z-index:1100; background:rgba(16,185,129,0.95); color:#06281e; font-weight:800; font-size:0.75rem; padding:6px 14px; border-radius:999px; box-shadow:0 4px 16px rgba(0,0,0,0.45); align-items:center; gap:8px;">
             <span>📍 Click anywhere on map to set Safe Working Zone center</span>
@@ -8478,6 +8804,14 @@
             <!-- Full Screen Map Button -->
             <button class="map-tool-btn" id="btnMapFullscreen" onclick="toggleMapFullscreen()" title="Full Screen Map Mode to view all devices">
               <i class="bi bi-arrows-fullscreen" id="iconFullscreen"></i> <span class="btn-label" id="lblFullscreen">Full Screen</span>
+            </button>
+            <!-- Map Wave Sweep Button -->
+            <button class="map-tool-btn active" id="btnMapWaveSweep" onclick="toggleMapWaveSweep()" title="Toggle Live Map Wave Sonar Sweep &amp; Breach Ripples">
+              <i class="bi bi-broadcast"></i> <span class="btn-label" id="lblMapWaveSweep">Wave: ON</span>
+            </button>
+            <!-- Offline / Vector Wave Canvas Toggle -->
+            <button class="map-tool-btn" id="btnMapVectorWave" onclick="toggleOfflineVectorWaveMode()" title="Toggle Built-in Offline Radar Wave Vector Map (Zero External Tiles)">
+              <i class="bi bi-radar"></i> <span class="btn-label" id="lblMapVectorWave">Radar</span>
             </button>
 
             <!-- Show All Devices -->
@@ -8541,7 +8875,7 @@
             </div>
 
             <!-- Purge Offline Devices Button -->
-            <button class="map-tool-btn btn-danger-soft" onclick="purgeAllOfflineDevices()" title="Delete all offline devices and remove their retained messages from MQTT server">
+            <button class="map-tool-btn btn-danger-soft" id="btnMapPurgeOffline" onclick="purgeAllOfflineDevices()" title="Delete all offline devices and remove their retained messages from MQTT server">
               <i class="bi bi-trash"></i> <span class="btn-label">Purge Offline</span>
             </button>
 
@@ -8586,6 +8920,45 @@
               <div id="fullMapTime" style="font-weight:700; color:#e2e8f0; font-size:0.81rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">--:--:--</div>
               <div id="fullMapCursorMeta" style="font-size:0.65rem; color:#94a3b8; font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Zoom: --</div>
             </div>
+          </div>
+
+          <!-- Full-Screen Map Floating RBAC Quick Command HUD -->
+          <div id="fullscreenMapControlHud" aria-label="Full-Screen RBAC Map Controls">
+            <span class="fs-hud-chip" id="fsHudRoleBadge">COMPANY_ADMIN • Scope: *</span>
+            <span class="fs-hud-chip" id="fsHudTargetLabel" style="background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.38); color:#6ee7b7;">Target: --</span>
+            <button type="button" class="fs-hud-btn active" id="fsHudWaveBtn" onclick="toggleMapWaveSweep()">
+              <i class="bi bi-broadcast"></i> <span id="fsHudWaveLbl">Wave: ON</span>
+            </button>
+            <button type="button" class="fs-hud-btn" id="fsHudRadarBtn" onclick="toggleOfflineVectorWaveMode()">
+              <i class="bi bi-radar"></i> <span>Radar</span>
+            </button>
+            <button type="button" class="fs-hud-btn" id="fsHudPingBtn" onclick="forceFixCommand()">
+              <i class="bi bi-crosshair"></i> <span>Ping Fix</span>
+            </button>
+            <button type="button" class="fs-hud-btn warn" id="fsHudSirenBtn" onclick="dispatchTargetOrGroupCommand('SIREN', { durationSec: 15 })">
+              <i class="bi bi-volume-up-fill"></i> <span>Siren</span>
+            </button>
+            <button type="button" class="fs-hud-btn warn" id="fsHudLostBtn" onclick="dispatchTargetOrGroupCommand('LOST_MODE', { enabled: true })">
+              <i class="bi bi-shield-exclamation"></i> <span>Lost Mode</span>
+            </button>
+            <button type="button" class="fs-hud-btn" id="fsHudGeofenceBtn" onclick="exitFullscreenToRoute('geofence')">
+              <i class="bi bi-bounding-box-circles"></i> <span>Safe Zones</span>
+            </button>
+            <button type="button" class="fs-hud-btn" id="fsHudRestoreBtn" onclick="dispatchTargetOrGroupCommand('RESTORE_NORMAL', {})">
+              <i class="bi bi-shield-check"></i> <span>Restore</span>
+            </button>
+            <button type="button" class="fs-hud-btn" id="fsHudHostPolicyBtn" onclick="exitFullscreenToRbacWorkspace()">
+              <i class="bi bi-phone-vibrate"></i> <span>Manage Host</span>
+            </button>
+            <button type="button" class="fs-hud-btn danger" id="fsHudRebootBtn" onclick="if (confirm('Reboot scoped target device now?')) dispatchTargetOrGroupCommand('REBOOT_DEVICE', {})">
+              <i class="bi bi-arrow-clockwise"></i> <span>Reboot</span>
+            </button>
+            <button type="button" class="fs-hud-btn danger" id="fsHudWipeBtn" onclick="if (confirm('CRITICAL: Confirm Remote Wipe?')) dispatchTargetOrGroupCommand('WIPE', {})">
+              <i class="bi bi-exclamation-octagon-fill"></i> <span>Wipe</span>
+            </button>
+            <button type="button" class="fs-hud-btn" id="fsHudExitBtn" onclick="toggleMapFullscreen(false)">
+              <i class="bi bi-fullscreen-exit"></i> <span>Exit</span>
+            </button>
           </div>
         </div>
 
@@ -8772,6 +9145,22 @@
         <!-- TAB 1: DUAL CHANNEL TELEMETRY (LIVE STREAM vs DATA ON REQUEST) -->
         <div id="rightPaneTelemetry" style="display:flex; flex-direction:column; gap:10px;">
           <!-- Saved Device History Quick Preview (IndexedDB) -->
+          <!-- Communication Protocol Switcher (Right Quick Controls) -->
+          <div class="telemetry-channel-card" id="rightTransportSwitchCard" style="border-top:2px solid #22c55e;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="font-size:0.72rem; font-weight:800; color:#34d399; display:flex; align-items:center; gap:5px;">
+                <i class="bi bi-arrow-left-right"></i> Protocol Switch (Same JSON)
+              </span>
+              <span class="badge-mini success" id="rightActiveProtoBadge">1. MQTT</span>
+            </div>
+            <div style="font-size:0.62rem; color:#94a3b8;" id="rightProtoSlotSummary">1. MQTT: Always-On | 2. WS: Standby | 3-4: Planned</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;">
+              <button type="button" class="spa-mode-btn" id="btnSideProtoMqtt" onclick="setDashboardProtocolMode('MQTT')" style="font-size:0.64rem;">1. MQTT</button>
+              <button type="button" class="spa-mode-btn" id="btnSideProtoWs" onclick="setDashboardProtocolMode('WEBSOCKET')" style="font-size:0.64rem;">2. WS</button>
+              <button type="button" class="spa-mode-btn" id="btnSideProtoAuto" onclick="setDashboardProtocolMode('AUTO')" style="font-size:0.64rem;">Auto</button>
+            </div>
+          </div>
+
           <div class="telemetry-channel-card" id="rightTelemetryHistoryCard" style="border-top:2px solid #38bdf8;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
               <span style="font-size:0.72rem; font-weight:800; color:#38bdf8; display:flex; align-items:center; gap:5px;">
@@ -9546,6 +9935,35 @@
           <i class="bi bi-info-circle"></i> Web browsers connect via WebSockets (<strong>8084 WSS</strong> / <strong>8083 WS</strong>). The Android app connects via TCP (<strong>1883</strong>) or SSL (<strong>8883</strong>).
         </div>
 
+        <!-- 3B. 2nd Communication Protocol (WebSocket) & Planned Slots #3/#4 -->
+        <div class="settings-section-title"><i class="bi bi-arrow-left-right"></i> 2nd Protocol (WebSocket) &amp; Protocol Switch</div>
+        <div class="card-panel" style="padding:12px; background:#070b0e; margin-bottom:12px; border:1px solid rgba(56,189,248,0.28); border-radius:10px;">
+          <div style="font-size:0.7rem; color:#94a3b8; margin-bottom:8px;">
+            <strong>1. MQTT</strong> stays Primary &amp; Always-On. <strong>2. WebSocket</strong> provides direct/relay WS control using the same JSON payloads. Slots <strong>#3</strong> &amp; <strong>#4</strong> are reserved for planned future protocols.
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Active Dashboard Protocol</label>
+              <select id="cfgActiveProtocol" class="form-control">
+                <option value="MQTT" selected>1. MQTT (Primary - Always On)</option>
+                <option value="WEBSOCKET">2. WebSocket (2nd Protocol)</option>
+                <option value="AUTO">Auto Failover (MQTT ↔ WebSocket)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Enable Dashboard WebSocket</label>
+              <select id="cfgWsEnabled" class="form-control">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled (2nd Protocol)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label class="form-label">Phoenix WebSocket URL (wss:// or ws://)</label>
+            <input type="text" id="cfgWsUrl" class="form-control" value="" placeholder="wss://iot-server/socket/websocket?vsn=2.0.0">
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label">Locked User Topic Pattern</label>
           <input type="text" id="cfgTopic" class="form-control" value="{username}/gps/{deviceId}/data" readonly style="opacity:0.8; font-family:monospace;">
@@ -9759,13 +10177,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.7.0)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.8.0)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.7.0.apk" target="_blank" download="simtool_5.7.0.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.7.0.apk (v5.7.0 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.8.0.apk" target="_blank" download="simtool_5.8.0.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.8.0.apk (v5.8.0 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -9776,11 +10194,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.7.0.zip" target="_blank" download="simtool_magisk_privapp_5.7.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.7.0.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.8.0.zip" target="_blank" download="simtool_magisk_privapp_5.8.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.8.0.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.7.0.zip" target="_blank" download="simtool_magisk_uninstall_5.7.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.7.0.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.8.0.zip" target="_blank" download="simtool_magisk_uninstall_5.8.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.8.0.zip
             </a>
           </div>
         </div>
@@ -9819,7 +10237,11 @@
     reconnectInterval: 15,
     retain: true,
     liveCommsToastEnabled: false,
-    liveDeviceNotifToastEnabled: false
+    liveDeviceNotifToastEnabled: false,
+    wsEnabled: false,
+    wsUrl: '',
+    activeProtocol: 'MQTT',
+    wsAutoFailover: true
   };
 
   // Real-Time All-Apps Device Notification State (declared early to prevent any TDZ)
@@ -10779,6 +11201,9 @@
       try { mqttWsClient.end(true); } catch(e) {}
       mqttWsClient = null;
     }
+    if (typeof disconnectDashboardWebSocket === 'function') {
+      disconnectDashboardWebSocket();
+    }
 
     resetUserScopedDashboardState();
     syncUserNamespaceUi();
@@ -10901,6 +11326,9 @@
     logTerminal('sys', `[USER SESSION] Signed in as '${u}' | Topic Prefix: ${u}/gps/#`);
 
     initMqttWebSocket(pt);
+    if (config.wsEnabled && config.wsUrl && typeof initDashboardWebSocket === 'function') {
+      initDashboardWebSocket();
+    }
   }
 
   const LAUNCHER_PRESETS = [
@@ -11122,9 +11550,28 @@
     if (document.getElementById('cfgPin')) document.getElementById('cfgPin').value = config.settingsPin || '15263748';
     config.liveCommsToastEnabled = (config.liveCommsToastEnabled === true);
     config.liveDeviceNotifToastEnabled = (config.liveDeviceNotifToastEnabled === true);
+    if (!config.activeProtocol || (config.activeProtocol !== 'MQTT' && config.activeProtocol !== 'WEBSOCKET' && config.activeProtocol !== 'AUTO')) {
+      config.activeProtocol = 'MQTT';
+    }
+    config.wsEnabled = (config.wsEnabled === true);
+    config.wsUrl = String(config.wsUrl || '').trim();
+    if (typeof config.wsAutoFailover !== 'boolean') config.wsAutoFailover = true;
+    syncTransportConfigModalFields();
     syncLiveCommsToastSettingUi();
     syncLiveDeviceNotifToastSettingUi();
     syncUserNamespaceUi();
+    if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+  }
+
+  function syncTransportConfigModalFields() {
+    const selProto = document.getElementById('cfgActiveProtocol');
+    if (selProto) selProto.value = config.activeProtocol || 'MQTT';
+    const selWsEn = document.getElementById('cfgWsEnabled');
+    if (selWsEn) selWsEn.value = config.wsEnabled ? 'true' : 'false';
+    const inpWs = document.getElementById('cfgWsUrl');
+    if (inpWs) inpWs.value = config.wsUrl || '';
+    const popWs = document.getElementById('popWsUrlInput');
+    if (popWs && document.activeElement !== popWs) popWs.value = config.wsUrl || '';
   }
 
   function applyAppName(name) {
@@ -11184,9 +11631,23 @@
     if (chkLiveDevNotifToast) {
       config.liveDeviceNotifToastEnabled = !!chkLiveDevNotifToast.checked;
     }
+    const selProto = document.getElementById('cfgActiveProtocol');
+    if (selProto) {
+      const val = String(selProto.value || 'MQTT').toUpperCase();
+      config.activeProtocol = (val === 'WEBSOCKET' || val === 'AUTO') ? val : 'MQTT';
+    }
+    const selWsEn = document.getElementById('cfgWsEnabled');
+    if (selWsEn) {
+      config.wsEnabled = (selWsEn.value === 'true');
+    }
+    const inpWsUrl = document.getElementById('cfgWsUrl');
+    if (inpWsUrl) {
+      config.wsUrl = String(inpWsUrl.value || '').trim();
+    }
     if (!config.liveCommsToastEnabled && !config.liveDeviceNotifToastEnabled) {
       clearLiveCommsToasts();
     }
+    syncTransportConfigModalFields();
     syncLiveCommsToastSettingUi();
     syncLiveDeviceNotifToastSettingUi();
 
@@ -11219,6 +11680,14 @@
       initMqttWebSocket(config.port);
     } else if (currentTargetImei) {
       publishRemoteCommand('SET_RECONNECT_INTERVAL', { seconds: config.reconnectInterval });
+    }
+    if (config.wsEnabled && config.wsUrl && typeof initDashboardWebSocket === 'function') {
+      initDashboardWebSocket();
+    } else if (typeof disconnectDashboardWebSocket === 'function') {
+      disconnectDashboardWebSocket();
+    }
+    if (typeof updateProtocolSwitchUi === 'function') {
+      updateProtocolSwitchUi();
     }
 
     if (window.AndroidNative && window.AndroidNative.syncCredentials) {
@@ -11887,15 +12356,21 @@
   }
 
   function purgeAllOfflineDevices() {
+    if (!canRbacCapability('purge_offline')) {
+      logTerminal('err', `[RBAC] Offline purge blocked for role ${activeDashboardRbacRole} (requires MANAGER or COMPANY_ADMIN).`);
+      alert(`Permission denied: Offline device purge requires MANAGER or COMPANY_ADMIN role (current: ${activeDashboardRbacRole}).`);
+      return;
+    }
     const offlineDevs = [];
     for (const id in devicesFleet) {
+      if (!isDeviceInActiveRbacGroupScope(devicesFleet[id])) continue;
       if (!isDeviceOnline(devicesFleet[id])) {
         offlineDevs.push(id);
       }
     }
 
     if (offlineDevs.length === 0) {
-      alert('No offline devices detected. All registered devices are currently active online!');
+      alert('No offline devices detected in your active group scope. All scoped devices are currently active online!');
       return;
     }
 
@@ -11912,6 +12387,10 @@
 
   function deleteDeviceAndClearMqttRetain(devId) {
     if (!devId) return;
+    if (!canRbacCapability('purge_offline')) {
+      logTerminal('err', `[RBAC] Delete device blocked for role ${activeDashboardRbacRole}.`);
+      return;
+    }
 
     // 1. Purge MQTT retained messages strictly inside the authenticated user's namespace
     if (mqttWsClient && mqttWsClient.connected && isUserAuthenticated()) {
@@ -11985,51 +12464,439 @@
     fitMapToAllDevices();
   }
 
-  function toggleMapFullscreen() {
-    const wrapper = document.querySelector('.map-stage-wrapper');
+  // ==========================================
+  // 8B. MAP WAVE ENGINE & OFFLINE VECTOR RADAR CANVAS
+  // ==========================================
+  let mapWaveEnabled = true;
+  let offlineVectorWaveActive = false;
+  let offlineVectorWaveTimer = null;
+  let offlineVectorWaveSweepDeg = 0;
+  let offlineVectorWaveHitTargets = [];
+
+  function resolveDeviceWaveState(dev) {
+    if (!dev || typeof dev !== 'object') return 'offline';
+    const gf = (dev.geofence && typeof dev.geofence === 'object') ? dev.geofence : {};
+    const gfStatus = String(dev.geofenceStatus || gf.status || gf.state || '').toUpperCase();
+    const isBreach = !!(
+      dev.isLostMode ||
+      dev.lostMode ||
+      dev.alarmActive ||
+      dev.sirenActive ||
+      dev.outOfZone ||
+      gf.outOfZone ||
+      gfStatus === 'OUT_OF_ZONE' ||
+      gfStatus === 'BREACH'
+    );
+    if (isBreach) return 'breach';
+    return (typeof isDeviceOnline === 'function' && isDeviceOnline(dev)) ? 'online' : 'offline';
+  }
+
+  function applyWaveToMarkerIconOptions(dev, icon) {
+    if (!icon || !icon.options || typeof icon.options.html !== 'string') return icon;
+    const waveState = resolveDeviceWaveState(dev);
+    let html = icon.options.html;
+    if (mapWaveEnabled) {
+      if (!html.includes('wave-ring-outer')) {
+        html = html.replace(
+          'exact-marker-root',
+          waveState === 'breach' ? 'exact-marker-root wave-breach' : 'exact-marker-root'
+        );
+        html = html.replace(
+          '<div class="exact-pulse-ring"></div>',
+          '<div class="exact-pulse-ring"></div><div class="wave-ring-outer"></div><div class="wave-ring-sweep"></div>'
+        );
+      } else if (waveState === 'breach' && !html.includes('wave-breach')) {
+        html = html.replace('exact-marker-root', 'exact-marker-root wave-breach');
+      }
+      html = html.replace(/\s*wave-disabled/g, '');
+    } else {
+      if (!html.includes('wave-disabled')) {
+        html = html.replace('exact-marker-root', 'exact-marker-root wave-disabled');
+      }
+    }
+    icon.options.html = html;
+    return icon;
+  }
+
+  function syncMapWaveButtonsUi() {
+    const btn = document.getElementById('btnMapWaveSweep');
+    const lbl = document.getElementById('lblMapWaveSweep');
+    if (btn) btn.classList.toggle('active', !!mapWaveEnabled);
+    if (lbl) lbl.textContent = mapWaveEnabled ? 'Wave: ON' : 'Wave: OFF';
+
+    const vBtn = document.getElementById('btnMapVectorWave');
+    const vLbl = document.getElementById('lblMapVectorWave');
+    if (vBtn) vBtn.classList.toggle('active', !!offlineVectorWaveActive);
+    if (vLbl) vLbl.textContent = offlineVectorWaveActive ? 'Radar: ON' : 'Radar';
+
+    if (typeof syncFullscreenMapHudRbac === 'function') syncFullscreenMapHudRbac();
+  }
+
+  function toggleMapWaveSweep(forceState) {
+    if (typeof canRbacCapability === 'function' && !canRbacCapability('wave_sweep')) {
+      logTerminal('err', `[RBAC] Map Wave controls require COORDINATOR (Rank 20+) or higher.`);
+      return;
+    }
+    mapWaveEnabled = (forceState !== undefined) ? !!forceState : !mapWaveEnabled;
+    syncMapWaveButtonsUi();
+    if (typeof updateAllFleetMarkers === 'function') updateAllFleetMarkers();
+    if (typeof renderGeofenceCirclesOnMap === 'function') renderGeofenceCirclesOnMap();
+    renderOfflineVectorWaveMap();
+    logTerminal('sys', `[MAP WAVE] Sonar & breach ripple waves -> ${mapWaveEnabled ? 'ENABLED' : 'DISABLED'}`);
+  }
+
+  function setOfflineVectorWaveMode(enabled, autoFallback) {
+    if (typeof canRbacCapability === 'function' && !canRbacCapability('map')) {
+      offlineVectorWaveActive = false;
+    } else {
+      offlineVectorWaveActive = !!enabled;
+    }
+    const wrapper = document.getElementById('mapStageWrapper') || document.querySelector('.map-stage-wrapper');
+    if (wrapper && wrapper.classList) {
+      wrapper.classList.toggle('offline-wave-mode', offlineVectorWaveActive);
+    }
+    if (offlineVectorWaveTimer) {
+      clearInterval(offlineVectorWaveTimer);
+      offlineVectorWaveTimer = null;
+    }
+    if (offlineVectorWaveActive && typeof setInterval === 'function') {
+      const canvas = document.getElementById('offlineVectorWaveCanvas');
+      if (canvas && !canvas.dataset.waveClickBound && typeof canvas.addEventListener === 'function') {
+        canvas.dataset.waveClickBound = '1';
+        canvas.addEventListener('click', (ev) => {
+          const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0 };
+          const cx = ev.clientX - rect.left;
+          const cy = ev.clientY - rect.top;
+          for (let i = 0; i < offlineVectorWaveHitTargets.length; i++) {
+            const t = offlineVectorWaveHitTargets[i];
+            const dist = Math.hypot(cx - t.x, cy - t.y);
+            if (dist <= (t.r + 12) && typeof selectDevice === 'function') {
+              selectDevice(t.devId, false);
+              renderOfflineVectorWaveMap();
+              break;
+            }
+          }
+        });
+      }
+      offlineVectorWaveTimer = setInterval(() => {
+        if (!offlineVectorWaveActive) return;
+        offlineVectorWaveSweepDeg = (offlineVectorWaveSweepDeg + 7) % 360;
+        renderOfflineVectorWaveMap();
+      }, 90);
+      if (autoFallback) {
+        logTerminal('sys', '[MAP WAVE] Offline Vector Radar Wave Canvas active (Zero external tiles required).');
+      }
+    }
+    syncMapWaveButtonsUi();
+    renderOfflineVectorWaveMap();
+  }
+
+  function toggleOfflineVectorWaveMode() {
+    setOfflineVectorWaveMode(!offlineVectorWaveActive, false);
+  }
+
+  function renderOfflineVectorWaveMap() {
+    if (!offlineVectorWaveActive) return;
+    const canvas = document.getElementById('offlineVectorWaveCanvas');
+    if (!canvas || typeof canvas.getContext !== 'function') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = Math.max(320, canvas.clientWidth || 720);
+    const h = Math.max(240, canvas.clientHeight || 420);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#07121b';
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const maxR = Math.max(80, Math.min(w, h) * 0.43);
+
+    // Polar radar grid + range rings
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75, 1].forEach(frac => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.moveTo(cx - maxR, cy);
+    ctx.lineTo(cx + maxR, cy);
+    ctx.moveTo(cx, cy - maxR);
+    ctx.lineTo(cx, cy + maxR);
+    ctx.stroke();
+
+    // Animated radar sweep sector when Wave sweep is enabled
+    if (mapWaveEnabled) {
+      const rad = (offlineVectorWaveSweepDeg * Math.PI) / 180;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, maxR, rad - 0.45, rad);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(rad) * maxR, cy + Math.sin(rad) * maxR);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Collect RBAC-scoped devices with finite GPS fixes
+    const scopedPoints = [];
+    for (const devId in devicesFleet) {
+      const d = devicesFleet[devId];
+      if (typeof isDeviceInActiveRbacGroupScope === 'function' && !isDeviceInActiveRbacGroupScope(d)) continue;
+      if (Number.isFinite(d.lat) && Number.isFinite(d.lon)) {
+        scopedPoints.push({ devId, dev: d, lat: d.lat, lon: d.lon });
+      }
+    }
+
+    offlineVectorWaveHitTargets = [];
+    if (scopedPoints.length === 0) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OFFLINE VECTOR RADAR WAVE — Waiting for scoped GPS telemetry...', cx, cy - 8);
+      ctx.font = '11px monospace';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`Role: ${activeDashboardRbacRole} | Scope: ${(activeRbacAllowedGroups || ['*']).join(', ')}`, cx, cy + 14);
+      return;
+    }
+
+    let minLat = scopedPoints[0].lat, maxLat = scopedPoints[0].lat;
+    let minLon = scopedPoints[0].lon, maxLon = scopedPoints[0].lon;
+    scopedPoints.forEach(pt => {
+      if (pt.lat < minLat) minLat = pt.lat;
+      if (pt.lat > maxLat) maxLat = pt.lat;
+      if (pt.lon < minLon) minLon = pt.lon;
+      if (pt.lon > maxLon) maxLon = pt.lon;
+    });
+    const spanLat = Math.max(0.004, (maxLat - minLat) * 1.45);
+    const spanLon = Math.max(0.004, (maxLon - minLon) * 1.45);
+    const midLat = (minLat + maxLat) / 2;
+    const midLon = (minLon + maxLon) / 2;
+    const projectPt = (lat, lon) => ({
+      x: cx + ((lon - midLon) / spanLon) * (w * 0.72),
+      y: cy - ((lat - midLat) / spanLat) * (h * 0.72)
+    });
+
+    const pulseT = (Date.now() % 2000) / 2000;
+    const breachT = (Date.now() % 950) / 950;
+
+    // Render target device geofence zones on vector canvas
+    const selDev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const zones = (selDev && selDev.geofence && Array.isArray(selDev.geofence.zones)) ? selDev.geofence.zones : [];
+    zones.forEach(z => {
+      if (!z || !Number.isFinite(Number(z.lat)) || !Number.isFinite(Number(z.lon))) return;
+      const gp = projectPt(Number(z.lat), Number(z.lon));
+      const baseR = Math.max(18, Math.min(70, (Number(z.radiusMeters || 200) / 111320) / spanLat * (h * 0.72)));
+      ctx.beginPath();
+      ctx.arc(gp.x, gp.y, baseR, 0, Math.PI * 2);
+      ctx.strokeStyle = z.enabled === false ? 'rgba(148,163,184,0.45)' : 'rgba(16,185,129,0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = z.enabled === false ? 'rgba(148,163,184,0.06)' : 'rgba(16,185,129,0.10)';
+      ctx.fill();
+      if (mapWaveEnabled && z.enabled !== false) {
+        ctx.beginPath();
+        ctx.arc(gp.x, gp.y, baseR + pulseT * 18, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - pulseT) * 0.55})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    });
+
+    // Render scoped devices with wave rings & selection rings
+    scopedPoints.forEach(pt => {
+      const p = projectPt(pt.lat, pt.lon);
+      const wState = resolveDeviceWaveState(pt.dev);
+      const isSelected = pt.devId === currentTargetImei;
+      const baseColor = wState === 'breach' ? '#f87171' : (wState === 'online' ? '#10b981' : '#64748b');
+
+      if (mapWaveEnabled) {
+        const t = wState === 'breach' ? breachT : pulseT;
+        const waveR = 10 + t * (wState === 'breach' ? 42 : 28);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, waveR, 0, Math.PI * 2);
+        ctx.strokeStyle = wState === 'breach'
+          ? `rgba(248, 113, 113, ${(1 - t) * 0.92})`
+          : (wState === 'online' ? `rgba(16, 185, 129, ${(1 - t) * 0.78})` : `rgba(148, 163, 184, ${(1 - t) * 0.45})`);
+        ctx.lineWidth = wState === 'breach' ? 2.4 : 1.6;
+        ctx.stroke();
+      }
+
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isSelected ? 7.5 : 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = baseColor;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      const label = (typeof getDeviceTagName === 'function' && getDeviceTagName(pt.devId))
+        ? `${getDeviceTagName(pt.devId)} (${pt.devId})`
+        : pt.devId;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isSelected ? '#7dd3fc' : '#e2e8f0';
+      ctx.fillText(label + (wState === 'breach' ? ' [ALERT]' : ''), p.x, p.y + 19);
+
+      offlineVectorWaveHitTargets.push({ devId: pt.devId, x: p.x, y: p.y, r: isSelected ? 10 : 8 });
+    });
+
+    // HUD Caption inside Offline Vector Canvas
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`VECTOR RADAR WAVE (${scopedPoints.length} scoped) | ${activeDashboardRbacRole} | Wave: ${mapWaveEnabled ? 'ON' : 'OFF'}`, 14, h - 14);
+  }
+
+  function syncFullscreenMapHudRbac() {
+    const hud = document.getElementById('fullscreenMapControlHud');
+    const roleBadge = document.getElementById('fsHudRoleBadge');
+    const targetLbl = document.getElementById('fsHudTargetLabel');
+    const waveBtn = document.getElementById('fsHudWaveBtn');
+    const waveLbl = document.getElementById('fsHudWaveLbl');
+    const radarBtn = document.getElementById('fsHudRadarBtn');
+    const rank = (typeof getRbacRolePolicy === 'function') ? getRbacRolePolicy().rank : 60;
+    const scopeStr = (rank >= 60 || !Array.isArray(activeRbacAllowedGroups) || activeRbacAllowedGroups.includes('*'))
+      ? '*' : activeRbacAllowedGroups.join(', ');
+
+    if (roleBadge) {
+      roleBadge.textContent = `${activeDashboardRbacRole} (R${rank}) • Scope: ${scopeStr}`;
+    }
+    if (targetLbl) {
+      const tag = currentTargetImei && typeof getDeviceTagName === 'function' ? getDeviceTagName(currentTargetImei) : '';
+      targetLbl.textContent = 'Target: ' + (currentTargetImei ? (tag ? `${tag} (${currentTargetImei})` : currentTargetImei) : '--');
+    }
+    if (waveBtn) waveBtn.classList.toggle('active', !!mapWaveEnabled);
+    if (waveLbl) waveLbl.textContent = mapWaveEnabled ? 'Wave: ON' : 'Wave: OFF';
+    if (radarBtn) radarBtn.classList.toggle('active', !!offlineVectorWaveActive);
+
+    const setVis = (id, vis) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = vis ? '' : 'none';
+    };
+    const canOp = (typeof canRbacCapability === 'function') ? canRbacCapability('map') : true;
+    const canMgr = rank >= 40;
+    const canAdmin = rank >= 60;
+
+    setVis('fsHudWaveBtn', canOp);
+    setVis('fsHudRadarBtn', canOp);
+    setVis('fsHudPingBtn', canOp);
+    setVis('fsHudSirenBtn', canOp);
+    setVis('fsHudLostBtn', canOp);
+    setVis('fsHudGeofenceBtn', canOp);
+    setVis('fsHudRestoreBtn', canMgr);
+    setVis('fsHudHostPolicyBtn', canMgr);
+    setVis('fsHudRebootBtn', canAdmin);
+    setVis('fsHudWipeBtn', canAdmin);
+    if (hud) hud.setAttribute('data-rbac-role', activeDashboardRbacRole);
+  }
+
+  function exitFullscreenToRoute(routeKey) {
+    toggleMapFullscreen(false);
+    if (typeof switchRailPage === 'function') switchRailPage(routeKey || 'map');
+  }
+
+  function exitFullscreenToRbacWorkspace() {
+    toggleMapFullscreen(false);
+    if (typeof toggleRbacWorkspaceCard === 'function') toggleRbacWorkspaceCard(true);
+  }
+
+  function isMapCurrentlyFullscreen() {
+    const wrapper = document.getElementById('mapStageWrapper') || document.querySelector('.map-stage-wrapper');
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || (wrapper && wrapper.classList.contains('pseudo-fullscreen-map')));
+  }
+
+  function toggleMapFullscreen(forceState) {
+    const wrapper = document.getElementById('mapStageWrapper') || document.querySelector('.map-stage-wrapper');
     if (!wrapper) return;
 
-    if (!document.fullscreenElement && !document.webkitFullscreenElement && !wrapper.classList.contains('pseudo-fullscreen-map')) {
-      if (wrapper.requestFullscreen) {
-        wrapper.requestFullscreen().catch(err => {
-          wrapper.classList.toggle('pseudo-fullscreen-map');
+    const currentlyFs = isMapCurrentlyFullscreen();
+    const wantFs = (typeof forceState === 'boolean') ? forceState : !currentlyFs;
+
+    if (wantFs && typeof canRbacCapability === 'function' && !canRbacCapability('fullscreen_map')) {
+      logTerminal('err', `[RBAC] Full-Screen Fleet Map requires COORDINATOR (Rank 20+) or higher.`);
+      return;
+    }
+
+    const inAndroidWebView = typeof window.SimToolAndroidBridge !== 'undefined' && window.SimToolAndroidBridge !== null;
+    if (wantFs) {
+      if (typeof switchRailPage === 'function' && activeRailPage !== 'map') {
+        switchRailPage('map', true);
+      }
+      if (!inAndroidWebView && wrapper.requestFullscreen) {
+        wrapper.requestFullscreen().catch(() => {
+          wrapper.classList.add('pseudo-fullscreen-map');
           handleFullscreenChange();
         });
-      } else if (wrapper.webkitRequestFullscreen) {
+      } else if (!inAndroidWebView && wrapper.webkitRequestFullscreen) {
         wrapper.webkitRequestFullscreen();
       } else {
-        wrapper.classList.toggle('pseudo-fullscreen-map');
+        wrapper.classList.add('pseudo-fullscreen-map');
         handleFullscreenChange();
       }
     } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(err => {
-          wrapper.classList.remove('pseudo-fullscreen-map');
-          handleFullscreenChange();
-        });
-      } else if (document.webkitExitFullscreen) {
+      wrapper.classList.remove('pseudo-fullscreen-map');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => handleFullscreenChange());
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
         document.webkitExitFullscreen();
       } else {
-        wrapper.classList.remove('pseudo-fullscreen-map');
         handleFullscreenChange();
       }
     }
   }
 
   function handleFullscreenChange() {
-    const wrapper = document.querySelector('.map-stage-wrapper');
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || (wrapper && wrapper.classList.contains('pseudo-fullscreen-map')));
+    const isFs = isMapCurrentlyFullscreen();
     const icon = document.getElementById('iconFullscreen');
     const lbl = document.getElementById('lblFullscreen');
     if (icon) icon.className = isFs ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
     if (lbl) lbl.textContent = isFs ? 'Exit Full Screen' : 'Full Screen';
+    syncFullscreenMapHudRbac();
+
+    if (window.SimToolAndroidBridge && typeof window.SimToolAndroidBridge.setFullscreenMap === 'function') {
+      try { window.SimToolAndroidBridge.setFullscreenMap(isFs); } catch (e) {}
+    }
+
     setTimeout(() => {
-      if (fullMap) {
+      if (fullMap && typeof fullMap.invalidateSize === 'function') {
         fullMap.invalidateSize();
-        if (isFs) fitMapToAllDevices();
+        if (isFs && typeof fitMapToAllDevices === 'function') fitMapToAllDevices();
       }
-    }, 250);
+      if (typeof renderOfflineVectorWaveMap === 'function') renderOfflineVectorWaveMap();
+    }, 220);
   }
+
+  window.exitAndroidFullscreenOrDashboard = function() {
+    if (isMapCurrentlyFullscreen()) {
+      toggleMapFullscreen(false);
+      return true;
+    }
+    if (window.SimToolAndroidBridge && typeof window.SimToolAndroidBridge.exitDashboard === 'function') {
+      window.SimToolAndroidBridge.exitDashboard();
+      return true;
+    }
+    return false;
+  };
 
   document.addEventListener('fullscreenchange', handleFullscreenChange);
   document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
@@ -12118,7 +12985,7 @@
     // Refresh previous marker icon if changed
     if (prevId && prevId !== devId && fleetMarkers[prevId]) {
       const isOnline = isDeviceOnline(devicesFleet[prevId]);
-      fleetMarkers[prevId].setIcon(getMarkerIcon(prevId, isOnline, false));
+      fleetMarkers[prevId].setIcon(applyWaveToMarkerIconOptions(devicesFleet[prevId], getMarkerIcon(prevId, isOnline, false)));
       fleetMarkers[prevId].setZIndexOffset(isOnline ? 200 : 50);
       if (fleetCircles[prevId]) {
         fleetCircles[prevId].setStyle({ color: isOnline ? '#10b981' : '#ef4444', fillColor: isOnline ? '#10b981' : '#ef4444' });
@@ -12129,7 +12996,7 @@
     // Update active marker icon
     if (fleetMarkers[devId]) {
       const isOnline = isDeviceOnline(devicesFleet[devId]);
-      fleetMarkers[devId].setIcon(getMarkerIcon(devId, isOnline, true));
+      fleetMarkers[devId].setIcon(applyWaveToMarkerIconOptions(devicesFleet[devId], getMarkerIcon(devId, isOnline, true)));
       fleetMarkers[devId].setZIndexOffset(1000);
       if (fleetCircles[devId]) {
         fleetCircles[devId].setStyle({ color: '#38bdf8', fillColor: '#38bdf8' });
@@ -13062,6 +13929,7 @@
     const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
     const keys = Object.keys(devicesFleet).filter(id => {
       const d = devicesFleet[id];
+      if (typeof isDeviceInActiveRbacGroupScope === 'function' && !isDeviceInActiveRbacGroupScope(d)) return false;
       const tagName = getDeviceTagName(id);
       const model = (d.diagnostics && d.diagnostics.deviceInfo && d.diagnostics.deviceInfo.model) ? d.diagnostics.deviceInfo.model : '';
       const ff = resolveDeviceFormFactor(d);
@@ -13107,7 +13975,9 @@
   }
 
   function updateFleetSummary() {
-    const keys = Object.keys(devicesFleet);
+    const keys = Object.keys(devicesFleet).filter(id => {
+      return typeof isDeviceInActiveRbacGroupScope !== 'function' || isDeviceInActiveRbacGroupScope(devicesFleet[id]);
+    });
     const total = keys.length;
     let onlineCount = 0;
     let dpcCount = 0;
@@ -13199,7 +14069,16 @@
           ? '<span class="badge-mini purple" style="font-size:0.55rem;">&#9889; FULL MODE</span>'
           : '<span class="badge-mini success" style="font-size:0.55rem;">&#128737; COMMON</span>');
       const pt = resolveDevicePrivilegeTier(d);
-      const modeBadge = appModePill + ' ' + pt.pillHtml;
+      const wsLiveNow = Boolean((d.transports && Array.isArray(d.transports.connectedProtocols) && d.transports.connectedProtocols.indexOf('WEBSOCKET') >= 0)
+        || (d.seenProtocols && d.seenProtocols.WEBSOCKET && (now - d.seenProtocols.WEBSOCKET) < 180000));
+      const mqttSeenNow = Boolean((d.transports && Array.isArray(d.transports.connectedProtocols) && d.transports.connectedProtocols.indexOf('MQTT') >= 0)
+        || (d.seenProtocols && d.seenProtocols.MQTT) || d.lastProtocol === 'MQTT' || !d.lastProtocol);
+      const protoBadge = wsLiveNow
+        ? (mqttSeenNow
+          ? '<span class="badge-mini info" style="font-size:0.53rem;" title="Reachable via #1 MQTT (Always-On) + #2 WebSocket">MQTT+WS</span>'
+          : '<span class="badge-mini info" style="font-size:0.53rem;" title="Active via #2 WebSocket">2.WS</span>')
+        : '<span class="badge-mini success" style="font-size:0.53rem;" title="Active via #1 MQTT Primary">1.MQTT</span>';
+      const modeBadge = appModePill + ' ' + pt.pillHtml + ' ' + protoBadge;
 
       const intervalSec = (d.intervalSeconds !== undefined) ? d.intervalSeconds : 60;
       const streamBadge = intervalSec === 0
@@ -13632,6 +14511,7 @@
     if (!strip) return;
     strip.innerHTML = Object.keys(RAIL_PAGE_META).map(k => {
       const m = RAIL_PAGE_META[k];
+      if (!isRbacPageAllowed(k)) return '';
       const allowed = canDeviceUseCap(m.cap, dev);
       if (!allowed && !tierCompareMode) return '';
       const actCls = (k === activeRailPage) ? ' active' : '';
@@ -13706,6 +14586,7 @@
     const targetDev = (dev !== undefined) ? dev : (currentTargetImei ? devicesFleet[currentTargetImei] : null);
     const prof = resolveDeviceCapabilityProfile(targetDev);
     syncAppModeButtonsUi(targetDev);
+    if (typeof syncHostSelfPortalFromDevice === 'function') syncHostSelfPortalFromDevice(targetDev);
     renderSpaTierReadinessBar(targetDev);
     if (typeof renderTierComparisonMatrix === 'function') renderTierComparisonMatrix(targetDev);
     if (typeof renderNonRootTierGuidance === 'function') renderNonRootTierGuidance(targetDev);
@@ -13737,11 +14618,13 @@
       const m = RAIL_PAGE_META[k];
       const btn = document.getElementById(m.btnId);
       if (btn) {
-        const visible = canDeviceUseCap(m.cap, targetDev);
+        const rbacOk = isRbacPageAllowed(k);
+        btn.classList.toggle('rbac-hidden-item', !rbacOk);
+        const visible = rbacOk && canDeviceUseCap(m.cap, targetDev);
         if (visible) {
           btn.classList.remove('cap-hidden-item', 'cap-tier-locked');
           if (typeof btn.removeAttribute === 'function') btn.removeAttribute('data-req-tier');
-        } else if (tierCompareMode) {
+        } else if (rbacOk && tierCompareMode) {
           btn.classList.remove('cap-hidden-item');
           btn.classList.add('cap-tier-locked');
           if (typeof btn.setAttribute === 'function') btn.setAttribute('data-req-tier', formatRequiredTierTag(m.cap));
@@ -13758,11 +14641,13 @@
     // Filter all elements annotated with [data-cap]
     document.querySelectorAll('[data-cap]').forEach(el => {
       const req = el.getAttribute('data-cap');
-      const allowed = canDeviceUseCap(req, targetDev);
+      const rbacCapOk = isRbacHardwareCapAllowed(req);
+      el.classList.toggle('rbac-hidden-item', !rbacCapOk);
+      const allowed = rbacCapOk && canDeviceUseCap(req, targetDev);
       if (allowed) {
         el.classList.remove('cap-hidden-item', 'cap-tier-locked');
         if (typeof el.removeAttribute === 'function') el.removeAttribute('data-req-tier');
-      } else if (tierCompareMode) {
+      } else if (rbacCapOk && tierCompareMode) {
         el.classList.remove('cap-hidden-item');
         el.classList.add('cap-tier-locked');
         if (typeof el.setAttribute === 'function') el.setAttribute('data-req-tier', formatRequiredTierTag(req));
@@ -13772,10 +14657,13 @@
       }
     });
 
-    // Redirect off an unsupported route cleanly when switching device / mode (unless comparing tiers)
+    // Redirect off an unsupported route cleanly when switching device / role / mode
     const curMeta = RAIL_PAGE_META[activeRailPage];
-    if (targetDev && !tierCompareMode && curMeta && !canDeviceUseCap(curMeta.cap, targetDev)) {
-      switchRailPage(prof.appMode === 'POWER_SAVING' ? 'map' : 'features');
+    if (!isRbacPageAllowed(activeRailPage)) {
+      switchRailPage(resolveDefaultRbacRoute(), true);
+    } else if (targetDev && !tierCompareMode && curMeta && !canDeviceUseCap(curMeta.cap, targetDev)) {
+      const nextCapRoute = (prof.appMode === 'POWER_SAVING') ? 'map' : 'features';
+      switchRailPage(isRbacPageAllowed(nextCapRoute) ? nextCapRoute : resolveDefaultRbacRoute());
     }
   }
 
@@ -13804,8 +14692,25 @@
   ];
 
   function switchRailPage(pageKey, skipHashUpdate) {
-    const meta = RAIL_PAGE_META[pageKey] || RAIL_PAGE_META.map;
-    activeRailPage = pageKey in RAIL_PAGE_META ? pageKey : 'map';
+    let resolvedKey = pageKey in RAIL_PAGE_META ? pageKey : 'map';
+    if (!isRbacPageAllowed(resolvedKey)) {
+      const fallbackRoute = resolveDefaultRbacRoute();
+      if (resolvedKey !== fallbackRoute) {
+        logTerminal('err', `[RBAC ROUTE GUARD] Blocked navigation to '#/${resolvedKey}' for role ${activeDashboardRbacRole}; redirected to '#/${fallbackRoute}'.`);
+        if (!skipHashUpdate && typeof showActionResultToast === 'function') {
+          showActionResultToast({
+            level: 'warning',
+            category: 'RBAC ROUTE LOCKED',
+            taskName: 'Open ' + resolvedKey,
+            deviceLabel: activeDashboardRbacRole,
+            message: `Role ${activeDashboardRbacRole} does not have permission for #/${resolvedKey}.`
+          });
+        }
+      }
+      resolvedKey = fallbackRoute;
+    }
+    const meta = RAIL_PAGE_META[resolvedKey] || RAIL_PAGE_META.map;
+    activeRailPage = resolvedKey;
 
     Object.keys(RAIL_PAGE_META).forEach(k => {
       const btn = document.getElementById(RAIL_PAGE_META[k].btnId);
@@ -14332,7 +15237,7 @@
         const prevKey = isMobileHoriz ? 'ArrowLeft' : 'ArrowUp';
         const nextKey = isMobileHoriz ? 'ArrowRight' : 'ArrowDown';
         if (e.key !== prevKey && e.key !== nextKey) return;
-        const buttons = Array.from(rail.querySelectorAll('.rail-btn')).filter(b => !b.classList.contains('cap-hidden-item'));
+        const buttons = Array.from(rail.querySelectorAll('.rail-btn')).filter(b => !b.classList.contains('cap-hidden-item') && !b.classList.contains('rbac-hidden-item'));
         if (buttons.length === 0) return;
         const curIdx = buttons.indexOf(document.activeElement);
         if (curIdx === -1) return;
@@ -14560,27 +15465,783 @@
   function updateBrokerPill(state, text) {
     const pill = document.getElementById('topBrokerPill');
     const txt = document.getElementById('topBrokerText');
-    if (!pill || !txt) return;
-    txt.textContent = text;
-    if (state === 'online') {
-      pill.style.background = 'rgba(52, 211, 153, 0.15)';
-      pill.style.borderColor = 'rgba(52, 211, 153, 0.4)';
-      pill.style.color = '#34d399';
-    } else if (state === 'offline') {
-      pill.style.background = 'rgba(239, 68, 68, 0.15)';
-      pill.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-      pill.style.color = '#f87171';
-    } else {
-      pill.style.background = 'rgba(56, 189, 248, 0.12)';
-      pill.style.borderColor = 'rgba(56, 189, 248, 0.3)';
-      pill.style.color = '#38bdf8';
+    if (pill && txt) {
+      txt.textContent = text;
+      if (state === 'online') {
+        pill.style.background = 'rgba(52, 211, 153, 0.15)';
+        pill.style.borderColor = 'rgba(52, 211, 153, 0.4)';
+        pill.style.color = '#34d399';
+      } else if (state === 'offline') {
+        pill.style.background = 'rgba(239, 68, 68, 0.15)';
+        pill.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        pill.style.color = '#f87171';
+      } else {
+        pill.style.background = 'rgba(56, 189, 248, 0.12)';
+        pill.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+        pill.style.color = '#38bdf8';
+      }
+    }
+    if (typeof updateProtocolSwitchUi === 'function') {
+      updateProtocolSwitchUi();
     }
   }
 
   // ==========================================
-  // 6. INBOUND MQTT MESSAGE ROUTER (FLEET)
+  // 5B. MULTI-PROTOCOL TRANSPORT HUB & SWITCH (#1 MQTT ALWAYS-ON, #2 WS, #3/#4 SLOTS)
+  // ==========================================
+  const SimToolTransportHub = (function() {
+    const PROTOCOL_SLOTS = ['MQTT', 'WEBSOCKET', 'PROTO_3', 'PROTO_4'];
+    const adapters = {};
+    const seenPacketCache = new Map();
+    const DEDUP_TTL_MS = 15000;
+    const DEDUP_MAX_SIZE = 300;
+
+    let wsSocket = null;
+    let wsState = 'disconnected'; // disconnected | connecting | connected | error
+    let phxJoined = false;
+    let phxJoinRef = null;
+    let phxRefSeq = 0;
+    let phxJoinedTopic = '';
+    let wsLastError = '';
+    let wsConnectedUrl = '';
+    let wsReconnectTimer = null;
+    let wsPingTimer = null;
+    let wsReconnectAttempts = 0;
+    let wsLastPongAt = 0;
+    let wsManualDisconnect = false;
+    let wsMsgSeq = 0;
+
+    function normalizeProtocolId(raw) {
+      const s = String(raw || 'MQTT').trim().toUpperCase();
+      if (s === 'WS' || s === 'WEBSOCKET') return 'WEBSOCKET';
+      if (s === 'AUTO') return 'AUTO';
+      if (s === 'PROTO_3' || s === 'PROTO3') return 'PROTO_3';
+      if (s === 'PROTO_4' || s === 'PROTO4') return 'PROTO_4';
+      return 'MQTT';
+    }
+
+    function sanitizeWsUrlForLog(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        if (u.searchParams.has('pass')) u.searchParams.set('pass', '***');
+        if (u.searchParams.has('password')) u.searchParams.set('password', '***');
+        if (u.searchParams.has('token')) u.searchParams.set('token', '***');
+        return u.toString();
+      } catch (e) {
+        return String(rawUrl || '').split('?')[0];
+      }
+    }
+
+    function buildAuthenticatedWsUrl(rawUrl) {
+      let clean = String(rawUrl || '').trim();
+      if (!clean) return '';
+      if (/^https:\/\//i.test(clean)) clean = 'wss://' + clean.slice(8);
+      else if (/^http:\/\//i.test(clean)) clean = 'ws://' + clean.slice(7);
+      else if (!/^wss?:\/\//i.test(clean)) clean = 'ws://' + clean;
+
+      const authUser = getAuthenticatedUsername();
+      const authPass = String(config.pass || '');
+      try {
+        const u = new URL(clean);
+        if (!u.pathname || u.pathname === '/' || u.pathname === '/socket' || u.pathname === '/socket/') {
+          u.pathname = '/socket/websocket';
+        }
+        if (!u.searchParams.has('vsn')) {
+          u.searchParams.set('vsn', '2.0.0');
+        }
+        if (authUser && !u.searchParams.has('user') && !u.searchParams.has('username')) {
+          u.searchParams.set('user', authUser);
+        }
+        if (authPass && !u.searchParams.has('token') && !u.searchParams.has('pass') && !u.searchParams.has('password')) {
+          u.searchParams.set('token', authPass);
+        }
+        if (!u.searchParams.has('role')) {
+          u.searchParams.set('role', 'DASHBOARD');
+        }
+        return u.toString();
+      } catch (e) {
+        return clean;
+      }
+    }
+
+    function clearTimers() {
+      if (wsReconnectTimer) {
+        clearTimeout(wsReconnectTimer);
+        wsReconnectTimer = null;
+      }
+      if (wsPingTimer) {
+        clearInterval(wsPingTimer);
+        wsPingTimer = null;
+      }
+    }
+
+    function nextPhxRef() {
+      return String(++phxRefSeq);
+    }
+
+    function startWsHeartbeat() {
+      if (wsPingTimer) clearInterval(wsPingTimer);
+      wsPingTimer = setInterval(() => {
+        if (wsSocket && wsSocket.readyState === 1) {
+          try {
+            wsSocket.send(JSON.stringify([null, nextPhxRef(), 'phoenix', 'heartbeat', {}]));
+          } catch (e) {}
+        }
+      }, 25000);
+    }
+
+    function scheduleWsReconnect() {
+      if (wsManualDisconnect || !config.wsEnabled || !config.wsUrl || !isUserAuthenticated()) return;
+      if (wsReconnectTimer) clearTimeout(wsReconnectTimer);
+      const baseSec = Math.max(5, Math.min(60, parseInt(config.reconnectInterval || 15, 10) || 15));
+      const delayMs = Math.min(45000, baseSec * 1000);
+      wsReconnectAttempts++;
+      wsReconnectTimer = setTimeout(() => {
+        wsReconnectTimer = null;
+        if (!wsManualDisconnect && config.wsEnabled && config.wsUrl && isUserAuthenticated()) {
+          connectWebSocket(config.wsUrl, true);
+        }
+      }, delayMs);
+    }
+
+    function disconnectWebSocket() {
+      wsManualDisconnect = true;
+      clearTimers();
+      phxJoined = false;
+      phxJoinRef = null;
+      phxJoinedTopic = '';
+      if (wsSocket) {
+        try {
+          wsSocket.onopen = null;
+          wsSocket.onmessage = null;
+          wsSocket.onerror = null;
+          wsSocket.onclose = null;
+          wsSocket.close();
+        } catch (e) {}
+        wsSocket = null;
+      }
+      wsState = 'disconnected';
+      wsConnectedUrl = '';
+      if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+    }
+
+    function connectWebSocket(rawUrl, isReconnect) {
+      const targetRaw = String(rawUrl || config.wsUrl || '').trim();
+      if (!targetRaw) {
+        disconnectWebSocket();
+        return false;
+      }
+      if (!isUserAuthenticated()) {
+        wsState = 'disconnected';
+        wsLastError = 'Auth required';
+        if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+        return false;
+      }
+      if (typeof WebSocket === 'undefined') {
+        wsState = 'error';
+        wsLastError = 'Browser WebSocket unavailable';
+        if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+        return false;
+      }
+
+      wsManualDisconnect = false;
+      phxJoined = false;
+      phxJoinRef = null;
+      phxJoinedTopic = '';
+      clearTimers();
+      if (wsSocket) {
+        try {
+          wsSocket.onopen = null;
+          wsSocket.onmessage = null;
+          wsSocket.onerror = null;
+          wsSocket.onclose = null;
+          wsSocket.close();
+        } catch (e) {}
+        wsSocket = null;
+      }
+
+      const fullUrl = buildAuthenticatedWsUrl(targetRaw);
+      const logSafeUrl = sanitizeWsUrlForLog(fullUrl);
+      wsState = 'connecting';
+      wsLastError = '';
+      wsConnectedUrl = targetRaw;
+      if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+
+      let sock = null;
+      try {
+        sock = new WebSocket(fullUrl);
+      } catch (err) {
+        wsState = 'error';
+        wsLastError = err && err.message ? err.message : 'Phoenix WebSocket open failed';
+        logTerminal('alert', `[PHOENIX WS ERROR] Could not open ${logSafeUrl}: ${wsLastError}`);
+        if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+        scheduleWsReconnect();
+        return false;
+      }
+
+      wsSocket = sock;
+      sock.onopen = () => {
+        if (wsSocket !== sock) return;
+        const authUser = getAuthenticatedUsername();
+        const chTopic = 'simtool:' + (authUser || 'default');
+        phxJoined = false;
+        phxJoinRef = nextPhxRef();
+        phxJoinedTopic = chTopic;
+        wsState = 'connecting';
+        startWsHeartbeat();
+
+        const joinPayload = {
+          role: 'DASHBOARD',
+          username: authUser,
+          password: String(config.pass || ''),
+          token: String(config.pass || ''),
+          deviceId: 'dashboard',
+          timestamp: Date.now()
+        };
+        try {
+          sock.send(JSON.stringify([phxJoinRef, phxJoinRef, chTopic, 'phx_join', joinPayload]));
+        } catch (e) {}
+
+        logTerminal('sys', `[PHOENIX WS OPEN] Joining channel '${chTopic}' -> ${logSafeUrl}`);
+        if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+      };
+
+      sock.onmessage = (evt) => {
+        if (wsSocket !== sock || !evt) return;
+        const text = (typeof evt.data === 'string') ? evt.data : '';
+        if (!text) return;
+        handleRawWebSocketFrame(text, isReconnect, logSafeUrl);
+      };
+
+      sock.onerror = () => {
+        if (wsSocket !== sock) return;
+        wsLastError = 'Socket error (check ws:// vs wss:// or Phoenix server reachability)';
+        if (wsState !== 'connected') {
+          wsState = 'error';
+        }
+        if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+      };
+
+      sock.onclose = (evt) => {
+        if (wsSocket !== sock) return;
+        clearTimers();
+        wsSocket = null;
+        phxJoined = false;
+        phxJoinRef = null;
+        if (wsManualDisconnect) {
+          wsState = 'disconnected';
+        } else {
+          wsState = (evt && evt.code === 4001) ? 'error' : 'disconnected';
+          if (evt && evt.code === 4001) {
+            wsLastError = 'Authentication rejected (4001)';
+            logTerminal('alert', `[PHOENIX WS AUTH FAILED] ${logSafeUrl} rejected credentials (4001).`);
+          } else {
+            wsLastError = (evt && evt.reason) ? evt.reason : ('Closed (' + (evt ? evt.code : 0) + ')');
+          }
+          scheduleWsReconnect();
+        }
+        if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+      };
+
+      return true;
+    }
+
+    function handleRawWebSocketFrame(text, isReconnect, logSafeUrl) {
+      const authUser = getAuthenticatedUsername();
+      if (!authUser) return;
+      let frame = null;
+      try {
+        frame = JSON.parse(text);
+      } catch (e) {
+        logTerminal('sys', `[PHOENIX WS RAW] ${text}`);
+        return;
+      }
+      // Strict Phoenix Channels V2 wire format: [join_ref, ref, topic, event, payload]
+      if (!Array.isArray(frame) || frame.length < 5) {
+        return;
+      }
+      const fJoinRef = frame[0] === null ? null : String(frame[0]);
+      const fRef = frame[1] === null ? null : String(frame[1]);
+      const fTopic = String(frame[2] || '');
+      const fEvent = String(frame[3] || '');
+      const fPayload = (frame[4] && typeof frame[4] === 'object') ? frame[4] : {};
+
+      if (fEvent === 'phx_reply') {
+        if (fTopic === 'phoenix') {
+          wsLastPongAt = Date.now();
+          return;
+        }
+        if (phxJoinRef && (fJoinRef === phxJoinRef || fRef === phxJoinRef)) {
+          const st = fPayload.status ? String(fPayload.status).toLowerCase() : '';
+          if (st === 'ok') {
+            phxJoined = true;
+            wsState = 'connected';
+            wsLastError = '';
+            wsReconnectAttempts = 0;
+            wsLastPongAt = Date.now();
+            logTerminal('sys', `[PHOENIX WS ${isReconnect ? 'RECONNECTED' : 'CONNECTED'}] #2 Protocol active on '${fTopic}' (${logSafeUrl || config.wsUrl})`);
+          } else {
+            phxJoined = false;
+            wsState = 'error';
+            const resp = fPayload.response || {};
+            wsLastError = resp.reason ? String(resp.reason) : 'phx_join rejected';
+            logTerminal('alert', `[PHOENIX JOIN ERROR] Rejected joining '${fTopic}': ${wsLastError}`);
+            try { if (wsSocket) wsSocket.close(4001, 'PHX_JOIN_REJECTED'); } catch (e) {}
+          }
+          if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+        }
+        return;
+      }
+
+      if (fEvent === 'phx_error' || fEvent === 'phx_close') {
+        phxJoined = false;
+        wsState = 'disconnected';
+        wsLastError = 'Phoenix channel ' + fEvent;
+        if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+        scheduleWsReconnect();
+        return;
+      }
+
+      if (fEvent === 'heartbeat') {
+        return;
+      }
+
+      const evLower = fEvent.toLowerCase();
+      let innerStr = '';
+      let innerObj = null;
+      if (fPayload.payload !== undefined && fPayload.payload !== null) {
+        if (typeof fPayload.payload === 'string') {
+          innerStr = fPayload.payload;
+          try { innerObj = JSON.parse(innerStr); } catch (e) {}
+        } else if (typeof fPayload.payload === 'object') {
+          innerObj = fPayload.payload;
+          innerStr = JSON.stringify(innerObj);
+        }
+      } else {
+        innerObj = fPayload;
+        innerStr = JSON.stringify(fPayload);
+      }
+
+      const ch = fPayload.channel ? String(fPayload.channel).toLowerCase()
+        : (evLower !== 'simtool:packet' && evLower ? evLower : '');
+      let resolvedTopic = fPayload.topic ? String(fPayload.topic).trim() : '';
+      if (!resolvedTopic) {
+        const inferredDev = String(
+          fPayload.deviceId || fPayload.targetDeviceId || (innerObj && (innerObj.deviceId || innerObj.imei)) || 'broadcast'
+        ).trim();
+        let inferredChannel = ch || 'data';
+        if (!ch && innerObj) {
+          if (innerObj.action && innerObj.status) inferredChannel = 'ack';
+          else if (innerObj.action) inferredChannel = 'command';
+          else if (innerObj.event) inferredChannel = 'events';
+        }
+        resolvedTopic = `${authUser}/gps/${inferredDev}/${inferredChannel}`;
+      }
+
+      handleIncomingTransportPacket('WEBSOCKET', resolvedTopic, innerStr, fPayload.msgId ? String(fPayload.msgId) : '');
+    }
+
+    function sendWebSocketEnvelope(topic, channel, targetDevId, payloadObj, payloadStr, retain) {
+      if (wsState !== 'connected' || !phxJoined || !wsSocket || wsSocket.readyState !== 1) return false;
+      const authUser = getAuthenticatedUsername();
+      if (!authUser) return false;
+      const evName = channel ? String(channel).toLowerCase() : 'command';
+      const phxTopic = phxJoinedTopic || ('simtool:' + authUser);
+      const msgId = 'ws_cmd_' + Date.now() + '_' + (++wsMsgSeq);
+      const env = {
+        v: 1,
+        protocol: 'WEBSOCKET',
+        channel: evName,
+        topic: topic,
+        enterpriseTopic: '',
+        username: authUser,
+        deviceId: targetDevId,
+        targetDeviceId: targetDevId,
+        msgId: msgId,
+        retain: !!retain,
+        timestamp: Date.now(),
+        payload: payloadObj !== undefined && payloadObj !== null ? payloadObj : payloadStr
+      };
+      try {
+        wsSocket.send(JSON.stringify([phxJoinRef, nextPhxRef(), phxTopic, evName, env]));
+        return true;
+      } catch (e) {
+        wsLastError = e && e.message ? e.message : 'Phoenix WS send failed';
+        return false;
+      }
+    }
+
+    function registerTransportAdapter(protocolId, adapter) {
+      const id = normalizeProtocolId(protocolId);
+      if (!adapter || typeof adapter !== 'object') return false;
+      adapters[id] = adapter;
+      if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+      return true;
+    }
+
+    function isProtocolConnected(protocolId) {
+      const id = normalizeProtocolId(protocolId);
+      if (typeof window.SimToolAndroidBridge !== 'undefined' && window.SimToolAndroidBridge && typeof window.SimToolAndroidBridge.isProtocolConnected === 'function') {
+        try {
+          if (window.SimToolAndroidBridge.isProtocolConnected(id)) return true;
+        } catch (e) {}
+      }
+      if (id === 'MQTT') {
+        return Boolean(mqttWsClient && mqttWsClient.connected);
+      }
+      if (id === 'WEBSOCKET') {
+        return wsState === 'connected' && phxJoined && Boolean(wsSocket && wsSocket.readyState === 1);
+      }
+      const ad = adapters[id];
+      return Boolean(ad && typeof ad.isConnected === 'function' && ad.isConnected());
+    }
+
+    function publishPacket(protocolId, topic, channel, targetDevId, payloadObj, payloadStr, retain) {
+      const id = normalizeProtocolId(protocolId);
+      if (id === 'MQTT' && mqttWsClient && mqttWsClient.connected) {
+        mqttWsClient.publish(topic, payloadStr, { qos: 1, retain: !!retain });
+        return true;
+      }
+      if (id === 'WEBSOCKET' && wsState === 'connected' && phxJoined && wsSocket && wsSocket.readyState === 1) {
+        return sendWebSocketEnvelope(topic, channel, targetDevId, payloadObj, payloadStr, retain);
+      }
+      if (typeof window.SimToolAndroidBridge !== 'undefined' && window.SimToolAndroidBridge && typeof window.SimToolAndroidBridge.dispatchCommandJson === 'function') {
+        try {
+          const bridgeReq = JSON.stringify({
+            protocol: id,
+            topic: topic,
+            channel: channel,
+            targetDeviceId: targetDevId,
+            payload: payloadObj !== undefined && payloadObj !== null ? payloadObj : payloadStr,
+            payloadStr: payloadStr,
+            retain: !!retain
+          });
+          if (window.SimToolAndroidBridge.dispatchCommandJson(bridgeReq)) {
+            return true;
+          }
+        } catch (e) {}
+      }
+      const ad = adapters[id];
+      if (ad && typeof ad.send === 'function' && ad.isConnected && ad.isConnected()) {
+        return !!ad.send(topic, channel, targetDevId, payloadObj, payloadStr, !!retain);
+      }
+      return false;
+    }
+
+    function dispatchCommand(topic, targetDevId, payloadObj, payloadStr) {
+      const mode = normalizeProtocolId(config.activeProtocol || 'MQTT');
+      const mqttUp = isProtocolConnected('MQTT');
+      const wsUp = isProtocolConnected('WEBSOCKET');
+
+      let candidateOrder = ['MQTT'];
+      if (mode === 'WEBSOCKET') {
+        candidateOrder = (config.wsAutoFailover !== false) ? ['WEBSOCKET', 'MQTT'] : ['WEBSOCKET'];
+      } else if (mode === 'AUTO') {
+        candidateOrder = wsUp ? ['WEBSOCKET', 'MQTT'] : ['MQTT', 'WEBSOCKET'];
+      } else {
+        // Primary MQTT always preferred first; failover to WS only when wsAutoFailover enabled and MQTT is temporarily down
+        candidateOrder = (config.wsAutoFailover !== false) ? ['MQTT', 'WEBSOCKET'] : ['MQTT'];
+      }
+
+      for (let i = 0; i < candidateOrder.length; i++) {
+        const proto = candidateOrder[i];
+        if (publishPacket(proto, topic, 'command', targetDevId, payloadObj, payloadStr, false)) {
+          return {
+            ok: true,
+            protocol: proto,
+            requestedMode: mode,
+            failoverUsed: (mode !== 'AUTO' && proto !== mode)
+          };
+        }
+      }
+
+      return {
+        ok: false,
+        protocol: null,
+        requestedMode: mode,
+        reason: (!mqttUp && !wsUp) ? 'ALL_TRANSPORTS_OFFLINE' : 'SELECTED_PROTOCOL_OFFLINE'
+      };
+    }
+
+    function buildDedupKey(topic, data) {
+      if (!data || typeof data !== 'object') return '';
+      if (data.chunkIndex !== undefined) {
+        const cid = data.captureId || data.transferId || data.requestId || '';
+        return `chunk:${topic}:${cid}:${data.chunkIndex}`;
+      }
+      if (topic.endsWith('/ack') && data.requestId) {
+        return `ack:${topic}:${data.requestId}:${data.action || ''}:${data.status || ''}`;
+      }
+      if (data.timestamp !== undefined) {
+        return `ts:${topic}:${data.timestamp}:${data.trigger || ''}:${data.action || ''}:${data.status || ''}:${data.event || ''}`;
+      }
+      return '';
+    }
+
+    function checkAndRememberPacket(topic, data) {
+      const key = buildDedupKey(topic, data);
+      if (!key) return false;
+      const now = Date.now();
+      const prevTs = seenPacketCache.get(key);
+      if (prevTs && (now - prevTs) < DEDUP_TTL_MS) {
+        return true;
+      }
+      seenPacketCache.set(key, now);
+      if (seenPacketCache.size > DEDUP_MAX_SIZE) {
+        for (const [k, ts] of seenPacketCache.entries()) {
+          if ((now - ts) > DEDUP_TTL_MS || seenPacketCache.size > DEDUP_MAX_SIZE - 40) {
+            seenPacketCache.delete(k);
+          } else {
+            break;
+          }
+        }
+      }
+      return false;
+    }
+
+    function getStatusSnapshot() {
+      const mode = normalizeProtocolId(config.activeProtocol || 'MQTT');
+      const mqttUp = isProtocolConnected('MQTT');
+      const wsUp = isProtocolConnected('WEBSOCKET');
+      return {
+        activeMode: mode,
+        mqttAlwaysOn: true,
+        mqttConnected: mqttUp,
+        wsEnabled: !!config.wsEnabled,
+        wsState: wsState,
+        wsConnected: wsUp,
+        wsUrl: config.wsUrl || '',
+        wsSafeUrl: wsConnectedUrl ? sanitizeWsUrlForLog(wsConnectedUrl) : '',
+        wsLastError: wsLastError,
+        wsLastPongAt: wsLastPongAt,
+        proto3Registered: !!adapters.PROTO_3,
+        proto4Registered: !!adapters.PROTO_4,
+        slots: PROTOCOL_SLOTS
+      };
+    }
+
+    return {
+      normalizeProtocolId: normalizeProtocolId,
+      connectWebSocket: connectWebSocket,
+      disconnectWebSocket: disconnectWebSocket,
+      registerTransportAdapter: registerTransportAdapter,
+      isProtocolConnected: isProtocolConnected,
+      dispatchCommand: dispatchCommand,
+      checkAndRememberPacket: checkAndRememberPacket,
+      getStatusSnapshot: getStatusSnapshot,
+      handleRawWebSocketFrame: handleRawWebSocketFrame
+    };
+  })();
+
+  function initDashboardWebSocket() {
+    if (!config.wsEnabled || !config.wsUrl) {
+      SimToolTransportHub.disconnectWebSocket();
+      return false;
+    }
+    return SimToolTransportHub.connectWebSocket(config.wsUrl, false);
+  }
+
+  function disconnectDashboardWebSocket() {
+    SimToolTransportHub.disconnectWebSocket();
+  }
+
+  function updateProtocolSwitchUi() {
+    const snap = SimToolTransportHub.getStatusSnapshot();
+    const active = snap.activeMode;
+
+    const lblBtn = document.getElementById('lblActiveProtoBtn');
+    const btnSwitch = document.getElementById('btnProtocolSwitch');
+    const wsDot = document.getElementById('topWsDot');
+
+    if (lblBtn) {
+      if (active === 'WEBSOCKET') lblBtn.textContent = '2. WS';
+      else if (active === 'AUTO') lblBtn.textContent = 'AUTO (MQTT↔WS)';
+      else lblBtn.textContent = '1. MQTT';
+    }
+    if (btnSwitch) {
+      btnSwitch.style.color = (active === 'WEBSOCKET') ? '#38bdf8' : (active === 'AUTO' ? '#c084fc' : '#34d399');
+    }
+    if (wsDot) {
+      if (snap.wsConnected) {
+        wsDot.style.background = '#22c55e';
+        wsDot.style.boxShadow = '0 0 6px #22c55e';
+        wsDot.title = 'WebSocket (2nd) Connected';
+      } else if (snap.wsState === 'connecting') {
+        wsDot.style.background = '#fbbf24';
+        wsDot.style.boxShadow = '0 0 6px #fbbf24';
+        wsDot.title = 'WebSocket (2nd) Connecting...';
+      } else if (snap.wsState === 'error') {
+        wsDot.style.background = '#f87171';
+        wsDot.style.boxShadow = '0 0 6px #f87171';
+        wsDot.title = 'WebSocket (2nd) Error: ' + (snap.wsLastError || 'Disconnected');
+      } else {
+        wsDot.style.background = '#64748b';
+        wsDot.style.boxShadow = 'none';
+        wsDot.title = 'WebSocket (2nd) Standby / Disconnected';
+      }
+    }
+
+    const popMqttMeta = document.getElementById('popMqttMeta');
+    if (popMqttMeta) {
+      popMqttMeta.textContent = snap.mqttConnected
+        ? 'Connected • Always-On Primary (#1)'
+        : 'Connecting/Offline • Always-On Primary (#1)';
+    }
+    const popWsMeta = document.getElementById('popWsMeta');
+    if (popWsMeta) {
+      if (snap.wsConnected) {
+        popWsMeta.textContent = 'Connected (' + (snap.wsSafeUrl || snap.wsUrl) + ')';
+        popWsMeta.style.color = '#34d399';
+      } else if (snap.wsState === 'connecting') {
+        popWsMeta.textContent = 'Connecting to ' + (snap.wsSafeUrl || snap.wsUrl) + '...';
+        popWsMeta.style.color = '#fbbf24';
+      } else if (snap.wsState === 'error') {
+        popWsMeta.textContent = 'Error: ' + (snap.wsLastError || 'Failed');
+        popWsMeta.style.color = '#f87171';
+      } else {
+        popWsMeta.textContent = snap.wsEnabled && snap.wsUrl ? 'Standby / Disconnected' : 'Disabled — enter ws:// URL to connect';
+        popWsMeta.style.color = '#94a3b8';
+      }
+    }
+
+    const btnPopMqtt = document.getElementById('btnPopUseMqtt');
+    const btnPopWs = document.getElementById('btnPopUseWs');
+    const btnPopAuto = document.getElementById('btnPopUseAuto');
+    if (btnPopMqtt) {
+      btnPopMqtt.className = 'btn-ctrl compact ' + (active === 'MQTT' ? 'btn-success' : 'btn-outline');
+      btnPopMqtt.textContent = (active === 'MQTT') ? 'Active' : 'Use MQTT';
+    }
+    if (btnPopWs) {
+      btnPopWs.className = 'btn-ctrl compact ' + (active === 'WEBSOCKET' ? 'btn-primary' : 'btn-outline');
+      btnPopWs.textContent = (active === 'WEBSOCKET') ? 'Active' : 'Use WS';
+    }
+    if (btnPopAuto) {
+      btnPopAuto.className = 'btn-ctrl compact ' + (active === 'AUTO' ? 'btn-primary' : 'btn-outline');
+    }
+
+    const popInput = document.getElementById('popWsUrlInput');
+    if (popInput && document.activeElement !== popInput && config.wsUrl) {
+      popInput.value = config.wsUrl;
+    }
+
+    const sideBadge = document.getElementById('rightActiveProtoBadge');
+    if (sideBadge) {
+      sideBadge.className = 'badge-mini ' + (active === 'WEBSOCKET' ? 'info' : (active === 'AUTO' ? 'purple' : 'success'));
+      sideBadge.textContent = (active === 'WEBSOCKET') ? '2. WS ACTIVE' : (active === 'AUTO' ? 'AUTO (1↔2)' : '1. MQTT');
+    }
+    const sideSummary = document.getElementById('rightProtoSlotSummary');
+    if (sideSummary) {
+      const mTag = snap.mqttConnected ? 'Online' : 'Offline';
+      const wTag = snap.wsConnected ? 'Online' : (snap.wsState === 'connecting' ? 'Connecting' : 'Standby');
+      sideSummary.textContent = `1. MQTT: ${mTag} (Always-On) | 2. WS: ${wTag} | 3-4: Planned`;
+    }
+    const btnSideMqtt = document.getElementById('btnSideProtoMqtt');
+    const btnSideWs = document.getElementById('btnSideProtoWs');
+    const btnSideAuto = document.getElementById('btnSideProtoAuto');
+    if (btnSideMqtt) btnSideMqtt.classList.toggle('active', active === 'MQTT');
+    if (btnSideWs) btnSideWs.classList.toggle('active', active === 'WEBSOCKET');
+    if (btnSideAuto) btnSideAuto.classList.toggle('active', active === 'AUTO');
+  }
+
+  function setDashboardProtocolMode(mode) {
+    const clean = SimToolTransportHub.normalizeProtocolId(mode);
+    const resolved = (clean === 'WEBSOCKET' || clean === 'AUTO') ? clean : 'MQTT';
+    config.activeProtocol = resolved;
+    if (resolved === 'WEBSOCKET' && config.wsUrl && !config.wsEnabled) {
+      config.wsEnabled = true;
+      initDashboardWebSocket();
+    } else if (resolved === 'WEBSOCKET' && !config.wsUrl) {
+      logTerminal('sys', '[PROTOCOL SWITCH] Selected #2 WebSocket. Enter WebSocket Relay/LAN ws:// URL in the Protocol menu or Settings to connect.');
+      const pop = document.getElementById('protocolSwitchPopover');
+      if (pop && pop.style.display !== 'block') pop.style.display = 'block';
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+    syncTransportConfigModalFields();
+    updateProtocolSwitchUi();
+    logTerminal('sys', `[PROTOCOL SWITCH] Active outbound protocol -> ${resolved} (1. MQTT stays Always-On).`);
+  }
+
+  function cycleDashboardProtocol(evt) {
+    if (evt && evt.stopPropagation) evt.stopPropagation();
+    const cur = SimToolTransportHub.normalizeProtocolId(config.activeProtocol || 'MQTT');
+    const next = (cur === 'MQTT') ? 'WEBSOCKET' : 'MQTT';
+    setDashboardProtocolMode(next);
+  }
+
+  function toggleProtocolSwitchPopover(evt) {
+    if (evt && evt.stopPropagation) evt.stopPropagation();
+    const pop = document.getElementById('protocolSwitchPopover');
+    if (!pop) return;
+    const isOpen = (pop.style.display === 'block');
+    if (isOpen) {
+      pop.style.display = 'none';
+    } else {
+      syncTransportConfigModalFields();
+      updateProtocolSwitchUi();
+      pop.style.display = 'block';
+    }
+  }
+
+  function closeProtocolSwitchPopover() {
+    const pop = document.getElementById('protocolSwitchPopover');
+    if (pop) pop.style.display = 'none';
+  }
+
+  function connectWebSocketFromPopover() {
+    const inp = document.getElementById('popWsUrlInput');
+    const raw = inp ? String(inp.value || '').trim() : String(config.wsUrl || '').trim();
+    if (!raw) {
+      config.wsEnabled = false;
+      config.wsUrl = '';
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+      disconnectDashboardWebSocket();
+      syncTransportConfigModalFields();
+      updateProtocolSwitchUi();
+      logTerminal('sys', '[WEBSOCKET] Disabled WebSocket connection (URL cleared). #1 MQTT remains Always-On.');
+      return;
+    }
+    const cleanUrl = /^wss?:\/\//i.test(raw) ? raw : ('ws://' + raw);
+    config.wsUrl = cleanUrl;
+    config.wsEnabled = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+    syncTransportConfigModalFields();
+    initDashboardWebSocket();
+    updateProtocolSwitchUi();
+  }
+
+  function syncProtocolPriorityToDevice() {
+    if (!currentTargetImei) {
+      alert('Select a target device first.');
+      return;
+    }
+    const dev = devicesFleet[currentTargetImei];
+    const tSet = {
+      mqttAlwaysOn: true,
+      wsEnabled: !!config.wsEnabled,
+      wsUrl: String(config.wsUrl || '').trim(),
+      preferredProtocol: (config.activeProtocol === 'WEBSOCKET') ? 'WEBSOCKET' : 'MQTT',
+      wsMode: 'PHOENIX_CLIENT'
+    };
+    publishRemoteCommand('UPDATE_WS_CONFIG', { transportSettings: tSet }, currentTargetImei);
+  }
+
+  function pingAllTransports() {
+    if (!currentTargetImei) {
+      alert('Select a target device first.');
+      return;
+    }
+    publishRemoteCommand('PING_TRANSPORT', { timestamp: Date.now(), fromDashboardProtocol: config.activeProtocol || 'MQTT' }, currentTargetImei);
+  }
+
+  // ==========================================
+  // 6. INBOUND MULTI-PROTOCOL MESSAGE ROUTER (FLEET)
   // ==========================================
   function handleIncomingMqttMessage(topic, messageStr) {
+    handleIncomingTransportPacket('MQTT', topic, messageStr, '');
+  }
+
+  function handleIncomingTransportPacket(sourceProtocol, topic, messageStr, msgId) {
+    const protoTag = SimToolTransportHub.normalizeProtocolId(sourceProtocol || 'MQTT');
     const authUser = getAuthenticatedUsername();
     if (!isUserAuthenticated() || !authUser || !isTopicOwnedByCurrentUser(topic)) {
       return;
@@ -14588,38 +16249,40 @@
 
     // 0. Handle MQTT Retained Purge packets (empty payload with retain)
     if (!messageStr || messageStr.trim() === '') {
-      let purgedDevId = extractDevIdFromTopic(topic);
-      if (purgedDevId && devicesFleet[purgedDevId]) {
-        if (fleetMarkers[purgedDevId] && fullMap) {
-          fullMap.removeLayer(fleetMarkers[purgedDevId]);
-          delete fleetMarkers[purgedDevId];
+      if (protoTag === 'MQTT') {
+        let purgedDevId = extractDevIdFromTopic(topic);
+        if (purgedDevId && devicesFleet[purgedDevId]) {
+          if (fleetMarkers[purgedDevId] && fullMap) {
+            fullMap.removeLayer(fleetMarkers[purgedDevId]);
+            delete fleetMarkers[purgedDevId];
+          }
+          if (fleetCircles[purgedDevId] && fullMap) {
+            fullMap.removeLayer(fleetCircles[purgedDevId]);
+            delete fleetCircles[purgedDevId];
+          }
+          if (fleetTrails[purgedDevId] && fullMap) {
+            fullMap.removeLayer(fleetTrails[purgedDevId]);
+            delete fleetTrails[purgedDevId];
+          }
+          if (typeof removeDeviceFromIndexedDbOnly === 'function') {
+            removeDeviceFromIndexedDbOnly(purgedDevId, true);
+          }
+          delete devicesFleet[purgedDevId];
+          delete deviceActionsHistory[purgedDevId];
+          delete deviceTags[purgedDevId];
+          delete deviceTrailPoints[purgedDevId];
+          delete deviceHistoryCache[purgedDevId];
+          delete deviceHistoryCounts[purgedDevId];
+          persistFleetToLocalStorage();
+          updateFleetSummary();
+          updateMapDeviceCount();
+          if (currentTargetImei === purgedDevId) {
+            const remaining = Object.keys(devicesFleet);
+            if (remaining.length > 0) selectDevice(remaining[0], false);
+            else currentTargetImei = '';
+          }
+          logTerminal('sys', `[RETAIN PURGED] Device ${purgedDevId} cleared by MQTT server.`);
         }
-        if (fleetCircles[purgedDevId] && fullMap) {
-          fullMap.removeLayer(fleetCircles[purgedDevId]);
-          delete fleetCircles[purgedDevId];
-        }
-        if (fleetTrails[purgedDevId] && fullMap) {
-          fullMap.removeLayer(fleetTrails[purgedDevId]);
-          delete fleetTrails[purgedDevId];
-        }
-        if (typeof removeDeviceFromIndexedDbOnly === 'function') {
-          removeDeviceFromIndexedDbOnly(purgedDevId, true);
-        }
-        delete devicesFleet[purgedDevId];
-        delete deviceActionsHistory[purgedDevId];
-        delete deviceTags[purgedDevId];
-        delete deviceTrailPoints[purgedDevId];
-        delete deviceHistoryCache[purgedDevId];
-        delete deviceHistoryCounts[purgedDevId];
-        persistFleetToLocalStorage();
-        updateFleetSummary();
-        updateMapDeviceCount();
-        if (currentTargetImei === purgedDevId) {
-          const remaining = Object.keys(devicesFleet);
-          if (remaining.length > 0) selectDevice(remaining[0], false);
-          else currentTargetImei = '';
-        }
-        logTerminal('sys', `[RETAIN PURGED] Device ${purgedDevId} cleared by MQTT server.`);
       }
       return;
     }
@@ -14628,7 +16291,7 @@
     try {
       data = JSON.parse(messageStr);
     } catch (e) {
-      logTerminal('sys', `[RAW] ${topic}: ${messageStr}`);
+      logTerminal('sys', `[RAW:${protoTag}] ${topic}: ${messageStr}`);
       return;
     }
 
@@ -14673,11 +16336,22 @@
         carrier: 'Cellular',
         lastSeenTime: Date.now()
       };
-      logTerminal('sys', `[USER ASSET] (${authUser}) Discovered device ID: ${devId}`);
+      logTerminal('sys', `[USER ASSET] (${authUser}) Discovered device ID: ${devId} via ${protoTag}`);
       updateFleetSummary();
     }
-    devicesFleet[devId].username = authUser;
-    devicesFleet[devId].lastSeenTime = Date.now();
+    const dev = devicesFleet[devId];
+    dev.username = authUser;
+    dev.lastSeenTime = Date.now();
+    if (!dev.seenProtocols || typeof dev.seenProtocols !== 'object') dev.seenProtocols = {};
+    dev.seenProtocols[protoTag] = Date.now();
+
+    // Cross-protocol deduplication: record live reachability above, skip duplicate delivery processing
+    if (SimToolTransportHub.checkAndRememberPacket(topic, data)) {
+      if (devId === currentTargetImei) renderLeftDeviceSidebar();
+      return;
+    }
+    dev.lastProtocol = protoTag;
+    data._sourceProtocol = protoTag;
 
     // Auto-bind to first incoming device if none currently selected
     if (!currentTargetImei) {
@@ -14901,6 +16575,8 @@
     if (data.offlineQueueSize !== undefined) dev.offlineQueueSize = Number(data.offlineQueueSize);
     if (data.taskEngine && typeof data.taskEngine === 'object') dev.taskEngine = Object.assign({}, data.taskEngine);
     if (data.mqttEngine && typeof data.mqttEngine === 'object') dev.mqttEngine = Object.assign({}, data.mqttEngine);
+    if (data.transports && typeof data.transports === 'object') dev.transports = Object.assign({}, data.transports);
+    if (data.transportSettings && typeof data.transportSettings === 'object') dev.transportSettings = Object.assign({}, data.transportSettings);
     if (data.hiddenAppsVault && typeof data.hiddenAppsVault === 'object') dev.hiddenAppsVault = Object.assign({}, data.hiddenAppsVault);
     if (data.automation && typeof data.automation === 'object') {
       dev.automation = Object.assign({}, dev.automation || {}, data.automation);
@@ -15845,16 +17521,31 @@
       statusUpper === 'LAUNCHER_ICON_SHOWN' || statusUpper.includes('NOTIFICATION_'));
     const isOwner = data.isDeviceOwner !== undefined ? data.isDeviceOwner : null;
     const ownerTag = (isOwner !== null) ? (isOwner ? ' [DPC: Active]' : ' [DPC: Pending]') : '';
+    const protoSuffix = data._sourceProtocol ? (' [via ' + data._sourceProtocol + ']') : '';
     const logType = isSuccess ? 'ack' : 'alert';
     const logIcon = isSuccess ? '✓' : '✕';
-    logTerminal(logType, `[DEVICE ACK] [Device: ${imei || 'Target'}] ${logIcon} Action: ${action} -> Status: ${status} (${msg})${ownerTag}`);
+    logTerminal(logType, `[DEVICE ACK]${protoSuffix} [Device: ${imei || 'Target'}] ${logIcon} Action: ${action} -> Status: ${status} (${msg})${ownerTag}`);
 
     recordDeviceAction(imei, {
       type: 'ACK',
       action: action,
       status: status,
-      message: msg || `Action executed with status ${status}`
+      message: (msg || `Action executed with status ${status}`) + protoSuffix
     });
+
+    if (data.transports && typeof data.transports === 'object') {
+      dev.transports = Object.assign({}, data.transports);
+    }
+    if (data.transportSettings && typeof data.transportSettings === 'object') {
+      dev.transportSettings = Object.assign({}, data.transportSettings);
+    }
+    if (action === 'GET_TRANSPORT_STATUS' || action === 'RECONNECT_WEBSOCKET' || action === 'PING_TRANSPORT'
+        || action === 'UPDATE_WS_CONFIG' || action === 'SET_PROTOCOL_PRIORITY') {
+      if (imei === currentTargetImei) {
+        if (typeof syncRemoteAppSettingsCard === 'function') syncRemoteAppSettingsCard(dev, false);
+        if (typeof activeRailPage !== 'undefined' && activeRailPage === 'info' && typeof renderInfoPage === 'function') renderInfoPage();
+      }
+    }
 
     // Special routing for Dual-Mode MDM, Root, Media & Structured Responses
     if (action === 'ROOT_EXEC') {
@@ -17197,6 +18888,37 @@
   function publishRemoteCommand(action, extraPayload = {}, targetId = null) {
     const devId = targetId || currentTargetImei;
     const taskName = formatActionTaskName(action, extraPayload);
+
+    if (typeof authorizeRbacCommandExecution === 'function') {
+      const authDecision = authorizeRbacCommandExecution(action, devId, extraPayload);
+      if (!authDecision.allowed) {
+        if (authDecision.redirectToApproval) {
+          const escPayload = {
+            targetAction: String(action || '').toUpperCase(),
+            requesterRole: activeDashboardRbacRole,
+            originalParams: extraPayload || {},
+            payloadJson: JSON.stringify({
+              action: action,
+              params: extraPayload || {},
+              reason: authDecision.reason || 'Dual-control Manager approval required',
+              requestedAt: Date.now()
+            })
+          };
+          logTerminal('sys', `[RBAC DUAL-CONTROL] ${action} requires Company Admin approval -> forwarding as RBAC_REQUEST_APPROVAL.`);
+          return publishRemoteCommand('RBAC_REQUEST_APPROVAL', escPayload, devId);
+        }
+        showActionResultToast({
+          level: 'error',
+          category: 'RBAC BLOCKED',
+          taskName: taskName,
+          deviceLabel: devId || activeDashboardRbacRole,
+          message: authDecision.reason || `Action ${action} is not permitted for role ${activeDashboardRbacRole}.`
+        });
+        logTerminal('err', `[RBAC BLOCKED] ${action} -> ${devId || 'FLEET'} (${authDecision.reason || activeDashboardRbacRole})`);
+        return;
+      }
+    }
+
     if (!isUserAuthenticated()) {
       showActionResultToast({
         level: 'error',
@@ -17208,13 +18930,13 @@
       openMqttAuthModal(true);
       return;
     }
-    if (!mqttWsClient || !mqttWsClient.connected) {
+    if (!SimToolTransportHub.isProtocolConnected('MQTT') && !SimToolTransportHub.isProtocolConnected('WEBSOCKET')) {
       const fail = classifyCommandFailureReason('BROKER_OFFLINE', null);
       showActionResultToast({
         level: 'error',
         category: fail.category,
         taskName: taskName,
-        deviceLabel: devId || 'MQTT Broker',
+        deviceLabel: devId || 'MQTT / WebSocket',
         message: fail.detail
       });
       logTerminal('alert', `[DISPATCH FAILED] ${action}: ${fail.detail}`);
@@ -17239,7 +18961,19 @@
 
     if (devId === 'broadcast' || devId === 'all') {
       const topic1 = `${userPrefix}gps/broadcast/command`;
-      mqttWsClient.publish(topic1, payloadStr, { qos: 1, retain: false });
+      const disp = SimToolTransportHub.dispatchCommand(topic1, 'broadcast', payload, payloadStr);
+      if (!disp.ok) {
+        const fail = classifyCommandFailureReason('BROKER_OFFLINE', null);
+        showActionResultToast({
+          level: 'error',
+          category: fail.category,
+          taskName: taskName,
+          deviceLabel: 'All Fleet',
+          message: 'Selected transport offline (' + (disp.reason || 'OFFLINE') + ')'
+        });
+        logTerminal('alert', `[BROADCAST FAILED] ${action}: Selected transport offline`);
+        return;
+      }
 
       const fleetKeys = Object.keys(devicesFleet);
       fleetKeys.forEach(dId => {
@@ -17247,18 +18981,18 @@
           type: 'COMMAND',
           action: action,
           status: 'DISPATCHED',
-          message: `Broadcast to entire fleet (Payload: ${payloadStr})`
+          message: `Broadcast via ${disp.protocol} to entire fleet (Payload: ${payloadStr})`
         });
       });
 
       showActionResultToast({
         level: 'success',
-        category: 'BROADCAST SENT',
+        category: disp.failoverUsed ? `BROADCAST (${disp.protocol} FAILOVER)` : `BROADCAST SENT (${disp.protocol})`,
         taskName: taskName,
         deviceLabel: `All Fleet (${fleetKeys.length} devices)`,
-        message: `Published to ${topic1}`
+        message: `Published via ${disp.protocol} to ${topic1}`
       });
-      logTerminal('cmd', `[BROADCAST DISPATCHED] ${action} -> ALL FLEET | Topic: ${topic1} | Payload: ${payloadStr}`);
+      logTerminal('cmd', `[BROADCAST DISPATCHED via ${disp.protocol}] ${action} -> ALL FLEET | Topic: ${topic1} | Payload: ${payloadStr}`);
       return;
     }
 
@@ -17273,11 +19007,26 @@
     }
 
     const topic1 = `${userPrefix}gps/${devId}/command`;
-    mqttWsClient.publish(topic1, payloadStr, { qos: 1, retain: false });
+    const disp = SimToolTransportHub.dispatchCommand(topic1, devId, payload, payloadStr);
+    if (!disp.ok) {
+      const fail = classifyCommandFailureReason('BROKER_OFFLINE', null);
+      showActionResultToast({
+        level: 'error',
+        category: fail.category,
+        taskName: taskName,
+        deviceLabel: devId,
+        message: 'Active transport offline (' + (disp.reason || 'OFFLINE') + ')'
+      });
+      logTerminal('alert', `[DISPATCH FAILED] ${action} -> ${devId}: Active transport offline`);
+      return;
+    }
 
     const targetDev = devicesFleet[devId];
     const offlineNow = !targetDev || (typeof isDeviceOnline === 'function' && !isDeviceOnline(targetDev));
     trackPendingCommandToast(devId, action, payload, offlineNow);
+    if (disp.failoverUsed) {
+      logTerminal('sys', `[TRANSPORT FAILOVER] ${disp.requestedMode} unavailable -> delivered ${action} via #${disp.protocol === 'MQTT' ? '1 MQTT' : '2 WEBSOCKET'}.`);
+    }
     if (offlineNow) {
       const devLabel = (typeof getDeviceTagName === 'function' && getDeviceTagName(devId)) ? `${getDeviceTagName(devId)} (${devId})` : devId;
       showActionResultToast({
@@ -17285,7 +19034,7 @@
         category: 'DEVICE OFFLINE',
         taskName: taskName,
         deviceLabel: devLabel,
-        message: 'Device appears offline — command queued; waiting briefly for device ACK...'
+        message: `Device appears offline — sent via ${disp.protocol}; waiting briefly for device ACK...`
       });
     }
 
@@ -17293,10 +19042,10 @@
       type: 'COMMAND',
       action: action,
       status: 'DISPATCHED',
-      message: `Dispatched to ${topic1} (Payload: ${payloadStr})`
+      message: `Dispatched via ${disp.protocol} to ${topic1} (Payload: ${payloadStr})`
     });
 
-    logTerminal('cmd', `[DISPATCHED] ${action} -> ${devId} | Topic: ${topic1} | Payload: ${payloadStr}`);
+    logTerminal('cmd', `[DISPATCHED via ${disp.protocol}] ${action} -> ${devId} | Topic: ${topic1} | Payload: ${payloadStr}`);
   }
 
   function requestFreshDataNow(targetDevId) {
@@ -18494,6 +20243,11 @@
   }
 
   function initLiveFullMap() {
+    if (typeof L === 'undefined') {
+      logTerminal('sys', '[MAP WAVE] Leaflet CDN offline — activating built-in Offline Vector Radar Wave Canvas.');
+      setOfflineVectorWaveMode(true, true);
+      return;
+    }
     if (typeof L === 'undefined') return;
     if (fullMapInitialized && fullMap) {
       fullMap.invalidateSize({ pan: false });
@@ -18677,7 +20431,9 @@
     if (!el) return;
     let count = 0;
     for (const id in devicesFleet) {
-      if (Number.isFinite(devicesFleet[id].lat) && Number.isFinite(devicesFleet[id].lon)) {
+      const d = devicesFleet[id];
+      if (typeof isDeviceInActiveRbacGroupScope === 'function' && !isDeviceInActiveRbacGroupScope(d)) continue;
+      if (Number.isFinite(d.lat) && Number.isFinite(d.lon)) {
         count++;
       }
     }
@@ -18687,13 +20443,21 @@
   function updateFleetMarker(devId, isJustUpdated = false) {
     if (!devId || !devicesFleet[devId]) return;
     const d = devicesFleet[devId];
+    if (typeof isDeviceInActiveRbacGroupScope === 'function' && !isDeviceInActiveRbacGroupScope(d)) {
+      if (fullMap) {
+        if (fleetMarkers[devId]) { fullMap.removeLayer(fleetMarkers[devId]); delete fleetMarkers[devId]; }
+        if (fleetCircles[devId]) { fullMap.removeLayer(fleetCircles[devId]); delete fleetCircles[devId]; }
+        if (fleetTrails[devId]) { fullMap.removeLayer(fleetTrails[devId]); delete fleetTrails[devId]; }
+      }
+      return;
+    }
     if (!Number.isFinite(d.lat) || !Number.isFinite(d.lon)) return;
     if (!fullMap) return;
 
     const isOnline = isDeviceOnline(d);
     const isSelected = (devId === currentTargetImei);
     const latLng = [d.lat, d.lon];
-    const icon = getMarkerIcon(devId, isOnline, isSelected, isJustUpdated);
+    const icon = applyWaveToMarkerIconOptions(d, getMarkerIcon(devId, isOnline, isSelected, isJustUpdated));
 
     const tagName = String(getDeviceTagName(devId) || '').trim();
     const safeDevId = escapeHtml(devId);
@@ -18806,9 +20570,11 @@
 
     updateFleetTrail(devId);
     updateMapDeviceCount();
+    if (typeof renderOfflineVectorWaveMap === 'function') renderOfflineVectorWaveMap();
   }
 
   function updateAllFleetMarkers() {
+    if (typeof renderOfflineVectorWaveMap === 'function') renderOfflineVectorWaveMap();
     if (!fullMap) return;
     for (const devId in devicesFleet) {
       updateFleetMarker(devId, false);
@@ -18850,6 +20616,7 @@
     const points = [];
     for (const devId in devicesFleet) {
       const d = devicesFleet[devId];
+      if (typeof isDeviceInActiveRbacGroupScope === 'function' && !isDeviceInActiveRbacGroupScope(d)) continue;
       if (Number.isFinite(d.lat) && Number.isFinite(d.lon)) {
         points.push([d.lat, d.lon]);
       }
@@ -18862,7 +20629,7 @@
       fullMap.fitBounds(bounds, { padding: [60, 60], maxZoom: 16 });
       hasAutoCenteredInitialFleet = true;
     } else {
-      alert('No GPS fix available yet across the fleet. Waiting for devices to publish fixes.');
+      alert('No GPS fix available yet across your scoped fleet. Waiting for devices to publish fixes.');
     }
     updateMapDeviceCount();
   }
@@ -22021,6 +23788,7 @@
   }
 
   function openGpsSettings() {
+    syncTransportConfigModalFields();
     syncLiveCommsToastSettingUi();
     if (typeof renderRootProvisioningCard === 'function') renderRootProvisioningCard();
     const m = document.getElementById('gpsSettingsModal');
@@ -22273,6 +24041,19 @@
     setField('selAppCfgMcuFskBaud', mcuFskBps, true);
     setField('inpAppCfgMdnsScanType', mdnsScanTp);
 
+    const trCfg = dev.transportSettings || (dev.config && dev.config.transportSettings) || {};
+    const trStat = dev.transports || {};
+    const wsNode = (trStat.protocols && trStat.protocols.WEBSOCKET) ? trStat.protocols.WEBSOCKET : {};
+    const devWsEnabled = (trCfg.wsEnabled !== undefined) ? !!trCfg.wsEnabled
+      : (wsNode.enabled !== undefined ? !!wsNode.enabled : !!feats.wsEnabled);
+    const devWsUrl = trCfg.wsUrl || wsNode.wsUrl || feats.wsUrl || '';
+    const devWsMode = 'PHOENIX_CLIENT';
+    const devPrefProto = trCfg.preferredProtocol || trStat.preferredProtocol || feats.preferredProtocol || 'MQTT';
+    setField('selAppCfgWsEnabled', devWsEnabled ? 'true' : 'false', true);
+    setField('inpAppCfgWsUrl', devWsUrl);
+    setField('selAppCfgWsMode', devWsMode, true);
+    setField('selAppCfgPreferredProto', devPrefProto, true);
+
     if (dev.brokerHost) setField('inpAppCfgHost', dev.brokerHost);
     if (dev.brokerPort !== undefined) setField('inpAppCfgPort', dev.brokerPort);
     if (dev.username) setField('inpAppCfgUser', dev.username);
@@ -22446,6 +24227,23 @@
     }
     payload.mcuSettings = mcuSettingsPayload;
     if (mdnsScanTypeVal) payload.mdnsScanServiceType = mdnsScanTypeVal;
+
+    const wsEnabledSel = valOf('selAppCfgWsEnabled');
+    const wsUrlVal = valOf('inpAppCfgWsUrl');
+    const wsModeVal = valOf('selAppCfgWsMode');
+    const prefProtoVal = valOf('selAppCfgPreferredProto');
+    if (wsEnabledSel !== '' || wsUrlVal !== '' || wsModeVal !== '' || prefProtoVal !== '') {
+      const trPayload = { mqttAlwaysOn: true };
+      if (wsEnabledSel !== '') trPayload.wsEnabled = (wsEnabledSel === 'true');
+      if (wsUrlVal !== '') {
+        trPayload.wsUrl = /^wss?:\/\//i.test(wsUrlVal) ? wsUrlVal : ('ws://' + wsUrlVal);
+      } else if (appCfgDirtyFields.has('inpAppCfgWsUrl')) {
+        trPayload.wsUrl = '';
+      }
+      if (wsModeVal) trPayload.wsMode = wsModeVal;
+      if (prefProtoVal) trPayload.preferredProtocol = prefProtoVal;
+      payload.transportSettings = trPayload;
+    }
 
     const isGroup = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0);
     if (!isGroup && candidateId && candidateId !== currentTargetImei) {
@@ -22643,6 +24441,11 @@
         renderInfoRow('Broker Host : Port', d.brokerHost ? `${d.brokerHost}:${d.brokerPort || 8883}` : '--'),
         renderInfoRow('Topic Pattern', d.topicPattern || '--'),
         renderInfoRow('MQTT Engine', d.mqttEngine ? `${d.mqttEngine.engineType || 'Async'} • ${d.mqttEngine.state || '--'} (OutQ:${d.mqttEngine.outboundQueueDepth || 0}, InFlight:${d.mqttEngine.inFlightPublishes || 0}, Reconn:${d.mqttEngine.reconnectCount || 0})` : '--'),
+        renderInfoRow('Multi-Protocol Bus', d.transports
+          ? ('#1 MQTT:' + (d.transports.mqttAlwaysOn !== false ? 'AlwaysOn' : 'On')
+            + ' | Pref:' + (d.transports.preferredProtocol || 'MQTT')
+            + ' | Live:[' + (Array.isArray(d.transports.connectedProtocols) && d.transports.connectedProtocols.length > 0 ? d.transports.connectedProtocols.join(', ') : '--') + ']')
+          : (d.lastProtocol ? ('Last packet via ' + d.lastProtocol) : '--')),
         renderInfoRow('Task Queue Engine', d.taskEngine ? `${d.taskEngine.engine || '3-Lane'} • Done:${d.taskEngine.totalCompleted || 0}, Fail:${d.taskEngine.totalFailed || 0}, Q:${d.taskEngine.queuedTotal || 0}${d.taskEngine.lastTaskAction ? ` (${d.taskEngine.lastTaskAction}: ${d.taskEngine.lastTaskDurationMs || 0}ms)` : ''}` : '--'),
         renderInfoRow('Live App Notifications', `${d.notifListenerConnected ? 'CONNECTED' : (d.notifListenerPermissionGranted ? 'GRANTED' : 'ACCESS OFF')} (${d.activeDeviceNotifCount || 0} active)`),
         renderInfoRow('Latest App Alert', d.lastDeviceNotifApp ? `[${d.lastDeviceNotifApp}] ${d.lastDeviceNotifTitle || d.lastDeviceNotifText || ''}` : '--'),
@@ -25008,10 +26811,26 @@
           fillColor: strokeColor,
           fillOpacity: enabled ? (inside ? 0.16 : 0.08) : 0.03,
           weight: enabled ? 2.2 : 1.2,
-          dashArray: inside ? null : '6, 5'
+          dashArray: inside ? null : '6, 5',
+          className: (mapWaveEnabled && enabled) ? 'gf-wave-ring' : ''
         });
         if (circle && typeof circle.addTo === 'function') {
           circle.addTo(geofenceMapLayer);
+        }
+        if (mapWaveEnabled && enabled) {
+          const outerWave = L.circle([zLat, zLon], {
+            radius: Math.round(rad * 1.18),
+            color: strokeColor,
+            fill: false,
+            opacity: 0.42,
+            weight: 1.3,
+            dashArray: '4, 6',
+            interactive: false,
+            className: 'gf-wave-ring'
+          });
+          if (outerWave && typeof outerWave.addTo === 'function') {
+            outerWave.addTo(geofenceMapLayer);
+          }
         }
         if (circle && typeof circle.bindTooltip === 'function') {
           circle.bindTooltip(
@@ -25030,6 +26849,11 @@
   }
 
   function startGeofenceMapPicker() {
+    if (!canRbacCapability('geofence_write')) {
+      logTerminal('err', `[RBAC READ-ONLY] Map zone picking requires MANAGER or COMPANY_ADMIN (current: ${activeDashboardRbacRole}).`);
+      alert(`Read-only Safe Zones: ${activeDashboardRbacRole} cannot create or modify geofence zones.`);
+      return;
+    }
     geofencePickMode = true;
     switchRailPage('map');
     const banner = document.getElementById('mapGeofencePickBanner');
@@ -25109,6 +26933,11 @@
   }
 
   function saveGeofenceZoneCommand() {
+    if (!canRbacCapability('geofence_write')) {
+      logTerminal('err', `[RBAC READ-ONLY] Saving zones requires MANAGER or COMPANY_ADMIN.`);
+      alert(`Read-only Safe Zones: ${activeDashboardRbacRole} cannot save geofence zones.`);
+      return;
+    }
     if (!currentTargetImei) { alert('Select a target device first.'); return; }
     const idEl = document.getElementById('inpGfEditZoneId');
     const nameEl = document.getElementById('inpGfZoneName');
@@ -25144,6 +26973,10 @@
   }
 
   function toggleGeofenceZoneEnabled(zoneId, nextEnabled) {
+    if (!canRbacCapability('geofence_write')) {
+      logTerminal('err', `[RBAC READ-ONLY] Toggling safe zones requires MANAGER or COMPANY_ADMIN.`);
+      return;
+    }
     if (!currentTargetImei || !zoneId) return;
     const dev = devicesFleet[currentTargetImei];
     const zones = (dev && dev.geofence && Array.isArray(dev.geofence.zones)) ? dev.geofence.zones : [];
@@ -25160,12 +26993,20 @@
   }
 
   function deleteGeofenceZoneCommand(zoneId) {
+    if (!canRbacCapability('geofence_write')) {
+      logTerminal('err', `[RBAC READ-ONLY] Deleting safe zones requires MANAGER or COMPANY_ADMIN.`);
+      return;
+    }
     if (!currentTargetImei || !zoneId) return;
     if (!confirm('Delete Safe Working Zone "' + zoneId + '" from device ' + currentTargetImei + '?')) return;
     publishRemoteCommand('DELETE_GEOFENCE_ZONE', { zoneId: zoneId });
   }
 
   function clearAllGeofenceZonesCommand() {
+    if (!canRbacCapability('geofence_write')) {
+      logTerminal('err', `[RBAC READ-ONLY] Clearing zones requires MANAGER or COMPANY_ADMIN.`);
+      return;
+    }
     if (!currentTargetImei) { alert('Select a target device first.'); return; }
     if (!confirm('Clear ALL Safe Working Zones on device ' + currentTargetImei + '?')) return;
     publishRemoteCommand('CLEAR_GEOFENCE_ZONES', {});
@@ -25195,6 +27036,11 @@
   }
 
   function applyGeofencePolicyCommand() {
+    if (!canRbacCapability('geofence_write')) {
+      logTerminal('err', `[RBAC READ-ONLY] Geofence policy updates require MANAGER or COMPANY_ADMIN (current: ${activeDashboardRbacRole}).`);
+      alert(`Read-only Safe Zones: ${activeDashboardRbacRole} cannot edit geofence policies.`);
+      return;
+    }
     if (!currentTargetImei) { alert('Select a target device first.'); return; }
     const enEl = document.getElementById('chkGfMasterEnabled');
     const outNotEl = document.getElementById('chkGfOutNotify');
@@ -25236,6 +27082,10 @@
   }
 
   function clearGeofenceEventsFromDevice() {
+    if (!canRbacCapability('geofence_write')) {
+      logTerminal('err', `[RBAC READ-ONLY] Clearing geofence history requires MANAGER or COMPANY_ADMIN.`);
+      return;
+    }
     if (!currentTargetImei) { alert('Select a target device first.'); return; }
     publishRemoteCommand('CLEAR_GEOFENCE_EVENTS', {});
   }
@@ -29016,16 +30866,650 @@
   }
 
   // ==========================================
+  // 11B. MULTI-ROLE RBAC DASHBOARDS, MANAGE HOST & HOST DEVICE SETTINGS
+  // ==========================================
+  let activeDashboardRbacRole = 'COMPANY_ADMIN';
+  let activeRbacAllowedGroups = ['*'];
+  let pinnedRbacHostDeviceId = '';
+  let rbacWorkspaceVisible = false;
+
+  const RBAC_ROLE_META = {
+    COMPANY_ADMIN: {
+      rank: 60,
+      btnId: 'btnRbacRoleAdmin',
+      badgeClass: 'badge-mini info',
+      title: 'Company Admin Executive RBAC & Host Console',
+      summary: 'Full Org Policy, Team Principals, Manage Host, Approvals & Transports'
+    },
+    MANAGER: {
+      rank: 40,
+      btnId: 'btnRbacRoleManager',
+      badgeClass: 'badge-mini warn',
+      title: 'Manager Regional Operations & Approvals Dashboard',
+      summary: 'Group-Scoped Fleet Ops, Dual-Control Approvals & Scoped Host Settings'
+    },
+    COORDINATOR: {
+      rank: 20,
+      btnId: 'btnRbacRoleCoord',
+      badgeClass: 'badge-mini ok',
+      title: 'Coordinator Group Dispatch & Monitoring Desk',
+      summary: 'Assigned Group Telemetry, Safe Dispatch Controls & Escalation Requests'
+    },
+    CLIENT_DEVICE_HOST: {
+      rank: 10,
+      btnId: 'btnRbacRoleHost',
+      badgeClass: 'badge-mini warn',
+      title: 'Client Device Host Settings Self-Portal',
+      summary: 'Read-Only Paired Device Readiness, Allowlisted Preferences & Approval Requests'
+    }
+  };
+
+  const RBAC_ROLE_UI_MATRIX = {
+    COMPANY_ADMIN: {
+      rank: 60,
+      pages: null, // All 18 RAIL_PAGE_META routes unlocked
+      capabilities: {
+        map: true,
+        wave_sweep: true,
+        fullscreen_map: true,
+        geofence_write: true,
+        policy_write: true,
+        manage_host: true,
+        manage_team: true,
+        purge_offline: true,
+        destructive_direct: true,
+        root_suite: true,
+        root_terminal: true
+      },
+      dualControlActions: [],
+      blockedActions: []
+    },
+    MANAGER: {
+      rank: 40,
+      pages: ['map', 'geofence', 'sensors', 'connectivity', 'mcu', 'info', 'actions', 'automation', 'notifications', 'comms', 'telecom', 'features', 'policies', 'apps', 'sim'],
+      capabilities: {
+        map: true,
+        wave_sweep: true,
+        fullscreen_map: true,
+        geofence_write: true,
+        policy_write: true,
+        manage_host: true,
+        manage_team: false,
+        purge_offline: true,
+        destructive_direct: false,
+        root_suite: false,
+        root_terminal: false
+      },
+      dualControlActions: ['WIPE', 'FACTORY_RESET', 'RESET_DEVICE', 'REBOOT_DEVICE', 'REVOKE_HOST_USER', 'CLEAR_GEOFENCES', 'CLEAR_ALL_GEOFENCES', 'CLEAR_GEOFENCE_ZONES'],
+      blockedActions: ['RBAC_UPSERT_PRINCIPAL', 'RESET_PRINCIPAL_PIN', 'EXEC_ROOT_CMD', 'ROOT_SHELL', 'SU_CMD', 'INSTALL_ROOT_MODULE', 'SET_SYSTEM_PROP']
+    },
+    COORDINATOR: {
+      rank: 20,
+      pages: ['map', 'geofence', 'sensors', 'connectivity', 'info', 'actions', 'automation', 'notifications', 'comms', 'telecom', 'features', 'sim'],
+      capabilities: {
+        map: true,
+        wave_sweep: true,
+        fullscreen_map: true,
+        geofence_write: false,
+        policy_write: false,
+        manage_host: false,
+        manage_team: false,
+        purge_offline: false,
+        destructive_direct: false,
+        root_suite: false,
+        root_terminal: false
+      },
+      dualControlActions: [],
+      blockedActions: [
+        'WIPE', 'FACTORY_RESET', 'RESET_DEVICE', 'REBOOT_DEVICE', 'SHUTDOWN_DEVICE',
+        'ASSIGN_HOST_USER', 'UPDATE_HOST_SETTINGS', 'REVOKE_HOST_USER',
+        'RBAC_UPSERT_PRINCIPAL', 'RESET_PRINCIPAL_PIN', 'RBAC_RESOLVE_APPROVAL',
+        'SAVE_GEOFENCE', 'ADD_GEOFENCE', 'DELETE_GEOFENCE', 'TOGGLE_GEOFENCE', 'CLEAR_GEOFENCES', 'CLEAR_ALL_GEOFENCES',
+        'ADD_GEOFENCE_ZONE', 'UPDATE_GEOFENCE_ZONE', 'DELETE_GEOFENCE_ZONE', 'CLEAR_GEOFENCE_ZONES',
+        'SET_GEOFENCE_POLICY', 'CLEAR_GEOFENCE_EVENTS',
+        'ENABLE_KIOSK', 'DISABLE_KIOSK', 'SET_DEVICE_OWNER_POLICY', 'SET_USER_RESTRICTION',
+        'EXEC_ROOT_CMD', 'ROOT_SHELL', 'SU_CMD', 'INSTALL_ROOT_MODULE', 'SET_SYSTEM_PROP'
+      ]
+    },
+    CLIENT_DEVICE_HOST: {
+      rank: 10,
+      pages: ['info', 'sim'],
+      capabilities: {
+        map: false,
+        wave_sweep: false,
+        fullscreen_map: false,
+        geofence_write: false,
+        policy_write: false,
+        manage_host: false,
+        manage_team: false,
+        purge_offline: false,
+        destructive_direct: false,
+        root_suite: false,
+        root_terminal: false
+      },
+      dualControlActions: [],
+      allowedHostActions: ['REQUEST_HOST_APPROVAL', 'HOST_UPDATE_SELF_PREFS', 'GET_HOST_PROFILE', 'REQUEST_FRESH_DATA', 'PING', 'GET_STATUS', 'GET_INFO']
+    }
+  };
+
+  function getRbacRolePolicy(roleCode) {
+    const norm = String(roleCode || activeDashboardRbacRole || 'COMPANY_ADMIN').trim().toUpperCase();
+    return RBAC_ROLE_UI_MATRIX[norm] || RBAC_ROLE_UI_MATRIX.COMPANY_ADMIN;
+  }
+
+  function isRbacPageAllowed(pageKey, roleCode) {
+    const pol = getRbacRolePolicy(roleCode);
+    if (!pol.pages) return true;
+    return pol.pages.includes(String(pageKey || '').trim());
+  }
+
+  function canRbacCapability(capKey, roleCode) {
+    const pol = getRbacRolePolicy(roleCode);
+    return !!(pol.capabilities && pol.capabilities[capKey]);
+  }
+
+  function isRbacHardwareCapAllowed(hwCap, roleCode) {
+    const pol = getRbacRolePolicy(roleCode);
+    const cap = String(hwCap || 'POWER_SAVING_OK').toUpperCase();
+    if (pol.rank < 20) return cap === 'POWER_SAVING_OK';
+    if (cap === 'ROOT' || cap === 'HARDWARE_ANY') return pol.rank >= 60;
+    if (cap === 'ADMIN_OR_ROOT' || cap === 'DPC_OR_ROOT') return pol.rank >= 40;
+    return true;
+  }
+
+  function resolveDefaultRbacRoute(roleCode) {
+    return isRbacPageAllowed('map', roleCode) ? 'map' : (isRbacPageAllowed('info', roleCode) ? 'info' : 'sim');
+  }
+
+  function normalizeRbacGroupsList(groupsInput) {
+    const arr = Array.isArray(groupsInput)
+      ? groupsInput
+      : String(groupsInput || '*').split(',');
+    const cleaned = arr.map(s => String(s || '').trim()).filter(Boolean);
+    return cleaned.length > 0 ? cleaned : ['*'];
+  }
+
+  function setRbacAllowedGroups(groupsInput) {
+    activeRbacAllowedGroups = normalizeRbacGroupsList(groupsInput);
+    const inp = document.getElementById('inpRbacActiveScopeGroups');
+    if (inp && document.activeElement !== inp) {
+      inp.value = activeRbacAllowedGroups.join(', ');
+    }
+    applyDashboardRbacRoleUi();
+  }
+
+  function extractDeviceGroupTokens(dev) {
+    if (!dev || typeof dev !== 'object') return [];
+    const raw = (dev.raw && typeof dev.raw === 'object') ? dev.raw : {};
+    const ent = (raw.enterprise && typeof raw.enterprise === 'object') ? raw.enterprise : (dev.enterprise || {});
+    const candidates = [
+      dev.groupId, dev.groupName, dev.group, dev.fleetGroup, dev.scopeGroup,
+      raw.groupId, raw.groupName, raw.group,
+      ent.groupId, ent.groupName, ent.fleetGroup
+    ];
+    if (Array.isArray(dev.groups)) candidates.push(...dev.groups);
+    if (Array.isArray(raw.groups)) candidates.push(...raw.groups);
+    return candidates.map(v => String(v || '').trim().toLowerCase()).filter(Boolean);
+  }
+
+  function isDeviceInActiveRbacGroupScope(devOrId) {
+    const pol = getRbacRolePolicy();
+    if (pol.rank >= 60) return true;
+    const dev = (typeof devOrId === 'string') ? devicesFleet[devOrId] : devOrId;
+    const devId = (typeof devOrId === 'string') ? devOrId : (dev && (dev.imei || dev.deviceId || ''));
+    if (activeDashboardRbacRole === 'CLIENT_DEVICE_HOST') {
+      if (pinnedRbacHostDeviceId) return String(devId) === String(pinnedRbacHostDeviceId);
+      if (currentTargetImei && devId) return String(devId) === String(currentTargetImei);
+      return true;
+    }
+    const allowedLower = (activeRbacAllowedGroups || ['*']).map(g => String(g || '').trim().toLowerCase()).filter(Boolean);
+    if (allowedLower.length === 0 || allowedLower.includes('*') || allowedLower.includes('all')) return true;
+    const devTokens = extractDeviceGroupTokens(dev);
+    if (devTokens.length === 0) return false;
+    return devTokens.some(tok => allowedLower.includes(tok));
+  }
+
+  function authorizeRbacCommandExecution(action, devId, extraPayload = {}) {
+    const act = String(action || '').trim().toUpperCase();
+    const pol = getRbacRolePolicy();
+    if (pol.rank >= 60) return { allowed: true };
+
+    if (devId && devId !== 'broadcast' && devId !== 'all' && devicesFleet[devId] && !isDeviceInActiveRbacGroupScope(devicesFleet[devId])) {
+      return {
+        allowed: false,
+        reason: `Device ${devId} is outside assigned group scope (${activeRbacAllowedGroups.join(', ')}).`
+      };
+    }
+    if ((devId === 'broadcast' || devId === 'all') && pol.rank < 40) {
+      return {
+        allowed: false,
+        reason: `Fleet-wide broadcast commands require MANAGER or COMPANY_ADMIN role (current: ${activeDashboardRbacRole}).`
+      };
+    }
+
+    if (activeDashboardRbacRole === 'CLIENT_DEVICE_HOST') {
+      const ok = (pol.allowedHostActions || []).includes(act);
+      return ok ? { allowed: true } : {
+        allowed: false,
+        reason: `Host Self-Portal cannot execute ${act}; submit Request Approval instead.`
+      };
+    }
+
+    if ((pol.blockedActions || []).includes(act)) {
+      if (extraPayload && extraPayload.escalateOnDeny) {
+        return { allowed: false, redirectToApproval: true, reason: `${act} requires escalation approval` };
+      }
+      return {
+        allowed: false,
+        reason: `Action ${act} is restricted for ${activeDashboardRbacRole}.`
+      };
+    }
+
+    if ((pol.dualControlActions || []).includes(act) && !(extraPayload && extraPayload.approvalTicketId)) {
+      return {
+        allowed: false,
+        redirectToApproval: true,
+        reason: `Manager execution of ${act} requires Company Admin Dual-Control approval.`
+      };
+    }
+
+    return { allowed: true };
+  }
+
+  function toggleRbacWorkspaceCard(forceOpen) {
+    rbacWorkspaceVisible = (forceOpen !== undefined) ? !!forceOpen : !rbacWorkspaceVisible;
+    const card = document.getElementById('rbacRoleWorkspaceCard');
+    if (card) card.style.display = rbacWorkspaceVisible ? 'block' : 'none';
+    applyDashboardRbacRoleUi();
+  }
+
+  function setDashboardRbacRole(roleCode, openWorkspace, allowedGroups) {
+    const norm = String(roleCode || 'COMPANY_ADMIN').trim().toUpperCase();
+    activeDashboardRbacRole = (norm in RBAC_ROLE_META) ? norm : 'COMPANY_ADMIN';
+    if (allowedGroups !== undefined) {
+      activeRbacAllowedGroups = normalizeRbacGroupsList(allowedGroups);
+    }
+    if (openWorkspace) rbacWorkspaceVisible = true;
+    const card = document.getElementById('rbacRoleWorkspaceCard');
+    if (card) card.style.display = rbacWorkspaceVisible ? 'block' : 'none';
+    applyDashboardRbacRoleUi();
+    logTerminal('sys', `[RBAC WORKSPACE] Switched role dashboard -> ${activeDashboardRbacRole} (Scope: ${activeRbacAllowedGroups.join(', ')})`);
+  }
+
+  function syncHostSelfPortalFromDevice(dev) {
+    const raw = (dev && dev.raw) ? dev.raw : (dev || {});
+    const hs = raw.hostSettings || (raw.enterprise && raw.enterprise.hostSettings) || {};
+    const locked = raw.hostLocked !== undefined ? !!raw.hostLocked : (hs.lockHostSettings !== undefined ? !!hs.lockHostSettings : true);
+    const allowInt = !locked || !!hs.allowHostInterval;
+    const allowWs = !locked || !!hs.allowHostWsUrl;
+
+    const banner = document.getElementById('rbacHostPortalLockBanner');
+    if (banner) {
+      banner.textContent = locked
+        ? 'Admin Policy Lock: ACTIVE (Only allowlisted fields editable)'
+        : 'Admin Policy Lock: UNLOCKED (Host may adjust preferences)';
+    }
+    const inpInt = document.getElementById('inpRbacHostSelfInterval');
+    if (inpInt) {
+      inpInt.disabled = !allowInt;
+      if (raw.intervalSec || raw.interval) inpInt.value = raw.intervalSec || raw.interval;
+    }
+    const inpWs = document.getElementById('inpRbacHostSelfWsUrl');
+    if (inpWs) {
+      inpWs.disabled = !allowWs;
+      if (raw.wsUrl) inpWs.value = raw.wsUrl;
+    }
+  }
+
+  function applyDashboardRbacRoleUi() {
+    const meta = RBAC_ROLE_META[activeDashboardRbacRole] || RBAC_ROLE_META.COMPANY_ADMIN;
+    Object.keys(RBAC_ROLE_META).forEach(rk => {
+      const btn = document.getElementById(RBAC_ROLE_META[rk].btnId);
+      if (btn) {
+        btn.className = 'spa-mode-btn' + (rk === activeDashboardRbacRole ? ' active-common' : '');
+      }
+    });
+
+    const badge = document.getElementById('rbacWorkspaceBadge');
+    const scopeBadge = document.getElementById('rbacActiveGroupScopeBadge');
+    const title = document.getElementById('rbacWorkspaceTitle');
+    const summary = document.getElementById('rbacWorkspaceSummary');
+    if (badge) {
+      badge.className = meta.badgeClass;
+      badge.textContent = `${activeDashboardRbacRole} (Rank ${meta.rank})`;
+    }
+    if (scopeBadge) {
+      const isGlobal = meta.rank >= 60 || activeRbacAllowedGroups.includes('*');
+      scopeBadge.className = isGlobal ? 'badge-mini success' : 'badge-mini warn';
+      scopeBadge.textContent = isGlobal
+        ? 'Scope: * (All Groups)'
+        : `Scope: ${activeRbacAllowedGroups.join(', ')}`;
+    }
+    if (title) title.textContent = meta.title;
+    if (summary) summary.textContent = meta.summary;
+
+    const isAdmin = meta.rank >= 60;
+    const isMgr = meta.rank >= 40;
+    const isCoord = activeDashboardRbacRole === 'COORDINATOR';
+    const isHost = activeDashboardRbacRole === 'CLIENT_DEVICE_HOST';
+
+    const showEl = (id, vis) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = vis ? '' : 'none';
+    };
+    const lockCtrl = (id, canUse, hideWhenDenied) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if ('disabled' in el) el.disabled = !canUse;
+      if (el.classList) {
+        el.classList.toggle('rbac-locked-control', !canUse);
+        if (hideWhenDenied) el.classList.toggle('rbac-hidden-item', !canUse);
+      }
+    };
+
+    showEl('rbacManageHostPanel', isMgr);
+    showEl('rbacTeamPrincipalsPanel', isAdmin);
+    showEl('rbacApprovalsPanel', isMgr);
+    showEl('rbacCoordinatorPanel', isCoord);
+    showEl('rbacHostPortalPanel', isHost);
+    showEl('btnRbacRevokeHost', isAdmin);
+
+    const hostPinEl = document.getElementById('inpRbacHostPin');
+    if (hostPinEl) hostPinEl.disabled = !isAdmin;
+
+    // Gate high-privilege App Mode Bar & destructive map tools by role
+    const rootBtn = document.getElementById('btnTopModeRoot');
+    if (rootBtn) rootBtn.disabled = !canRbacCapability('root_suite');
+    lockCtrl('btnMapPurgeOffline', canRbacCapability('purge_offline'), true);
+    lockCtrl('btnSaveGeofenceZone', canRbacCapability('geofence_write'), false);
+    lockCtrl('btnGfPickOnMap', canRbacCapability('geofence_write'), false);
+    lockCtrl('btnSaveGfPolicy', canRbacCapability('geofence_write'), false);
+    lockCtrl('btnClearAllGeofenceZones', canRbacCapability('geofence_write'), false);
+    lockCtrl('btnClearGeofenceEvents', canRbacCapability('geofence_write'), false);
+
+    // Filter sidebar, rail routes, map markers & wave HUD cleanly for the active role + group scope
+    const curDev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    if (curDev && !isDeviceInActiveRbacGroupScope(curDev)) {
+      const firstScoped = Object.keys(devicesFleet).find(id => isDeviceInActiveRbacGroupScope(devicesFleet[id]));
+      if (firstScoped && typeof selectDevice === 'function') {
+        currentTargetImei = firstScoped;
+      }
+    }
+    if (typeof applyDeviceCapabilityFiltering === 'function') {
+      applyDeviceCapabilityFiltering(currentTargetImei ? devicesFleet[currentTargetImei] : null);
+    }
+    if (typeof renderLeftDeviceSidebar === 'function') renderLeftDeviceSidebar();
+    if (typeof updateFleetSummary === 'function') updateFleetSummary();
+    if (typeof updateAllFleetMarkers === 'function') updateAllFleetMarkers();
+    if (typeof renderOfflineVectorWaveMap === 'function') renderOfflineVectorWaveMap();
+    if (typeof syncFullscreenMapHudRbac === 'function') syncFullscreenMapHudRbac();
+
+    syncHostSelfPortalFromDevice(currentTargetImei ? devicesFleet[currentTargetImei] : null);
+  }
+
+  function _readHostFormSettings() {
+    const chk = (id, def) => {
+      const el = document.getElementById(id);
+      return el ? !!el.checked : def;
+    };
+    const hostLocked = chk('chkRbacHostLocked', true);
+    return {
+      lockHostSettings: hostLocked,
+      allowHostInterval: chk('chkRbacAllowInterval', false),
+      allowHostWsUrl: chk('chkRbacAllowWsUrl', false),
+      allowHostDiag: chk('chkRbacAllowDiag', true),
+      allowHostUnenrollReq: chk('chkRbacAllowUnenroll', true)
+    };
+  }
+
+  function dispatchAssignHostFromUi() {
+    if ((RBAC_ROLE_META[activeDashboardRbacRole] || {}).rank < 40) {
+      logTerminal('err', '[RBAC] Manage Host requires MANAGER or COMPANY_ADMIN role.');
+      return;
+    }
+    const uname = (document.getElementById('inpRbacHostUsername') || {}).value || '';
+    const uid = parseInt((document.getElementById('inpRbacHostUserId') || {}).value || '0', 10) || 0;
+    const custodian = (document.getElementById('inpRbacHostCustodian') || {}).value || uname;
+    const isAdmin = activeDashboardRbacRole === 'COMPANY_ADMIN';
+    const pin = isAdmin ? ((document.getElementById('inpRbacHostPin') || {}).value || '') : '';
+    const hostSettings = _readHostFormSettings();
+    dispatchTargetOrGroupCommand('ASSIGN_HOST_USER', {
+      hostUserId: uid,
+      hostUsername: String(uname).trim(),
+      custodianLabel: String(custodian).trim(),
+      localPin: String(pin).trim(),
+      hostLocked: hostSettings.lockHostSettings,
+      hostSettings
+    });
+  }
+
+  function dispatchUpdateHostPolicyFromUi() {
+    if ((RBAC_ROLE_META[activeDashboardRbacRole] || {}).rank < 40) {
+      logTerminal('err', '[RBAC] Host settings update requires MANAGER or COMPANY_ADMIN.');
+      return;
+    }
+    const hostSettings = _readHostFormSettings();
+    dispatchTargetOrGroupCommand('UPDATE_HOST_SETTINGS', {
+      hostLocked: hostSettings.lockHostSettings,
+      hostSettings
+    });
+  }
+
+  function dispatchRevokeHostFromUi() {
+    if (activeDashboardRbacRole !== 'COMPANY_ADMIN') {
+      logTerminal('err', '[RBAC] Revoking device host requires COMPANY_ADMIN.');
+      return;
+    }
+    dispatchTargetOrGroupCommand('REVOKE_HOST_USER', {});
+  }
+
+  function dispatchUpsertPrincipalFromUi() {
+    if (activeDashboardRbacRole !== 'COMPANY_ADMIN') {
+      logTerminal('err', '[RBAC] Only COMPANY_ADMIN can create or update principals.');
+      return;
+    }
+    const actorId = String((document.getElementById('inpRbacPrinActorId') || {}).value || '').trim();
+    const roleId = String((document.getElementById('selRbacPrinRole') || {}).value || 'COORDINATOR');
+    const groupsRaw = String((document.getElementById('inpRbacPrinGroups') || {}).value || '*');
+    const scopeGroups = groupsRaw.split(',').map(s => s.trim()).filter(Boolean);
+    const localPin = String((document.getElementById('inpRbacPrinPin') || {}).value || '').trim();
+    dispatchTargetOrGroupCommand('RBAC_UPSERT_PRINCIPAL', {
+      principal: {
+        actorId,
+        roleId,
+        displayName: actorId,
+        scopeGroups: scopeGroups.length ? scopeGroups : ['*'],
+        localPin
+      }
+    });
+  }
+
+  function dispatchResetPrincipalPinFromUi() {
+    if (activeDashboardRbacRole !== 'COMPANY_ADMIN') {
+      logTerminal('err', '[RBAC] Only COMPANY_ADMIN may reset Local PINs.');
+      return;
+    }
+    const actorId = String((document.getElementById('inpRbacPrinActorId') || {}).value || '').trim();
+    const localPin = String((document.getElementById('inpRbacPrinPin') || {}).value || '').trim();
+    dispatchTargetOrGroupCommand('RESET_PRINCIPAL_PIN', { actorId, localPin });
+  }
+
+  function dispatchResolveApprovalFromUi() {
+    if ((RBAC_ROLE_META[activeDashboardRbacRole] || {}).rank < 40) {
+      logTerminal('err', '[RBAC] Dual-Control resolution requires MANAGER or COMPANY_ADMIN.');
+      return;
+    }
+    const reqTicketId = String((document.getElementById('inpRbacApprTicketId') || {}).value || '').trim();
+    const resolution = String((document.getElementById('selRbacApprDecision') || {}).value || 'APPROVED');
+    dispatchTargetOrGroupCommand('RBAC_RESOLVE_APPROVAL', { reqTicketId, resolution });
+  }
+
+  function dispatchCoordinatorRequestFromUi() {
+    const targetAction = String((document.getElementById('inpRbacEscAction') || {}).value || 'WIPE').trim().toUpperCase();
+    const reason = String((document.getElementById('inpRbacEscReason') || {}).value || '').trim();
+    dispatchTargetOrGroupCommand('RBAC_REQUEST_APPROVAL', {
+      targetAction,
+      requesterRole: activeDashboardRbacRole,
+      payloadJson: JSON.stringify({ reason })
+    });
+  }
+
+  function dispatchHostApprovalReqFromUi() {
+    const reason = String((document.getElementById('inpRbacHostReqReason') || {}).value || '').trim();
+    dispatchTargetOrGroupCommand('REQUEST_HOST_APPROVAL', {
+      targetAction: 'APPROVE_SERVICE_STOP',
+      requesterRole: 'CLIENT_DEVICE_HOST',
+      payloadJson: JSON.stringify({ reason, source: 'PWA_HOST_PORTAL' })
+    });
+  }
+
+  function applyHashRouteAndFlags(rawHash, isInitialBoot) {
+    const cleanHash = String(rawHash || '');
+    const body = cleanHash.startsWith('#/') ? cleanHash.slice(2) : cleanHash.replace(/^#/, '');
+    const parts = body.split('?');
+    const routeName = (parts[0] || '').trim();
+    const qs = new URLSearchParams(parts[1] || '');
+
+    const qRole = qs.get('role');
+    const qGroups = qs.get('groups');
+    if (qRole && (qRole.toUpperCase() in RBAC_ROLE_META)) {
+      setDashboardRbacRole(qRole, false, qGroups ? qGroups.split(',') : undefined);
+    } else if (qGroups) {
+      setRbacAllowedGroups(qGroups);
+    }
+
+    if (routeName && routeName in RAIL_PAGE_META) {
+      if (routeName !== activeRailPage || isInitialBoot) {
+        switchRailPage(routeName, true);
+      }
+    }
+
+    const qWave = qs.get('wave');
+    if (qWave === '1' || qWave === 'true') {
+      toggleMapWaveSweep(true);
+    } else if (qWave === '0' || qWave === 'false') {
+      toggleMapWaveSweep(false);
+    }
+
+    const qRadar = qs.get('radar');
+    if (qRadar === '1' || qRadar === 'true') {
+      setOfflineVectorWaveMode(true, false);
+    }
+
+    const qFs = qs.get('fullscreen');
+    if (qFs === '1' || qFs === 'true') {
+      setTimeout(() => toggleMapFullscreen(true), isInitialBoot ? 180 : 40);
+    } else if (qFs === '0' || qFs === 'false') {
+      toggleMapFullscreen(false);
+    }
+  }
+
+  window.bootstrapFromAndroidApp = function(bootstrapInput) {
+    try {
+      const data = (typeof bootstrapInput === 'string') ? JSON.parse(bootstrapInput) : (bootstrapInput || {});
+      if (!data || typeof data !== 'object') return false;
+      if (data.username) config.user = String(data.username).trim();
+      if (data.password) config.pass = String(data.password);
+      if (data.mqttUrl) config.url = String(data.mqttUrl).trim();
+      if (data.wsUrl) {
+        config.wsUrl = String(data.wsUrl).trim();
+        config.wsEnabled = true;
+      }
+      if (data.activeProtocol) config.activeProtocol = String(data.activeProtocol).trim().toUpperCase();
+      if (data.pairedDeviceId) pinnedRbacHostDeviceId = String(data.pairedDeviceId).trim();
+
+      if (data.pairedDeviceId && !devicesFleet[data.pairedDeviceId]) {
+        devicesFleet[data.pairedDeviceId] = {
+          imei: data.pairedDeviceId,
+          deviceId: data.pairedDeviceId,
+          status: 'ONLINE',
+          groupId: data.primaryGroup || (Array.isArray(data.allowedGroups) ? data.allowedGroups[0] : '') || 'default',
+          lastSeenTime: Date.now()
+        };
+      }
+      if (Array.isArray(data.fleetSnapshot)) {
+        data.fleetSnapshot.forEach(item => {
+          if (item && (item.deviceId || item.imei)) {
+            const id = String(item.deviceId || item.imei).trim();
+            devicesFleet[id] = Object.assign({ imei: id, deviceId: id, lastSeenTime: Date.now() }, devicesFleet[id] || {}, item);
+          }
+        });
+      }
+      if (data.pairedDeviceId && (!currentTargetImei || !devicesFleet[currentTargetImei])) {
+        currentTargetImei = String(data.pairedDeviceId).trim();
+      }
+      if (data.role) {
+        setDashboardRbacRole(data.role, false, data.allowedGroups || ['*']);
+      } else if (data.allowedGroups) {
+        setRbacAllowedGroups(data.allowedGroups);
+      }
+      if (data.waveEnabled !== undefined) {
+        toggleMapWaveSweep(!!data.waveEnabled);
+      }
+      if (data.vectorRadar) {
+        setOfflineVectorWaveMode(true, false);
+      }
+      if (data.initialRoute && (data.initialRoute in RAIL_PAGE_META)) {
+        switchRailPage(data.initialRoute, true);
+      }
+      if (data.fullscreen) {
+        setTimeout(() => toggleMapFullscreen(true), 160);
+      }
+      if (typeof syncUserNamespaceUi === 'function') syncUserNamespaceUi();
+      if (typeof updateProtocolSwitchUi === 'function') updateProtocolSwitchUi();
+      if (typeof renderLeftDeviceSidebar === 'function') renderLeftDeviceSidebar();
+      if (typeof updateFleetSummary === 'function') updateFleetSummary();
+      if (typeof updateAllFleetMarkers === 'function') updateAllFleetMarkers();
+      if (typeof renderOfflineVectorWaveMap === 'function') renderOfflineVectorWaveMap();
+      return true;
+    } catch (e) {
+      logTerminal('err', `[ANDROID BRIDGE] Bootstrap parse error: ${e && e.message ? e.message : e}`);
+      return false;
+    }
+  };
+
+  window.onAndroidTransportPacket = function(protocolId, topic, payloadJson) {
+    try {
+      if (SimToolTransportHub && typeof SimToolTransportHub.handleIncomingTransportPacket === 'function') {
+        SimToolTransportHub.handleIncomingTransportPacket(protocolId || 'MQTT', topic || '', payloadJson || '', '');
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  // ==========================================
   // 12. INITIALIZATION ON BOOT
   // ==========================================
   window.addEventListener('DOMContentLoaded', () => {
     loadConfig();
+    let androidBootRaw = null;
+    let androidBootObj = null;
+    if (window.SimToolAndroidBridge && typeof window.SimToolAndroidBridge.getSessionBootstrapJson === 'function') {
+      try {
+        androidBootRaw = window.SimToolAndroidBridge.getSessionBootstrapJson();
+        if (androidBootRaw) {
+          androidBootObj = (typeof androidBootRaw === 'string') ? JSON.parse(androidBootRaw) : androidBootRaw;
+          if (androidBootObj.username) config.user = String(androidBootObj.username).trim();
+          if (androidBootObj.password) config.pass = String(androidBootObj.password);
+          if (androidBootObj.mqttUrl) config.url = String(androidBootObj.mqttUrl).trim();
+          if (androidBootObj.wsUrl) {
+            config.wsUrl = String(androidBootObj.wsUrl).trim();
+            config.wsEnabled = true;
+          }
+          if (androidBootObj.activeProtocol) config.activeProtocol = String(androidBootObj.activeProtocol).trim().toUpperCase();
+        }
+      } catch (e) {}
+    }
     if (isUserAuthenticated()) {
       loadFleetFromLocalStorage();
       loadNmHistoryFromLocalStorage();
       loadTargetImei();
     } else {
       resetUserScopedDashboardState();
+    }
+    if (androidBootObj) {
+      window.bootstrapFromAndroidApp(androidBootObj);
     }
     syncUserNamespaceUi();
     populateDisguiseDropdown();
@@ -29034,23 +31518,24 @@
     startGpsWatch();
     restoreSidebarLayoutPrefs();
     initResponsiveRailKeyboardNav();
-    let initialRoute = 'map';
+    let initialRoute = (androidBootObj && androidBootObj.initialRoute && (androidBootObj.initialRoute in RAIL_PAGE_META))
+      ? androidBootObj.initialRoute : 'map';
     if (window.location.hash && window.location.hash.startsWith('#/')) {
       const candidate = window.location.hash.slice(2).split('?')[0].trim();
       if (candidate in RAIL_PAGE_META) initialRoute = candidate;
-    } else {
+    } else if (!androidBootObj || !androidBootObj.initialRoute) {
       try {
         const storedRoute = localStorage.getItem('dash_active_rail_page');
         if (storedRoute && storedRoute in RAIL_PAGE_META) initialRoute = storedRoute;
       } catch (e) {}
     }
     switchRailPage(initialRoute, true);
+    if (window.location.hash && window.location.hash.startsWith('#/')) {
+      applyHashRouteAndFlags(window.location.hash, true);
+    }
     window.addEventListener('hashchange', () => {
       if (window.location.hash && window.location.hash.startsWith('#/')) {
-        const nextRoute = window.location.hash.slice(2).split('?')[0].trim();
-        if (nextRoute in RAIL_PAGE_META && nextRoute !== activeRailPage) {
-          switchRailPage(nextRoute, true);
-        }
+        applyHashRouteAndFlags(window.location.hash, false);
       }
     });
     updateFleetSummary();
@@ -29084,10 +31569,30 @@
       renderSimtoolVaultUi();
     }
 
-    if (isUserAuthenticated()) {
+    if (typeof applyDashboardRbacRoleUi === 'function') {
+      applyDashboardRbacRoleUi();
+    }
+
+    if (typeof updateProtocolSwitchUi === 'function') {
+      updateProtocolSwitchUi();
+    }
+    document.addEventListener('click', () => {
+      if (typeof closeProtocolSwitchPopover === 'function') closeProtocolSwitchPopover();
+    });
+
+    const hasAndroidBridge = !!(window.SimToolAndroidBridge && typeof window.SimToolAndroidBridge.dispatchCommandJson === 'function');
+    if (hasAndroidBridge) {
+      updateBrokerPill('online', 'Android Bridge (MQTT + WS)');
+      syncUserNamespaceUi();
+      hydrateFleetFromIndexedDb();
+      logTerminal('sys', `[ANDROID BRIDGE] Connected to native TrackingService (${config.activeProtocol || 'MQTT'} + WS failover).`);
+    } else if (isUserAuthenticated()) {
       syncUserNamespaceUi();
       hydrateFleetFromIndexedDb();
       initMqttWebSocket();
+      if (config.wsEnabled && config.wsUrl && typeof initDashboardWebSocket === 'function') {
+        initDashboardWebSocket();
+      }
     } else {
       updateBrokerPill('offline', 'Auth Required');
       openMqttAuthModal(true);
