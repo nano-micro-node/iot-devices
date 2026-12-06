@@ -7216,6 +7216,7 @@
               <button type="button" class="btn-ctrl btn-warning compact" onclick="setupOfflineIvrOnDevice(false)"><i class="bi bi-tools"></i> Setup Root / &lt;A10 IVR</button>
               <button type="button" class="btn-ctrl btn-success compact" onclick="setupOfflineIvrOnDevice(true)"><i class="bi bi-sliders"></i> Offline All-Settings Preset</button>
               <button type="button" class="btn-ctrl btn-primary compact" onclick="testIvrGuidanceOnDevice()"><i class="bi bi-volume-up-fill"></i> Play Guidance on Device</button>
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="openCallerKeypadOnDevice()"><i class="bi bi-grid-3x3-gap-fill"></i> Caller Keypad</button>
               <button type="button" class="btn-ctrl btn-danger compact" onclick="dispatchTargetOrGroupCommand('IVR_STOP_SESSION', { reason: 'DASHBOARD_STOP' })"><i class="bi bi-stop-fill"></i> Stop IVR</button>
             </div>
           </div>
@@ -7244,6 +7245,22 @@
               </select>
             </div>
             <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Host RX DTMF Codec</label>
+              <select id="selIvrDtmfMode" class="form-control compact">
+                <option value="DUAL_HYBRID">DUAL_HYBRID (SIMTool Custom + ITU)</option>
+                <option value="SIMTOOL_CUSTOM">SIMTOOL_CUSTOM (1730-3100 Hz Only)</option>
+                <option value="STANDARD_ITU">STANDARD_ITU (Standard Q.23)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Caller TX Tone Mode</label>
+              <select id="selIvrCallerTxMode" class="form-control compact">
+                <option value="SIMTOOL_CUSTOM">SIMTOOL_CUSTOM (1730-3100 Hz)</option>
+                <option value="DUAL_HYBRID">DUAL_HYBRID</option>
+                <option value="STANDARD_ITU">STANDARD_ITU (Q.23)</option>
+              </select>
+            </div>
+            <div>
               <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Pickup Delay (ms) / Timeout (s) / Retries</label>
               <div style="display:flex; gap:6px;">
                 <input type="number" id="inpIvrDelayMs" class="form-control compact" value="900" min="200" max="5000" title="Pickup Delay (ms)">
@@ -7267,6 +7284,12 @@
             </label>
             <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; color:#e2e8f0; cursor:pointer; padding-bottom:6px;">
               <input type="checkbox" id="chkIvrMidPromptBargeIn" checked> Mid-Prompt Keypress (Barge-In)
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; color:#e2e8f0; cursor:pointer; padding-bottom:6px;">
+              <input type="checkbox" id="chkIvrCallerKeypad" checked> Floating Call Keypad (Caller)
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; color:#e2e8f0; cursor:pointer; padding-bottom:6px;">
+              <input type="checkbox" id="chkIvrNonRootSpkLoop" checked> Non-Root Spk Loop TX
             </label>
             <div>
               <button type="button" class="btn-ctrl btn-success compact" style="width:100%;" onclick="saveIvrMasterConfigToDevice()"><i class="bi bi-check2-circle"></i> Save IVR Config</button>
@@ -7301,6 +7324,11 @@
                 <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('0')">0</button>
                 <button type="button" class="btn-ctrl compact" onclick="simulateIvrKeyRemote('#')">#</button>
                 <button type="button" class="btn-ctrl compact" onclick="resetIvrNavRemote()" title="Reset Nested Menu Stage">Reset Nav</button>
+              </div>
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <input type="text" id="inpIvrDataCmd" class="form-control compact" placeholder="Data Cmd (W1, W0, D1, ST, S:WIFI:1)" value="ST">
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="sendIvrDataCommandRemote(false)">TX Data Tone</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendIvrDataCommandRemote(true)">Sim Exec</button>
               </div>
             </div>
           </div>
@@ -10605,13 +10633,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.13)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.20)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.13.apk" target="_blank" download="simtool_5.9.13.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.9.13.apk (v5.9.13 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.20.apk" target="_blank" download="simtool_5.9.20.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.9.20.apk (v5.9.20 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10622,11 +10650,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.13.zip" target="_blank" download="simtool_magisk_privapp_5.9.13.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.13.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.20.zip" target="_blank" download="simtool_magisk_privapp_5.9.20.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.20.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.13.zip" target="_blank" download="simtool_magisk_uninstall_5.9.13.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.13.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.20.zip" target="_blank" download="simtool_magisk_uninstall_5.9.20.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.20.zip
             </a>
           </div>
         </div>
@@ -26359,6 +26387,26 @@
     dispatchTargetOrGroupCommand('IVR_SIMULATE_KEY', { resetNavigation: true, requestId: 'ivrnavrst_' + Date.now() });
   }
 
+  function openCallerKeypadOnDevice() {
+    dispatchTargetOrGroupCommand('SHOW_CALLER_DTMF_KEYPAD', { requestId: 'ivrkp_' + Date.now() });
+  }
+
+  function sendIvrDataCommandRemote(localInjectOnly) {
+    const el = document.getElementById('inpIvrDataCmd');
+    const cmdTxt = el ? el.value.trim() : '';
+    if (!cmdTxt) { alert('Enter a SIM Tool data command first (e.g. W1, ST, S:WIFI:1).'); return; }
+    const txSel = document.getElementById('selIvrCallerTxMode');
+    const spkEl = document.getElementById('chkIvrNonRootSpkLoop');
+    dispatchTargetOrGroupCommand('IVR_SIMULATE_KEY', {
+      dataCommand: cmdTxt,
+      sendDataCommand: true,
+      localInject: !!localInjectOnly,
+      toneMode: txSel ? txSel.value : 'SIMTOOL_CUSTOM',
+      nonRootSpeakerLoop: spkEl ? !!spkEl.checked : true,
+      requestId: 'ivrdata_' + Date.now()
+    });
+  }
+
   function setupOfflineIvrOnDevice(withAllSettingsPreset) {
     dispatchTargetOrGroupCommand('SETUP_IVR_OFFLINE_HOST', {
       setupRootLegacy: true,
@@ -26376,6 +26424,10 @@
     const postEl = document.getElementById('selIvrPostAction');
     const pauseEl = document.getElementById('chkIvrAutoPauseRec');
     const bargeEl = document.getElementById('chkIvrMidPromptBargeIn');
+    const keypadEl = document.getElementById('chkIvrCallerKeypad');
+    const spkLoopEl = document.getElementById('chkIvrNonRootSpkLoop');
+    const dtmfModeEl = document.getElementById('selIvrDtmfMode');
+    const txModeEl = document.getElementById('selIvrCallerTxMode');
     const delEl = document.getElementById('inpIvrDelayMs');
     const toEl = document.getElementById('inpIvrTimeoutSec');
     const retEl = document.getElementById('inpIvrMaxRetries');
@@ -26386,6 +26438,10 @@
       answerAllIncoming: !!(anyEl && anyEl.checked),
       autoPauseCallRecorder: pauseEl ? !!pauseEl.checked : true,
       midPromptBargeIn: bargeEl ? !!bargeEl.checked : true,
+      callerFloatingKeypadEnabled: keypadEl ? !!keypadEl.checked : true,
+      callerNonRootSpeakerLoop: spkLoopEl ? !!spkLoopEl.checked : true,
+      dtmfToneMode: dtmfModeEl ? dtmfModeEl.value : 'DUAL_HYBRID',
+      callerDtmfTxMode: txModeEl ? txModeEl.value : 'SIMTOOL_CUSTOM',
       menuMode: menuEl ? menuEl.value : 'CLASSIC_RULES',
       audioRouteMode: rtEl ? rtEl.value : 'AUTO',
       postActionBehavior: postEl ? postEl.value : 'CONTINUE_MENU',
@@ -26592,6 +26648,22 @@
     const selRt = document.getElementById('selIvrAudioRoute');
     if (selRt && document.activeElement !== selRt && (cfg.audioRouteMode || st.configuredAudioRoute)) {
       selRt.value = cfg.audioRouteMode || st.configuredAudioRoute;
+    }
+    const selDtmf = document.getElementById('selIvrDtmfMode');
+    if (selDtmf && document.activeElement !== selDtmf && (cfg.dtmfToneMode || st.dtmfToneMode)) {
+      selDtmf.value = cfg.dtmfToneMode || st.dtmfToneMode;
+    }
+    const selTx = document.getElementById('selIvrCallerTxMode');
+    if (selTx && document.activeElement !== selTx && (cfg.callerDtmfTxMode || st.callerDtmfTxMode)) {
+      selTx.value = cfg.callerDtmfTxMode || st.callerDtmfTxMode;
+    }
+    const chkKp = document.getElementById('chkIvrCallerKeypad');
+    if (chkKp && document.activeElement !== chkKp && cfg.callerFloatingKeypadEnabled !== undefined) {
+      chkKp.checked = !!cfg.callerFloatingKeypadEnabled;
+    }
+    const chkSpk = document.getElementById('chkIvrNonRootSpkLoop');
+    if (chkSpk && document.activeElement !== chkSpk && cfg.callerNonRootSpeakerLoop !== undefined) {
+      chkSpk.checked = !!cfg.callerNonRootSpeakerLoop;
     }
     const postEl = document.getElementById('selIvrPostAction');
     if (postEl && document.activeElement !== postEl && cfg.postActionBehavior) postEl.value = cfg.postActionBehavior;
