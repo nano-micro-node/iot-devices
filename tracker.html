@@ -6564,6 +6564,12 @@
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchCentralCommand('RECONNECT_MQTT', {})">Reconnect MQTT</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchCentralCommand('SET_FEATURE', { feature: 'advanced_telecom_dashboard', enabled: false })"><i class="bi bi-person"></i> Normal User UI</button>
                 <button type="button" class="btn-ctrl btn-success compact" onclick="dispatchCentralCommand('SET_FEATURE', { feature: 'advanced_telecom_dashboard', enabled: true })"><i class="bi bi-layout-wtf"></i> Advanced User (5-Tab)</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="dispatchCentralCommand('SET_ALWAYS_DISPLAY', { enabled: true, openNow: true, autoOpen: true, keepScreenOn: true })"><i class="bi bi-display-fill"></i> Always Display ON</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchCentralCommand('SET_ALWAYS_DISPLAY', { enabled: false, closeNow: true })"><i class="bi bi-display"></i> Always Display OFF</button>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="dispatchCentralCommand('OPEN_CUSTOM_DASHBOARD', {})"><i class="bi bi-grid-1x2-fill"></i> Open Custom Deck</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchCentralCommand('CLOSE_CUSTOM_DASHBOARD', {})"><i class="bi bi-x-square"></i> Close Deck</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchCentralCommand('GET_SMS_CMD_CONFIG', {})"><i class="bi bi-chat-square-text"></i> Sync SMS Cmd</button>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="dispatchCentralCommand('OPEN_SMS_MESSENGER', {})"><i class="bi bi-chat-dots-fill"></i> Open Native SMS</button>
                 <button type="button" class="btn-ctrl btn-danger compact" data-cap="NORMAL" onclick="dispatchCentralCommand('TRIGGER_ALARM', { duration: 30 })"><i class="bi bi-volume-up-fill"></i> Siren 30s</button>
                 <button type="button" class="btn-ctrl btn-warning compact" data-cap="NORMAL" onclick="dispatchCentralCommand('STOP_ALARM', {})"><i class="bi bi-stop-circle"></i> Stop Siren</button>
               </div>
@@ -10596,13 +10602,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.8.9)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.2)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.8.9.apk" target="_blank" download="simtool_5.8.9.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.8.9.apk (v5.8.9 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.2.apk" target="_blank" download="simtool_5.9.2.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.9.2.apk (v5.9.2 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10613,11 +10619,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.8.9.zip" target="_blank" download="simtool_magisk_privapp_5.8.9.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.8.9.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.2.zip" target="_blank" download="simtool_magisk_privapp_5.9.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.2.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.8.9.zip" target="_blank" download="simtool_magisk_uninstall_5.8.9.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.8.9.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.2.zip" target="_blank" download="simtool_magisk_uninstall_5.9.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.2.zip
             </a>
           </div>
         </div>
@@ -11780,7 +11786,8 @@
     "Terminal",
     "Files",
     "Clock",
-    "System Helper"
+    "System Helper",
+    "SMS"
   ];
 
   const LAUNCHER_ICON_PRESETS = [
@@ -11794,7 +11801,8 @@
     { key: "notes", label: "Notes Pad", icon: "bi-journal-text", bg: "#78350f", fg: "#fde68a" },
     { key: "flashlight", label: "Flashlight Torch", icon: "bi-lightning-charge-fill", bg: "#1e293b", fg: "#fde047" },
     { key: "compass", label: "Compass Rose", icon: "bi-compass-fill", bg: "#0f172a", fg: "#f87171" },
-    { key: "terminal", label: "Terminal Console", icon: "bi-terminal-fill", bg: "#052e16", fg: "#4ade80" }
+    { key: "terminal", label: "Terminal Console", icon: "bi-terminal-fill", bg: "#052e16", fg: "#4ade80" },
+    { key: "sms", label: "Messages / SMS Bubble", icon: "bi-chat-dots-fill", bg: "#1a73e8", fg: "#ffffff" }
   ];
 
   const LAUNCHER_DEFAULT_ICON_MAP = {
@@ -11827,7 +11835,8 @@
     "Terminal": "terminal",
     "Files": "notes",
     "Clock": "compass",
-    "System Helper": "gear"
+    "System Helper": "gear",
+    "SMS": "sms"
   };
 
   function resolveBrandIconMeta(iconKey, launcherName) {
@@ -16825,6 +16834,9 @@
     mcu_bridge_enabled: 'mcuBridgeEnabled',
     mcu_auto_connect: 'mcuAutoConnectEnabled',
     mcu_auto_baud_recovery: 'mcuAutoBaudRecoveryEnabled',
+    ivr_enabled: 'ivrEnabled',
+    sms_cmd_enabled: 'smsCmdEnabled',
+    always_display_dashboard: 'alwaysDisplayDashboardEnabled',
     mcu_default_baud_rate: 'mcuDefaultBaudRate',
     mdns_auto_publish_discovery: 'mdnsAutoPublishDiscovery',
     max_failed_attempts: 'maxFailedAttempts',
@@ -19153,6 +19165,18 @@
       IVR_TEST_GUIDANCE: 'Play Saved IVR Guidance on Device',
       IVR_STOP_SESSION: 'Stop Active On-Device IVR Session',
       IVR_SESSION_FINISHED: 'On-Device IVR Session Completed',
+      GET_SMS_CMD_CONFIG: 'Sync Offline GSM SMS JSON Command Config',
+      GET_SMS_CMD_LOGS: 'Sync SMS JSON Command Debug Logs',
+      SET_SMS_CMD_CONFIG: 'Save Offline GSM SMS JSON Command Settings',
+      SET_SMS_CMD_NUMBERS: 'Save SMS Command Whitelist Numbers',
+      CLEAR_SMS_CMD_LOGS: 'Clear SMS Command Debug Logs',
+      OPEN_SMS_MESSENGER: 'Open Native SMS Messages Screen',
+      GET_CUSTOM_DASHBOARD: 'Sync Custom Dashboard & Layout',
+      SET_CUSTOM_DASHBOARD: 'Save Custom Dashboard Widgets',
+      SET_ALWAYS_DISPLAY: 'Toggle Always Display Fullscreen Dashboard',
+      OPEN_CUSTOM_DASHBOARD: 'Open Fullscreen Custom Dashboard',
+      CLOSE_CUSTOM_DASHBOARD: 'Close Fullscreen Custom Dashboard',
+      PUBLISH_CUSTOM_MQTT: 'Publish Custom Dashboard MQTT Message',
       RECONNECT_MQTT: 'Reconnect MQTT Client',
       GET_PACKAGES: 'Fetch Filtered Apps List',
       GET_HIDDEN_APPS_STATUS: 'Sync Hidden Apps Vault',
@@ -21278,7 +21302,9 @@
     { key: 'mcu_bridge_enabled', stateKey: 'mcuBridgeEnabled', label: 'Microcontroller UART & Audio Bridge', icon: 'bi-motherboard-fill', color: '#38bdf8', def: false, cap: 'NORMAL' },
     { key: 'mcu_auto_connect', stateKey: 'mcuAutoConnectEnabled', label: 'MCU Bridge Auto-Connect on Boot', icon: 'bi-plug-fill', color: '#34d399', def: false, cap: 'NORMAL' },
     { key: 'mcu_auto_baud_recovery', stateKey: 'mcuAutoBaudRecoveryEnabled', label: 'MCU Auto-Baud Probe (>10 Mismatch / Unknown RX)', icon: 'bi-speedometer2', color: '#fbbf24', def: true, cap: 'NORMAL' },
-    { key: 'ivr_enabled', stateKey: 'ivrEnabled', label: 'On-Device IVR Auto-Pickup (Max 10 Numbers)', icon: 'bi-telephone-forward-fill', color: '#38bdf8', def: false, cap: 'NORMAL' }
+    { key: 'ivr_enabled', stateKey: 'ivrEnabled', label: 'On-Device IVR Auto-Pickup (Max 10 Numbers)', icon: 'bi-telephone-forward-fill', color: '#38bdf8', def: false, cap: 'NORMAL' },
+    { key: 'sms_cmd_enabled', stateKey: 'smsCmdEnabled', label: 'Offline/GSM SMS JSON Command Control', icon: 'bi-chat-square-text-fill', color: '#34d399', def: false, cap: 'NORMAL' },
+    { key: 'always_display_dashboard', stateKey: 'alwaysDisplayDashboardEnabled', label: 'Always Display Fullscreen Custom Dashboard', icon: 'bi-display-fill', color: '#34d399', def: false, cap: 'NORMAL' }
   ];
 
   const DPC_POLICY_GROUPS = [
@@ -26082,7 +26108,8 @@
     { type: 'FEAT', cap: 'NORMAL', key: 'sms_monitor', stateKey: 'smsMonitorEnabled', domKey: 'cm_feat_smsMonitorEnabled', label: 'Live SMS Monitor Push', icon: 'bi-chat-dots', color: '#a855f7', labels: { on: 'ENABLED', off: 'DISABLED' } },
     { type: 'FEAT', cap: 'NORMAL', key: 'call_auto_block', stateKey: 'callAutoBlockEnabled', domKey: 'cm_feat_callAutoBlockEnabled', label: 'Auto Incoming Call Blocker', icon: 'bi-slash-circle', color: '#fbbf24', labels: { on: 'ENABLED', off: 'DISABLED' } },
     { type: 'FEAT', cap: 'NORMAL', key: 'call_recording_enabled', stateKey: 'callRecordingEnabled', domKey: 'cm_feat_callRecordingEnabled', label: 'Auto Call Recording (.mp3)', icon: 'bi-record-circle', color: '#ef4444', labels: { on: 'ENABLED', off: 'DISABLED' } },
-    { type: 'FEAT', cap: 'NORMAL', key: 'ivr_enabled', stateKey: 'ivrEnabled', domKey: 'cm_feat_ivrEnabled', label: 'On-Device IVR Auto-Pickup', icon: 'bi-telephone-forward', color: '#38bdf8', labels: { on: 'ENABLED', off: 'DISABLED' } }
+    { type: 'FEAT', cap: 'NORMAL', key: 'ivr_enabled', stateKey: 'ivrEnabled', domKey: 'cm_feat_ivrEnabled', label: 'On-Device IVR Auto-Pickup', icon: 'bi-telephone-forward', color: '#38bdf8', labels: { on: 'ENABLED', off: 'DISABLED' } },
+    { type: 'FEAT', cap: 'NORMAL', key: 'sms_cmd_enabled', stateKey: 'smsCmdEnabled', domKey: 'cm_feat_smsCmdEnabled', label: 'Offline GSM SMS JSON Commands', icon: 'bi-chat-dots-fill', color: '#34d399', labels: { on: 'ENABLED', off: 'DISABLED' } }
   ];
 
   const commsLastStatusByDevice = {};
@@ -26127,6 +26154,12 @@
       IVR_STOP_SESSION: true,
       DELETE_IVR_VOICEMAIL: true,
       IVR_SESSION_FINISHED: true,
+      GET_SMS_CMD_CONFIG: true,
+      GET_SMS_CMD_LOGS: true,
+      SET_SMS_CMD_CONFIG: true,
+      SET_SMS_CMD_NUMBERS: true,
+      CLEAR_SMS_CMD_LOGS: true,
+      OPEN_SMS_MESSENGER: true,
       GRANT_PERMISSIONS: true
     };
     if (!commsActions[action]) return;
