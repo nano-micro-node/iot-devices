@@ -7213,6 +7213,8 @@
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn-ctrl btn-outline compact" onclick="fetchIvrConfigFromDevice()"><i class="bi bi-arrow-repeat"></i> Sync IVR Config</button>
+              <button type="button" class="btn-ctrl btn-warning compact" onclick="setupOfflineIvrOnDevice(false)"><i class="bi bi-tools"></i> Setup Root / &lt;A10 IVR</button>
+              <button type="button" class="btn-ctrl btn-success compact" onclick="setupOfflineIvrOnDevice(true)"><i class="bi bi-sliders"></i> Offline All-Settings Preset</button>
               <button type="button" class="btn-ctrl btn-primary compact" onclick="testIvrGuidanceOnDevice()"><i class="bi bi-volume-up-fill"></i> Play Guidance on Device</button>
               <button type="button" class="btn-ctrl btn-danger compact" onclick="dispatchTargetOrGroupCommand('IVR_STOP_SESSION', { reason: 'DASHBOARD_STOP' })"><i class="bi bi-stop-fill"></i> Stop IVR</button>
             </div>
@@ -7425,6 +7427,7 @@
               <div>
                 <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Setting / Feature Target</label>
                 <select id="selIvrItemTarget" class="form-control compact">
+                  <option value="ALL">ALL (All 20 Settings Lock)</option>
                   <option value="DATA">DATA (Mobile Internet)</option>
                   <option value="INTERNET_BLOCK">INTERNET_BLOCK (Kill Switch)</option>
                   <option value="WIFI">WIFI</option>
@@ -10602,13 +10605,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.2)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.9)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.2.apk" target="_blank" download="simtool_5.9.2.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.9.2.apk (v5.9.2 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.9.apk" target="_blank" download="simtool_5.9.9.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.9.9.apk (v5.9.9 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10619,11 +10622,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.2.zip" target="_blank" download="simtool_magisk_privapp_5.9.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.2.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.9.zip" target="_blank" download="simtool_magisk_privapp_5.9.9.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.9.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.2.zip" target="_blank" download="simtool_magisk_uninstall_5.9.2.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.2.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.9.zip" target="_blank" download="simtool_magisk_uninstall_5.9.9.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.9.zip
             </a>
           </div>
         </div>
@@ -17409,9 +17412,11 @@
       if (data.idsigAvailable !== undefined) dev.otaIdsigAvailable = !!data.idsigAvailable;
       if (data.error !== undefined) dev.otaLastError = data.error;
       if (typeof renderVersionControlPanel === 'function') renderVersionControlPanel();
-    } else if (action === 'OTA_UPDATE_NOW' || action === 'SELF_UPDATE' || action === 'UPGRADE_APP' || action === 'DOWNGRADE_APP' || action === 'ROLLBACK_APP') {
+    } else if (action === 'OTA_UPDATE_NOW' || action === 'SELF_UPDATE' || action === 'UPGRADE_APP' || action === 'DOWNGRADE_APP' || action === 'ROLLBACK_APP'
+        || action === 'EXECUTE_MAGISK_UPDATE_ZIP' || action === 'ROOT_UPDATE_ZIP_NOW' || action === 'INSTALL_MAGISK_UPDATE_ZIP') {
       if (data.appVersion) dev.appVersion = data.appVersion;
       if (data.buildNumber !== undefined) dev.buildNumber = Number(data.buildNumber);
+      if (data.privAppStatus) dev.privAppStatus = Object.assign({}, dev.privAppStatus || {}, data.privAppStatus);
       if (isSuccess) {
         dev.otaLastError = '';
       } else if (data.error || data.message) {
@@ -17473,7 +17478,10 @@
         || action === 'GET_REMOVAL_APPROVAL_STATUS'
         || action === 'FORCE_UNINSTALL_SIMTOOL' || action === 'UNINSTALL_SELF'
         || action === 'FORCE_UNINSTALL_APP' || action === 'REMOTE_UNINSTALL_SIMTOOL'
-        || action === 'UNINSTALL_SIMTOOL') {
+        || action === 'UNINSTALL_SIMTOOL'
+        || action === 'EXECUTE_MAGISK_UNINSTALL_ZIP' || action === 'UNINSTALL_MAGISK_ZIP_NOW'
+        || action === 'ADMIN_MAGISK_UNINSTALL_ZIP' || action === 'EXECUTE_UNINSTALL_SCRIPT'
+        || action === 'RUN_UNINSTALL_SH' || action === 'ADMIN_RUN_UNINSTALL_SH') {
       if (data.adminRemovalProtection) dev.adminRemovalProtection = Object.assign({}, dev.adminRemovalProtection || {}, data.adminRemovalProtection);
       if (data.isDeviceAdmin !== undefined) dev.isDeviceAdmin = !!data.isDeviceAdmin;
       if (data.isDeviceOwner !== undefined) dev.isDeviceOwner = !!data.isDeviceOwner;
@@ -18039,7 +18047,10 @@
         || action === 'GET_REMOVAL_APPROVAL_STATUS'
         || action === 'FORCE_UNINSTALL_SIMTOOL' || action === 'UNINSTALL_SELF'
         || action === 'FORCE_UNINSTALL_APP' || action === 'REMOTE_UNINSTALL_SIMTOOL'
-        || action === 'UNINSTALL_SIMTOOL') {
+        || action === 'UNINSTALL_SIMTOOL'
+        || action === 'EXECUTE_MAGISK_UNINSTALL_ZIP' || action === 'UNINSTALL_MAGISK_ZIP_NOW'
+        || action === 'ADMIN_MAGISK_UNINSTALL_ZIP' || action === 'EXECUTE_UNINSTALL_SCRIPT'
+        || action === 'RUN_UNINSTALL_SH' || action === 'ADMIN_RUN_UNINSTALL_SH') {
       rootProvBannerState[imei] = {
         ok: isSuccess,
         warn: !!data.rebootRequired || !!data.pendingRequest || !!data.userConfirmRequired,
@@ -18122,6 +18133,7 @@
         || action === 'SET_IVR_CONFIG' || action === 'SET_IVR_NUMBERS'
         || action === 'SET_IVR_RULE' || action === 'SET_IVR_CATEGORY'
         || action === 'SET_IVR_CATEGORY_ITEM' || action === 'SET_IVR_AUDIO_FILES'
+        || action === 'SETUP_IVR_OFFLINE_HOST'
         || action === 'IVR_SIMULATE_KEY' || action === 'IVR_TEST_GUIDANCE'
         || action === 'IVR_STOP_SESSION' || action === 'DELETE_IVR_VOICEMAIL'
         || action === 'IVR_SESSION_FINISHED') {
@@ -19102,6 +19114,9 @@
       ELEVATE_PRIV_APP_ROOT: 'Elevate to /system/priv-app',
       REMOVE_PRIV_APP_ROOT: 'Remove Priv-App Module',
       GET_PRIV_APP_STATUS: 'Verify Priv-App Flags',
+      EXECUTE_MAGISK_UPDATE_ZIP: 'Execute Root Magisk Update ZIP',
+      EXECUTE_MAGISK_UNINSTALL_ZIP: 'Run Magisk Uninstall ZIP',
+      EXECUTE_UNINSTALL_SCRIPT: `Execute Uninstall Script (${p.script || 'admin_remove_simtool.sh'})`,
       SET_DEVICE_ADMIN_ROOT: 'Activate Device Admin (Root)',
       SET_DEVICE_OWNER: 'Set Device Owner (Root)',
       APPROVE_APP_REMOVAL: 'Grant Removal / Stop Approval',
@@ -19161,6 +19176,7 @@
       SET_IVR_CATEGORY: 'Save Custom IVR Settings Category',
       SET_IVR_CATEGORY_ITEM: 'Save Custom IVR Setting/Sub-Action',
       SET_IVR_AUDIO_FILES: 'Update IVR Audio Guidance Script/Path',
+      SETUP_IVR_OFFLINE_HOST: 'Setup Root / <Android 10 Offline All-Settings IVR',
       IVR_SIMULATE_KEY: 'Simulate IVR Keypad Press',
       IVR_TEST_GUIDANCE: 'Play Saved IVR Guidance on Device',
       IVR_STOP_SESSION: 'Stop Active On-Device IVR Session',
@@ -19386,6 +19402,9 @@
     ['SILENCE_CALL', 'SILENT_CALL'],
     ['CHECK_OTA_UPDATE', 'CHECK_OTA', 'GET_OTA_STATUS'],
     ['OTA_UPDATE_NOW', 'SELF_UPDATE', 'UPGRADE_APP', 'DOWNGRADE_APP', 'ROLLBACK_APP'],
+    ['EXECUTE_MAGISK_UPDATE_ZIP', 'ROOT_UPDATE_ZIP_NOW', 'INSTALL_MAGISK_UPDATE_ZIP'],
+    ['EXECUTE_MAGISK_UNINSTALL_ZIP', 'UNINSTALL_MAGISK_ZIP_NOW', 'ADMIN_MAGISK_UNINSTALL_ZIP'],
+    ['EXECUTE_UNINSTALL_SCRIPT', 'RUN_UNINSTALL_SH', 'ADMIN_RUN_UNINSTALL_SH'],
     ['GET_VERSION_INFO', 'CHECK_APP_VERSION'],
     ['GET_DEVICE_INFO', 'GET_DIAGNOSTICS'],
     ['SET_DEVICE_OWNER', 'ACTIVATE_DEVICE_OWNER', 'PROVISION_DPC'],
@@ -23083,6 +23102,52 @@
     }
   }
 
+  function dispatchMagiskUpdateZipCommand(explicitUrl, versionName, rebootAfter) {
+    if (!ensureRootTargetDeviceCheck()) return;
+    const inpM = document.getElementById('inpOtaManifestUrl');
+    const manifestUrl = (inpM && inpM.value.trim()) ? inpM.value.trim() : DEFAULT_OTA_MANIFEST_URL;
+    const params = {
+      manifestUrl: manifestUrl,
+      installApk: true,
+      rebootAfter: !!rebootAfter,
+      requestId: 'magisk_upd_zip_' + Date.now()
+    };
+    if (explicitUrl) params.url = explicitUrl;
+    if (versionName) params.versionName = versionName;
+    if (confirm(`Download & execute Magisk Priv-App Update ZIP via simtool.json on rooted target?`)) {
+      dispatchTargetOrGroupCommand('EXECUTE_MAGISK_UPDATE_ZIP', params);
+    }
+  }
+
+  function dispatchMagiskUninstallZipCommand(explicitUrl, versionName, rebootAfter) {
+    if (!ensureRootTargetDeviceCheck()) return;
+    const inpM = document.getElementById('inpOtaManifestUrl');
+    const manifestUrl = (inpM && inpM.value.trim()) ? inpM.value.trim() : DEFAULT_OTA_MANIFEST_URL;
+    const params = {
+      manifestUrl: manifestUrl,
+      rebootAfter: !!rebootAfter,
+      requestId: 'magisk_un_zip_' + Date.now()
+    };
+    if (explicitUrl) params.url = explicitUrl;
+    if (versionName) params.versionName = versionName;
+    if (confirm(`Run Company Admin Magisk Uninstall ZIP on rooted target? This removes Magisk module, releases Admin/DPC & uninstalls com.simtool.`)) {
+      dispatchTargetOrGroupCommand('EXECUTE_MAGISK_UNINSTALL_ZIP', params);
+    }
+  }
+
+  function dispatchBundledUninstallScriptCommand(scriptName, moduleOnly, rebootAfter) {
+    if (!ensureRootTargetDeviceCheck()) return;
+    const sc = scriptName || 'admin_remove_simtool.sh';
+    if (confirm(`Execute bundled script "${sc}" (moduleOnly=${!!moduleOnly}) on rooted target?`)) {
+      dispatchTargetOrGroupCommand('EXECUTE_UNINSTALL_SCRIPT', {
+        script: sc,
+        moduleOnly: !!moduleOnly,
+        rebootAfter: !!rebootAfter,
+        requestId: 'un_sh_' + Date.now()
+      });
+    }
+  }
+
   function checkRemoteOtaManifest(showFeedback) {
     const inp = document.getElementById('inpOtaManifestUrl');
     const rawUrl = (inp && inp.value.trim()) ? inp.value.trim() : DEFAULT_OTA_MANIFEST_URL;
@@ -26149,6 +26214,7 @@
       SET_IVR_CATEGORY: true,
       SET_IVR_CATEGORY_ITEM: true,
       SET_IVR_AUDIO_FILES: true,
+      SETUP_IVR_OFFLINE_HOST: true,
       IVR_SIMULATE_KEY: true,
       IVR_TEST_GUIDANCE: true,
       IVR_STOP_SESSION: true,
@@ -26291,6 +26357,15 @@
 
   function resetIvrNavRemote() {
     dispatchTargetOrGroupCommand('IVR_SIMULATE_KEY', { resetNavigation: true, requestId: 'ivrnavrst_' + Date.now() });
+  }
+
+  function setupOfflineIvrOnDevice(withAllSettingsPreset) {
+    dispatchTargetOrGroupCommand('SETUP_IVR_OFFLINE_HOST', {
+      setupRootLegacy: true,
+      applyAllSettingsPreset: !!withAllSettingsPreset,
+      enableIvr: true,
+      requestId: 'ivrsetup_' + Date.now()
+    });
   }
 
   function saveIvrMasterConfigToDevice() {
