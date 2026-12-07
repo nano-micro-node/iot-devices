@@ -5353,6 +5353,8 @@
             <!-- Power-Off & Switch-Off Safety (Rooted & Non-Rooted) -->
             <div class="mdm-sub-heading"><i class="bi bi-power" style="color:#f87171;"></i> Power-Off &amp; Switch-Off Safety (Rooted &amp; Non-Rooted)
               <span class="bin-status-pill unk" id="st_powerGuardActive">OFF</span>
+              <span class="bin-status-pill unk" id="st_allowManualPowerOff">MANUAL OFF: BLOCKED</span>
+              <span class="bin-status-pill unk" id="st_autoPowerScheduleBadge">AUTO OFF/ON: OFF</span>
               <span class="bin-status-pill unk" id="st_a11yGuardActive">A11Y: --</span>
               <span class="bin-status-pill unk" id="st_fakePowerOffActive">DECOY: OFF</span>
               <span class="bin-status-pill unk" id="st_lostModeActive">LOST: OFF</span>
@@ -5362,12 +5364,13 @@
             </div>
             <div style="background:#070d14; border:1px solid rgba(248,113,113,0.28); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
               <div style="font-size:0.68rem; color:#94a3b8; margin-bottom:8px;">
-                Protects lost/stolen phones against Power Menu switch-off, hides Quick Settings when locked (DPC/Accessibility/Root), fires an instant pre-shutdown MQTT + GPS distress beacon, and supports Fake Power-Off decoy mode.
+                Protects lost/stolen phones against Power Menu switch-off, supports <strong>Reboot-Only (Grayed-Out Power Off)</strong> mode, hides Quick Settings when locked, and maintains Admin <strong>Auto Power-Off / Auto Power-On RTC</strong> schedules even when manual Power-Off is temporarily allowed.
               </div>
               <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-bottom:8px;">
                 <div class="control-row" style="margin:0;">
                   <select id="selPowerOffGuardMode" class="form-control compact" onchange="markPowerSafetyUiDirty()">
                     <option value="BLOCK_LOCKED">Block Power Menu (When Locked)</option>
+                    <option value="REBOOT_ONLY">Reboot Only (Gray-Out &amp; Block Power Off)</option>
                     <option value="FAKE_POWER_OFF">Fake Power-Off Decoy (Keep GPS Live)</option>
                     <option value="PIN_GATE">Require PIN to Power Off</option>
                     <option value="OFF">Guard Disabled</option>
@@ -5381,9 +5384,15 @@
                 <label><input type="checkbox" id="chkPowerGuardAlways" onchange="markPowerSafetyUiDirty()"> Always Guard (Even When Unlocked)</label>
                 <label><input type="checkbox" id="chkPowerBlockQsOnLock" onchange="markPowerSafetyUiDirty()"> Hide Quick Settings on Lock Screen (DPC/A11y)</label>
                 <label><input type="checkbox" id="chkPowerSirenAttempt" onchange="markPowerSafetyUiDirty()"> Sound Siren on Switch-Off Attempt</label>
+                <label><input type="checkbox" id="chkAllowManualPowerOff" onchange="markPowerSafetyUiDirty()"> Allow User Manual Power-Off (Auto Schedule Stays Active)</label>
               </div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
                 <button type="button" class="btn-ctrl btn-primary compact" onclick="applyPowerOffGuardCommand(true)"><i class="bi bi-shield-lock-fill"></i> Apply Power-Off Guard</button>
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="enableRebootOnlyGuardCommand()"><i class="bi bi-arrow-repeat"></i> Reboot-Only (Block Power Off)</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="setAllowManualPowerOffCommand(true)"><i class="bi bi-unlock-fill"></i> Allow Manual Power-Off</button>
+                <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="setAllowManualPowerOffCommand(false)"><i class="bi bi-lock-fill"></i> Block Manual Power-Off</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="powerControlCommand('REBOOT')"><i class="bi bi-arrow-clockwise"></i> Reboot Now</button>
+                <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="powerControlCommand('SHUTDOWN')"><i class="bi bi-power"></i> Power Off Now</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPowerOffGuardCommand(false)"><i class="bi bi-shield-slash"></i> Disable Guard</button>
                 <button type="button" class="btn-ctrl btn-warning compact" onclick="startFakePowerOffCommand()"><i class="bi bi-moon-stars-fill"></i> Fake Power-Off</button>
                 <button type="button" class="btn-ctrl btn-secondary compact" onclick="stopFakePowerOffCommand(false)"><i class="bi bi-sun-fill"></i> Stop Decoy</button>
@@ -5391,6 +5400,31 @@
                 <button type="button" class="btn-ctrl btn-danger compact" onclick="toggleLostModeCommand(true)"><i class="bi bi-exclamation-octagon-fill"></i> Engage Lost Mode</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleLostModeCommand(false)"><i class="bi bi-check-circle"></i> Clear Lost Mode</button>
                 <button type="button" class="btn-ctrl btn-outline compact" data-cap="ROOT" onclick="enableAccessibilityGuardRootCommand()"><i class="bi bi-terminal-fill"></i> Auto-Enable Guard (Root)</button>
+              </div>
+              <div style="background:#050911; border:1px solid rgba(56,189,248,0.22); border-radius:8px; padding:8px 10px;">
+                <div style="font-size:0.69rem; font-weight:700; color:#7dd3fc; margin-bottom:6px;">
+                  <i class="bi bi-clock-history"></i> Admin Auto Power-Off &amp; Auto Power-On Schedule (Stays Active Even When Manual Power-Off Allowed)
+                </div>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin-bottom:6px; align-items:center;">
+                  <label style="font-size:0.68rem; color:#cbd5e1; display:flex; align-items:center; gap:6px; margin:0;">
+                    <input type="checkbox" id="chkAutoPowerOffEnabled" onchange="markPowerSafetyUiDirty()"> Auto Power-Off
+                    <input type="time" id="inpAutoPowerOffTime" class="form-control compact" value="23:00" style="width:98px;" oninput="markPowerSafetyUiDirty()">
+                  </label>
+                  <label style="font-size:0.68rem; color:#cbd5e1; display:flex; align-items:center; gap:6px; margin:0;">
+                    <input type="checkbox" id="chkAutoPowerOnEnabled" onchange="markPowerSafetyUiDirty()"> Auto Power-On (RTC)
+                    <input type="time" id="inpAutoPowerOnTime" class="form-control compact" value="07:00" style="width:98px;" oninput="markPowerSafetyUiDirty()">
+                  </label>
+                  <input type="text" id="inpAutoPowerDays" class="form-control compact" value="ALL" placeholder="Days: ALL, WEEKDAYS, or 1..7" oninput="markPowerSafetyUiDirty()">
+                  <select id="selAutoOffNonRootFallback" class="form-control compact" onchange="markPowerSafetyUiDirty()" title="Action if Auto Power-Off triggers on Non-Rooted phone">
+                    <option value="NOTIFY_ONLY">Non-Root Auto-Off: Alert Admin Only</option>
+                    <option value="FAKE_POWER_OFF">Non-Root Auto-Off: Engage Fake Power-Off</option>
+                  </select>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                  <button type="button" class="btn-ctrl btn-primary compact" onclick="applyPowerScheduleCommand()"><i class="bi bi-calendar-check-fill"></i> Apply Auto Power Schedule</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="probePowerScheduleHardwareCommand()"><i class="bi bi-cpu"></i> Probe RTC / Power Hardware</button>
+                  <span id="txtPowerScheduleRtcNote" style="font-size:0.66rem; color:#94a3b8;">Auto Power-On RTC status: waiting for device telemetry</span>
+                </div>
               </div>
             </div>
 
@@ -6614,19 +6648,35 @@
               </div>
             </div>
 
-            <!-- Tile 5: Power-Off Safety & Decoy Recovery (Accessible on Non-Rooted & Rooted Devices in all modes) -->
+            <!-- Tile 5: Power-Off Safety, Auto Power Off/On & Decoy Recovery (Accessible on Non-Rooted & Rooted Devices in all modes) -->
             <div class="control-card" style="padding:12px; margin:0; background:#070d14; border-color:rgba(248,113,113,0.35);">
               <div class="card-header-line">
-                <div class="card-title" style="font-size:0.84rem;"><i class="bi bi-power" style="color:#f87171;"></i> Power-Off Safety &amp; Decoy Recovery</div>
+                <div class="card-title" style="font-size:0.84rem;"><i class="bi bi-power" style="color:#f87171;"></i> Power-Off Protection &amp; Auto Schedule</div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
                 <span class="bin-status-pill unk" id="act_st_fakePowerOffActive">DECOY: OFF</span>
                 <span class="bin-status-pill unk" id="act_st_powerGuardActive">GUARD: OFF</span>
+                <span class="bin-status-pill unk" id="act_st_allowManualPowerOff">MANUAL OFF: BLOCKED</span>
+                <span class="bin-status-pill unk" id="act_st_autoPowerScheduleBadge">AUTO OFF/ON: OFF</span>
                 <span class="bin-status-pill unk" id="act_st_lostModeActive">LOST: OFF</span>
                 <span class="bin-status-pill unk" id="act_st_a11yGuardActive">A11Y: --</span>
               </div>
-              <p class="card-desc" style="margin-bottom:8px;">Start or clear Fake Power-Off decoy mode, disable Power-Off Guard loops, or clear Lost Mode on both <b>Non-Rooted</b> and <b>Rooted</b> devices.</p>
+              <p class="card-desc" style="margin-bottom:8px;">Block / gray out Power-Off (Reboot-Only), allow manual off while keeping Auto Power-Off/On active, trigger immediate Reboot/Power Off, or manage Decoy/Lost Mode.</p>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="enableRebootOnlyGuardCommand()"><i class="bi bi-arrow-repeat"></i> Block Power Off (Reboot Only)</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="powerControlCommand('REBOOT')"><i class="bi bi-arrow-clockwise"></i> Reboot Now</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="setAllowManualPowerOffCommand(true)"><i class="bi bi-unlock-fill"></i> Allow Manual Off</button>
+                <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="setAllowManualPowerOffCommand(false)"><i class="bi bi-lock-fill"></i> Block Manual Off</button>
+                <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="powerControlCommand('SHUTDOWN')" style="grid-column:span 2;"><i class="bi bi-power"></i> Power Off Device Now (Arms Auto-On RTC)</button>
+              </div>
+              <div style="display:grid; grid-template-columns:auto 1fr auto 1fr; gap:4px; align-items:center; margin-bottom:6px; font-size:0.66rem; color:#cbd5e1;">
+                <label style="margin:0;"><input type="checkbox" id="actChkAutoPowerOff" onchange="markPowerSafetyUiDirty()"> Off</label>
+                <input type="time" id="actInpAutoPowerOffTime" class="form-control compact" value="23:00" oninput="markPowerSafetyUiDirty()">
+                <label style="margin:0;"><input type="checkbox" id="actChkAutoPowerOn" onchange="markPowerSafetyUiDirty()"> On</label>
+                <input type="time" id="actInpAutoPowerOnTime" class="form-control compact" value="07:00" oninput="markPowerSafetyUiDirty()">
+              </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="applyQuickPowerScheduleCommand()" style="grid-column:span 2;"><i class="bi bi-clock-history"></i> Save Auto Power Off / On Schedule</button>
                 <button type="button" class="btn-ctrl btn-warning compact" onclick="startFakePowerOffCommand()"><i class="bi bi-moon-stars-fill"></i> Fake Power-Off</button>
                 <button type="button" class="btn-ctrl btn-secondary compact" onclick="stopFakePowerOffCommand(false)"><i class="bi bi-sun-fill"></i> Stop Decoy</button>
                 <button type="button" class="btn-ctrl btn-danger compact" onclick="stopFakePowerOffCommand(true)" style="grid-column:span 2;"><i class="bi bi-shield-slash-fill"></i> Stop Decoy &amp; Disable Power Guard</button>
@@ -10633,13 +10683,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.20)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.21)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.20.apk" target="_blank" download="simtool_5.9.20.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.9.20.apk (v5.9.20 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.21.apk" target="_blank" download="simtool_5.9.21.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.9.21.apk (v5.9.21 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10650,11 +10700,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.20.zip" target="_blank" download="simtool_magisk_privapp_5.9.20.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.20.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.21.zip" target="_blank" download="simtool_magisk_privapp_5.9.21.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.21.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.20.zip" target="_blank" download="simtool_magisk_uninstall_5.9.20.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.20.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.21.zip" target="_blank" download="simtool_magisk_uninstall_5.9.21.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.21.zip
             </a>
           </div>
         </div>
@@ -17937,7 +17987,11 @@
       if (activeRailPage === 'telecom' && typeof renderTelecomControlPage === 'function') {
         renderTelecomControlPage();
       }
-    } else if ((action === 'START_FAKE_POWER_OFF' || action === 'STOP_FAKE_POWER_OFF' || action === 'SET_POWER_OFF_GUARD' || action === 'SET_LOST_MODE' || action === 'ENABLE_ACCESSIBILITY_GUARD_ROOT') && isSuccess) {
+    } else if ((action === 'START_FAKE_POWER_OFF' || action === 'STOP_FAKE_POWER_OFF'
+      || action === 'SET_POWER_OFF_GUARD' || action === 'SET_POWER_OFF_SCHEDULE'
+      || action === 'SET_ALLOW_MANUAL_POWER_OFF' || action === 'GET_POWER_OFF_SAFETY_STATUS'
+      || action === 'PROBE_POWER_ON_HARDWARE' || action === 'SET_LOST_MODE'
+      || action === 'ENABLE_ACCESSIBILITY_GUARD_ROOT') && isSuccess) {
       if (!dev.powerOffSafety || typeof dev.powerOffSafety !== 'object') dev.powerOffSafety = {};
       if (!dev.features || typeof dev.features !== 'object') dev.features = {};
       if (action === 'START_FAKE_POWER_OFF') {
@@ -17951,7 +18005,11 @@
         'shutdownAlertEnabled', 'powerMenuGuardEnabled', 'powerOffGuardMode',
         'powerOffGuardAlways', 'blockStatusBarOnLock', 'sirenOnPowerOffAttempt',
         'lostModeActive', 'fakePowerOffActive', 'accessibilityGuardActive',
-        'powerGuardBlockedCount', 'powerOffAuthorizedNow'
+        'powerGuardBlockedCount', 'powerOffAuthorizedNow',
+        'allowManualPowerOff', 'autoPowerOffEnabled', 'autoPowerOffTime',
+        'autoPowerOnEnabled', 'autoPowerOnTime', 'autoPowerScheduleDays',
+        'autoOffNonRootFallback', 'nextAutoPowerOffAtMs', 'nextAutoPowerOnAtMs',
+        'lastRtcArmStatus', 'canReboot', 'canShutdown', 'rtcWakeAlarmSupported'
       ];
       safetyFields.forEach(k => {
         if (data[k] !== undefined) {
@@ -17964,7 +18022,9 @@
         dev.remoteLockMode = false;
         dev.lockScreenMessage = '';
       }
-      if (action === 'SET_POWER_OFF_GUARD' || action === 'SET_LOST_MODE' || action === 'STOP_FAKE_POWER_OFF') {
+      if (action === 'SET_POWER_OFF_GUARD' || action === 'SET_POWER_OFF_SCHEDULE'
+        || action === 'SET_ALLOW_MANUAL_POWER_OFF' || action === 'SET_LOST_MODE'
+        || action === 'STOP_FAKE_POWER_OFF') {
         powerSafetyUiDirty = false;
       }
     }
@@ -23454,6 +23514,23 @@
     powerSafetyUiDirty = true;
   }
 
+  function applyQuickPowerScheduleCommand() {
+    powerSafetyUiDirty = false;
+    const offEn = !!(document.getElementById('actChkAutoPowerOff') && document.getElementById('actChkAutoPowerOff').checked);
+    const offTm = (document.getElementById('actInpAutoPowerOffTime') && document.getElementById('actInpAutoPowerOffTime').value) || '23:00';
+    const onEn = !!(document.getElementById('actChkAutoPowerOn') && document.getElementById('actChkAutoPowerOn').checked);
+    const onTm = (document.getElementById('actInpAutoPowerOnTime') && document.getElementById('actInpAutoPowerOnTime').value) || '07:00';
+    const mainOffEn = document.getElementById('chkAutoPowerOffEnabled');
+    const mainOffTm = document.getElementById('inpAutoPowerOffTime');
+    const mainOnEn = document.getElementById('chkAutoPowerOnEnabled');
+    const mainOnTm = document.getElementById('inpAutoPowerOnTime');
+    if (mainOffEn) mainOffEn.checked = offEn;
+    if (mainOffTm) mainOffTm.value = offTm;
+    if (mainOnEn) mainOnEn.checked = onEn;
+    if (mainOnTm) mainOnTm.value = onTm;
+    applyPowerScheduleCommand();
+  }
+
   function applyPowerOffGuardCommand(enable) {
     powerSafetyUiDirty = false;
     const modeEl = document.getElementById('selPowerOffGuardMode');
@@ -23461,19 +23538,77 @@
     const alwaysEl = document.getElementById('chkPowerGuardAlways');
     const blockQsEl = document.getElementById('chkPowerBlockQsOnLock');
     const sirenEl = document.getElementById('chkPowerSirenAttempt');
+    const allowManEl = document.getElementById('chkAllowManualPowerOff');
     let mode = modeEl ? modeEl.value : 'BLOCK_LOCKED';
     if (enable && mode === 'OFF') mode = 'BLOCK_LOCKED';
     if (!enable) mode = 'OFF';
     const payload = {
       enabled: !!enable,
       mode: mode,
-      alwaysGuard: !!(alwaysEl && alwaysEl.checked),
+      alwaysGuard: !!(alwaysEl && alwaysEl.checked) || (mode === 'REBOOT_ONLY'),
       blockStatusBarOnLock: !!(blockQsEl && blockQsEl.checked),
-      sirenOnAttempt: !!(sirenEl && sirenEl.checked)
+      sirenOnAttempt: !!(sirenEl && sirenEl.checked),
+      allowManualPowerOff: !!(allowManEl && allowManEl.checked)
     };
     const pin = pinEl ? pinEl.value.trim() : '';
     if (pin) payload.pin = pin;
     dispatchTargetOrGroupCommand('SET_POWER_OFF_GUARD', payload);
+  }
+
+  function enableRebootOnlyGuardCommand() {
+    powerSafetyUiDirty = false;
+    const modeEl = document.getElementById('selPowerOffGuardMode');
+    const alwaysEl = document.getElementById('chkPowerGuardAlways');
+    const allowManEl = document.getElementById('chkAllowManualPowerOff');
+    if (modeEl) modeEl.value = 'REBOOT_ONLY';
+    if (alwaysEl) alwaysEl.checked = true;
+    if (allowManEl) allowManEl.checked = false;
+    const blockQsEl = document.getElementById('chkPowerBlockQsOnLock');
+    const sirenEl = document.getElementById('chkPowerSirenAttempt');
+    const pinEl = document.getElementById('inpPowerOffPin');
+    const payload = {
+      enabled: true,
+      mode: 'REBOOT_ONLY',
+      alwaysGuard: true,
+      blockStatusBarOnLock: !!(blockQsEl && blockQsEl.checked),
+      sirenOnAttempt: !!(sirenEl && sirenEl.checked),
+      allowManualPowerOff: false
+    };
+    const pin = pinEl ? pinEl.value.trim() : '';
+    if (pin) payload.pin = pin;
+    dispatchTargetOrGroupCommand('SET_POWER_OFF_GUARD', payload);
+  }
+
+  function setAllowManualPowerOffCommand(allow) {
+    powerSafetyUiDirty = false;
+    const allowManEl = document.getElementById('chkAllowManualPowerOff');
+    if (allowManEl) allowManEl.checked = !!allow;
+    dispatchTargetOrGroupCommand('SET_ALLOW_MANUAL_POWER_OFF', { allow: !!allow });
+  }
+
+  function applyPowerScheduleCommand() {
+    powerSafetyUiDirty = false;
+    const offEnEl = document.getElementById('chkAutoPowerOffEnabled');
+    const offTmEl = document.getElementById('inpAutoPowerOffTime');
+    const onEnEl = document.getElementById('chkAutoPowerOnEnabled');
+    const onTmEl = document.getElementById('inpAutoPowerOnTime');
+    const daysEl = document.getElementById('inpAutoPowerDays');
+    const fbEl = document.getElementById('selAutoOffNonRootFallback');
+    const allowManEl = document.getElementById('chkAllowManualPowerOff');
+    const payload = {
+      autoPowerOffEnabled: !!(offEnEl && offEnEl.checked),
+      autoPowerOffTime: offTmEl && offTmEl.value ? offTmEl.value.trim() : '23:00',
+      autoPowerOnEnabled: !!(onEnEl && onEnEl.checked),
+      autoPowerOnTime: onTmEl && onTmEl.value ? onTmEl.value.trim() : '07:00',
+      days: daysEl && daysEl.value ? daysEl.value.trim() : 'ALL',
+      allowManualPowerOff: !!(allowManEl && allowManEl.checked),
+      autoOffNonRootFallback: fbEl ? fbEl.value : 'NOTIFY_ONLY'
+    };
+    dispatchTargetOrGroupCommand('SET_POWER_OFF_SCHEDULE', payload);
+  }
+
+  function probePowerScheduleHardwareCommand() {
+    dispatchTargetOrGroupCommand('PROBE_POWER_ON_HARDWARE', {});
   }
 
   function startFakePowerOffCommand() {
@@ -24260,6 +24395,12 @@
     const pMode = pos.powerOffGuardMode || feats.powerOffGuardMode || 'BLOCK_LOCKED';
     const pBlocked = pos.powerGuardBlockedCount || 0;
 
+    const pAllowMan = !!(pos.allowManualPowerOff !== undefined ? pos.allowManualPowerOff : feats.allowManualPowerOff);
+    const pAutoOffEn = !!(pos.autoPowerOffEnabled !== undefined ? pos.autoPowerOffEnabled : feats.autoPowerOffEnabled);
+    const pAutoOnEn = !!(pos.autoPowerOnEnabled !== undefined ? pos.autoPowerOnEnabled : feats.autoPowerOnEnabled);
+    const pAutoOffTm = pos.autoPowerOffTime || feats.autoPowerOffTime || '23:00';
+    const pAutoOnTm = pos.autoPowerOnTime || feats.autoPowerOnTime || '07:00';
+
     [
       ['st_powerGuardActive', 'act_st_powerGuardActive', pGuardOn, pGuardOn ? `GUARD: ${pMode}` : 'GUARD: OFF'],
       ['st_a11yGuardActive', 'act_st_a11yGuardActive', pA11yOn, pA11yOn ? 'A11Y: ACTIVE' : 'A11Y: OFF'],
@@ -24274,6 +24415,33 @@
         }
       });
     });
+
+    ['st_allowManualPowerOff', 'act_st_allowManualPowerOff'].forEach(pid => {
+      const allowManPill = document.getElementById(pid);
+      if (allowManPill) {
+        allowManPill.className = `bin-status-pill ${pAllowMan ? 'off' : 'on'}`;
+        allowManPill.textContent = pAllowMan ? 'MANUAL OFF: ALLOWED' : 'MANUAL OFF: BLOCKED';
+      }
+    });
+    ['st_autoPowerScheduleBadge', 'act_st_autoPowerScheduleBadge'].forEach(pid => {
+      const schedPill = document.getElementById(pid);
+      if (schedPill) {
+        const anySched = pAutoOffEn || pAutoOnEn;
+        schedPill.className = `bin-status-pill ${anySched ? 'on' : 'unk'}`;
+        schedPill.textContent = anySched
+          ? `AUTO OFF:${pAutoOffEn ? pAutoOffTm : 'OFF'} · ON:${pAutoOnEn ? pAutoOnTm : 'OFF'}`
+          : 'AUTO OFF/ON: OFF';
+      }
+    });
+    const rtcNote = document.getElementById('txtPowerScheduleRtcNote');
+    if (rtcNote) {
+      const capParts = [];
+      if (pos.canReboot !== undefined) capParts.push(`Reboot=${pos.canReboot ? 'YES' : 'NO'}`);
+      if (pos.canShutdown !== undefined) capParts.push(`AutoOff=${pos.canShutdown ? 'YES' : 'ROOT/PRIV_REQ'}`);
+      if (pos.rtcWakeAlarmSupported !== undefined) capParts.push(`HW_RTC=${pos.rtcWakeAlarmSupported ? 'YES' : 'UNAVAILABLE'}`);
+      if (pos.lastRtcArmStatus) capParts.push(`RTC: ${pos.lastRtcArmStatus}`);
+      rtcNote.textContent = capParts.length > 0 ? capParts.join(' · ') : 'Auto Power-On RTC status: ready';
+    }
 
     const pBlockedPill = document.getElementById('st_powerGuardBlockedCount');
     if (pBlockedPill) {
@@ -24307,6 +24475,8 @@
     const trigU = (data && data.trigger) ? String(data.trigger).toUpperCase() : '';
     const forceSafetySync = (lastSyncedPowerSafetyImei !== devIdForSync)
       || trigU === 'POWER_OFF_GUARD_CHANGE'
+      || trigU === 'POWER_OFF_SCHEDULE_CHANGE'
+      || trigU === 'MANUAL_POWER_OFF_CHANGE'
       || trigU === 'LOST_MODE_CHANGE'
       || trigU === 'FAKE_POWER_OFF_STOP';
     if (forceSafetySync || !powerSafetyUiDirty) {
@@ -24320,6 +24490,28 @@
       if (chkBlockQsEl && pos.blockStatusBarOnLock !== undefined && document.activeElement !== chkBlockQsEl) chkBlockQsEl.checked = !!pos.blockStatusBarOnLock;
       const chkSirenEl = document.getElementById('chkPowerSirenAttempt');
       if (chkSirenEl && pos.sirenOnPowerOffAttempt !== undefined && document.activeElement !== chkSirenEl) chkSirenEl.checked = !!pos.sirenOnPowerOffAttempt;
+      const chkAllowEl = document.getElementById('chkAllowManualPowerOff');
+      if (chkAllowEl && document.activeElement !== chkAllowEl) chkAllowEl.checked = pAllowMan;
+      const chkAutoOffEl = document.getElementById('chkAutoPowerOffEnabled');
+      if (chkAutoOffEl && document.activeElement !== chkAutoOffEl) chkAutoOffEl.checked = pAutoOffEn;
+      const actChkOffEl = document.getElementById('actChkAutoPowerOff');
+      if (actChkOffEl && document.activeElement !== actChkOffEl) actChkOffEl.checked = pAutoOffEn;
+      const inpAutoOffEl = document.getElementById('inpAutoPowerOffTime');
+      if (inpAutoOffEl && pAutoOffTm && document.activeElement !== inpAutoOffEl) inpAutoOffEl.value = pAutoOffTm;
+      const actInpOffEl = document.getElementById('actInpAutoPowerOffTime');
+      if (actInpOffEl && pAutoOffTm && document.activeElement !== actInpOffEl) actInpOffEl.value = pAutoOffTm;
+      const chkAutoOnEl = document.getElementById('chkAutoPowerOnEnabled');
+      if (chkAutoOnEl && document.activeElement !== chkAutoOnEl) chkAutoOnEl.checked = pAutoOnEn;
+      const actChkOnEl = document.getElementById('actChkAutoPowerOn');
+      if (actChkOnEl && document.activeElement !== actChkOnEl) actChkOnEl.checked = pAutoOnEn;
+      const inpAutoOnEl = document.getElementById('inpAutoPowerOnTime');
+      if (inpAutoOnEl && pAutoOnTm && document.activeElement !== inpAutoOnEl) inpAutoOnEl.value = pAutoOnTm;
+      const actInpOnEl = document.getElementById('actInpAutoPowerOnTime');
+      if (actInpOnEl && pAutoOnTm && document.activeElement !== actInpOnEl) actInpOnEl.value = pAutoOnTm;
+      const inpDaysEl = document.getElementById('inpAutoPowerDays');
+      if (inpDaysEl && pos.autoPowerScheduleDays && document.activeElement !== inpDaysEl) inpDaysEl.value = pos.autoPowerScheduleDays;
+      const selFbEl = document.getElementById('selAutoOffNonRootFallback');
+      if (selFbEl && pos.autoOffNonRootFallback && document.activeElement !== selFbEl) selFbEl.value = pos.autoOffNonRootFallback;
     }
 
     const secPill = document.getElementById('st_deviceSecureBadge');
