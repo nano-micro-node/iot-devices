@@ -6503,7 +6503,11 @@
             <button class="btn-ctrl btn-outline" onclick="resetSimBaselineCommand()">
               <i class="bi bi-arrow-repeat"></i> Re-Lock SIM Baseline
             </button>
+            <button class="btn-ctrl btn-info compact" onclick="getSimChangeHistoryCommand()">
+              <i class="bi bi-clock-history"></i> SIM Change History
+            </button>
           </div>
+          <div id="simChangeHistoryBox" style="display:none; background:#09111c; border:1px solid rgba(56,189,248,0.28); border-radius:6px; padding:8px; margin-bottom:8px; font-size:0.7rem; max-height:220px; overflow:auto;"></div>
 
           <div class="control-row">
             <input type="text" id="inputRemoteSettingsPin" class="form-control compact" placeholder="New Settings PIN (e.g. 15263748)">
@@ -11005,13 +11009,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.37)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.39)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.37.apk" target="_blank" download="simtool_5.9.37.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.9.37.apk (v5.9.37 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.39.apk" target="_blank" download="simtool_5.9.39.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.9.39.apk (v5.9.39 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -11022,11 +11026,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.37.zip" target="_blank" download="simtool_magisk_privapp_5.9.37.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.37.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.39.zip" target="_blank" download="simtool_magisk_privapp_5.9.39.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.39.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.37.zip" target="_blank" download="simtool_magisk_uninstall_5.9.37.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.37.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.39.zip" target="_blank" download="simtool_magisk_uninstall_5.9.39.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.39.zip
             </a>
           </div>
         </div>
@@ -18779,6 +18783,16 @@
       }
     } else if (action === 'GET_COMMS_EVENTS' && Array.isArray(data.events)) {
       dev.lastCommsEvents = data.events;
+    } else if (action === 'GET_SIM_CHANGE_HISTORY' || action === 'GET_SIM_HISTORY'
+        || action === 'GET_SIM_SWAP_HISTORY' || action === 'GET_SIM_CHANGES') {
+      const simArr = Array.isArray(data.records) ? data.records
+        : (Array.isArray(data.history) ? data.history : (Array.isArray(data.simChanges) ? data.simChanges : []));
+      dev.simChangeHistory = simArr;
+      if (data.baseline && typeof data.baseline === 'object') dev.simBaseline = data.baseline;
+      if (imei === currentTargetImei && typeof renderSimChangeHistoryPanel === 'function') {
+        renderSimChangeHistoryPanel(dev, simArr);
+      }
+      logTerminal('sys', `[SIM HISTORY ARRAY] [${imei}] ${simArr.length} SIM change record(s): ${JSON.stringify(simArr)}`);
     } else if (action === 'GET_APP_METADATA' && data.metadata) {
       dev.appMetadata = data.metadata;
     } else if (action === 'GET_SENSORS_SNAPSHOT' || action === 'READ_ALL_SENSORS' || action === 'READ_SENSOR') {
@@ -20478,6 +20492,49 @@
 
   function checkSimSwapCommand() {
     publishRemoteCommand('CHECK_SIM_SWAP', { enableRadios: true, sendSms: true, force: false });
+  }
+
+  function getSimChangeHistoryCommand() {
+    publishRemoteCommand('GET_SIM_CHANGE_HISTORY', { limit: 100 });
+  }
+
+  function renderSimChangeHistoryPanel(dev, rows) {
+    const box = document.getElementById('simChangeHistoryBox');
+    if (!box) return;
+    box.style.display = 'block';
+    const base = (dev && dev.simBaseline) || {};
+    const baseNum = base.baselineDisplay || base.lastDisplay || '--';
+    const currNum = base.lastDisplay || base.baselineDisplay || '--';
+    const arr = Array.isArray(rows) ? rows : [];
+    const safeJson = escapeHtml(JSON.stringify(arr, null, 2));
+    const listHtml = arr.length === 0
+      ? '<div style="color:#94a3b8; font-style:italic; margin-top:4px;">No SIM mobile number changes recorded in SQLite yet.</div>'
+      : arr.map(r => {
+          const dt = escapeHtml(r.dateTime || (r.timestamp ? new Date(r.timestamp).toLocaleString() : '--'));
+          const tsVal = escapeHtml(r.timestamp != null ? String(r.timestamp) : '--');
+          const oldN = escapeHtml(r.oldSimNumber || r.oldSim1Number || '--');
+          const newN = escapeHtml(r.newSimNumber || r.newSim1Number || '--');
+          const cS1 = escapeHtml(r.currSim1 || r.currSim1Number || r.newSim1Number || '--');
+          const cS2 = escapeHtml(r.currSim2 || r.currSim2Number || r.newSim2Number || '--');
+          const admNo = escapeHtml(r.adminNumber || r.smsAdminNumbers || '--');
+          const smsTo = escapeHtml(r.smsSentTo || (Array.isArray(r.smsSentNumbers) && r.smsSentNumbers.length ? r.smsSentNumbers.join(', ') : '') || (r.smsQueued ? 'QUEUED' : '--'));
+          const car = escapeHtml([r.oldCarrier, r.newCarrier].filter(Boolean).join(' -> ') || '--');
+          const lonVal = Number(r.lon != null ? r.lon : r.long);
+          const locTxt = (r.hasGpsFix && Number.isFinite(Number(r.lat)) && Number.isFinite(lonVal))
+            ? `<a href="https://www.google.com/maps?q=${Number(r.lat)},${lonVal}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;">📍 ${Number(r.lat).toFixed(6)}, ${lonVal.toFixed(6)} (±${Math.round(Number(r.accuracy || 0))}m)</a>`
+            : '<span style="color:#94a3b8;">Location unavailable</span>';
+          return `<div style="padding:5px 0; border-top:1px solid rgba(148,163,184,0.16);">
+            <div style="display:flex; justify-content:space-between; gap:6px;"><b style="color:#f8fafc;">${oldN} → ${newN}</b><span style="color:#cbd5e1;">${dt} (ts:${tsVal})</span></div>
+            <div style="color:#cbd5e1;">currSim1: <b>${cS1}</b> | currSim2: <b>${cS2}</b> • Carrier: ${car}</div>
+            <div style="color:#94a3b8;">Admin: <b>${admNo}</b> • SMS Sent: <b>${smsTo}</b> (sent:${Number(r.smsSentCount || 0)}${r.smsFailedCount ? `, fail:${Number(r.smsFailedCount)}` : ''}${r.smsQueued ? ', queued' : ''}) • ${locTxt}</div>
+          </div>`;
+        }).join('');
+    box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+        <span style="color:#38bdf8; font-weight:700;">SQLite Baseline: ${escapeHtml(baseNum)} | Active: ${escapeHtml(currNum)} (${arr.length})</span>
+        <button type="button" class="bin-btn" style="padding:2px 6px; font-size:0.62rem;" onclick="copyTextToClipboard(JSON.stringify((devicesFleet[currentTargetImei]&&devicesFleet[currentTargetImei].simChangeHistory)||[]), 'SIM Change History JSON')">Copy JSON Array</button>
+      </div>
+      ${listHtml}
+      <details style="margin-top:6px;"><summary style="cursor:pointer; color:#94a3b8;">JSON Array Response (${arr.length})</summary><pre style="margin:4px 0 0; white-space:pre-wrap; color:#cbd5e1; font-size:0.64rem;">${safeJson}</pre></details>`;
   }
 
   function triggerSimSwapAlertCommand() {
