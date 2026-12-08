@@ -4730,7 +4730,7 @@
               <button type="button" class="spa-mode-btn active-common" id="btnRbacRoleAdmin" onclick="setDashboardRbacRole('COMPANY_ADMIN', true)">Admin</button>
               <button type="button" class="spa-mode-btn" id="btnRbacRoleManager" onclick="setDashboardRbacRole('MANAGER', true)">Manager</button>
               <button type="button" class="spa-mode-btn" id="btnRbacRoleCoord" onclick="setDashboardRbacRole('COORDINATOR', true)">Coordinator</button>
-              <button type="button" class="spa-mode-btn" id="btnRbacRoleHost" onclick="setDashboardRbacRole('CLIENT_DEVICE_HOST', true)">Host Device</button>
+              <button type="button" class="spa-mode-btn" id="btnRbacRoleHost" style="display:none;" data-client-portal-removed="1" onclick="setDashboardRbacRole('CLIENT_DEVICE_HOST', true)">Host Device</button>
             </div>
             <button type="button" class="btn-ctrl btn-outline compact" id="btnToggleRbacWorkspace" onclick="toggleRbacWorkspaceCard()" style="font-size:0.65rem;" title="Open Role Workspace, Manage Host &amp; Host Device Settings">
               <i class="bi bi-person-badge"></i> RBAC &amp; Host
@@ -4851,8 +4851,8 @@
             <button type="button" id="btnRbacRequestAppr" class="btn-ctrl btn-secondary compact" onclick="dispatchCoordinatorRequestFromUi()">Submit Approval Request</button>
           </div>
 
-          <!-- E. Host Device Settings Self-Portal (CLIENT_DEVICE_HOST) -->
-          <div id="rbacHostPortalPanel" style="display:none; background:rgba(15,23,42,0.85); border:1px solid rgba(251,191,36,0.38); border-radius:10px; padding:10px;">
+          <!-- E. Host Device Settings Self-Portal Removed from Admin Web Dashboard (Managed via iot.simtool) -->
+          <div id="rbacHostPortalPanel" style="display:none;" data-client-portal-removed="1">
             <div style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-bottom:6px;"><i class="bi bi-gear-fill"></i> Host Device Settings (Self-Portal)</div>
             <div id="rbacHostPortalLockBanner" style="font-size:0.68rem; color:#94a3b8; margin-bottom:6px;">Admin Policy Lock: ACTIVE (Request Approval below to change locked items)</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
@@ -4862,6 +4862,44 @@
             <div style="display:flex; gap:6px; margin-bottom:6px;">
               <input type="text" id="inpRbacHostReqReason" class="form-control compact" placeholder="Request Approval / Service Stop Reason" style="flex:1;">
               <button type="button" id="btnRbacSubmitHostReq" class="btn-ctrl btn-warning compact" onclick="dispatchHostApprovalReqFromUi()">Request Approval</button>
+            </div>
+          </div>
+
+          <!-- F. Role Separation & Hide Control Policy (COMPANY_ADMIN Only) -->
+          <div id="rbacControlVisibilityPanel" style="grid-column:1 / -1; background:rgba(15,23,42,0.92); border:1px solid rgba(244,63,94,0.42); border-radius:10px; padding:10px; overflow:hidden;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+              <div style="font-size:0.76rem; font-weight:800; color:#fb7185;"><i class="bi bi-eye-slash-fill"></i> Hide Control Settings by User Role (Company Admin)</div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="badge-mini info" id="rbacVisCountBadge">0 hidden rules</span>
+                <select id="selRbacVisTargetRole" class="form-control compact" style="font-size:0.68rem; min-width:170px;" onchange="onChangeRbacVisibilityTargetRole()">
+                  <option value="CLIENT_DEVICE_HOST">Target: HOST (Rank 10)</option>
+                  <option value="COORDINATOR">Target: COORDINATOR (Rank 20)</option>
+                  <option value="MANAGER">Target: MANAGER (Rank 40)</option>
+                  <option value="ALL_NON_ADMIN">Target: ALL NON-ADMIN ROLES</option>
+                  <option value="ALL_USERS">Target: ALL USERS ON DEVICE</option>
+                </select>
+              </div>
+            </div>
+            <div id="rbacVisCheckGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:4px 10px; font-size:0.68rem; color:#cbd5e1; margin-bottom:8px;">
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_app_mode" onchange="onToggleRbacHideControl('ctrl_app_mode', this.checked)"> Hide App Mode &amp; Root</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_dpc_locks" onchange="onToggleRbacHideControl('ctrl_dpc_locks', this.checked)"> Hide DPC &amp; Asset Locks</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_mqtt_transport" onchange="onToggleRbacHideControl('ctrl_mqtt_transport', this.checked)"> Hide MQTT &amp; WS Config</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_power_safety" onchange="onToggleRbacHideControl('ctrl_power_safety', this.checked)"> Hide Power-Off Guard</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_security_pin" onchange="onToggleRbacHideControl('ctrl_security_pin', this.checked)"> Hide Master PIN</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_branding_stealth" onchange="onToggleRbacHideControl('ctrl_branding_stealth', this.checked)"> Hide Branding &amp; Stealth</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_ota_updates" onchange="onToggleRbacHideControl('ctrl_ota_updates', this.checked)"> Hide OTA &amp; Magisk ZIP</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_mcu_mdns" onchange="onToggleRbacHideControl('ctrl_mcu_mdns', this.checked)"> Hide MCU / UART / mDNS</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_rules_tab" onchange="onToggleRbacHideControl('ctrl_rules_tab', this.checked)"> Hide Automation Rules</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_sms_tab" onchange="onToggleRbacHideControl('ctrl_sms_tab', this.checked)"> Hide SMS Cmd &amp; IVR</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_logs_telemetry" onchange="onToggleRbacHideControl('ctrl_logs_telemetry', this.checked)"> Hide 24/7 Logs &amp; Service</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_presets_backup" onchange="onToggleRbacHideControl('ctrl_presets_backup', this.checked)"> Hide Presets / Clear / Deck</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_vault_recorder" onchange="onToggleRbacHideControl('ctrl_vault_recorder', this.checked)"> Hide Vault / Controls / Rec</label>
+              <label style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><input type="checkbox" class="rbac-vis-chk" data-ctrl="ctrl_ui_scale" onchange="onToggleRbacHideControl('ctrl_ui_scale', this.checked)"> Hide Display Scale Bar</label>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" id="btnRbacPushHidePolicy" class="btn-ctrl btn-danger compact" onclick="dispatchPushUiVisibilityPolicyFromUi()"><i class="bi bi-shield-lock"></i> Push Hide Policy to Device</button>
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="applyRbacHidePreset('STRICT_HOST')">Preset: Strict Host Hide</button>
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="applyRbacHidePreset('CLEAR_ALL')">Unhide All Controls</button>
             </div>
           </div>
         </div>
@@ -5068,7 +5106,7 @@
                   <i class="bi bi-arrow-repeat"></i> Sync
                 </button>
                 <input type="file" id="inpPushSimtoolFile" accept=".simtool,.json,*/*" style="display:none" onchange="onAdminSimtoolFileSelected(this)">
-                <button type="button" class="btn-ctrl btn-primary compact" onclick="openAdminPushSimtoolPicker(false)" title="Select setting.simtool file and push directly to selected device">
+                <button type="button" id="btnAdminPushSimtool" class="btn-ctrl btn-primary compact" style="display:none;" onclick="openAdminPushSimtoolPicker(false)" title="Select setting.simtool file and push directly to selected device">
                   <i class="bi bi-file-earmark-arrow-up-fill"></i> Push setting.simtool
                 </button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="pullDeviceSimtoolSettingsBundle()" title="Download device settings as setting.simtool">
@@ -5082,7 +5120,10 @@
                 </button>
               </div>
             </div>
-            <div class="control-card" id="simtoolPresetsAndVaultCard" style="margin:0 0 12px; padding:10px 12px; background:#070d14; border-color:rgba(56,189,248,0.3);">
+            <div id="simtoolClientMovedBanner" style="margin:0 0 10px; padding:8px 12px; border-radius:8px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); font-size:0.7rem; color:#94a3b8;">
+              <i class="bi bi-building-check" style="color:#38bdf8;"></i> <strong style="color:#e2e8f0;">Client Setup &amp; .simtool Provisioning:</strong> Removed from Admin Web Dashboard; configure Company Setup (Company Name, MQTT Credentials, Admin Name/Mobile/Email) on <code>iot.simtool</code> (Admin / Administrator) and import on fresh device <strong>Main Activity Sidebar</strong>.
+            </div>
+            <div class="control-card" id="simtoolPresetsAndVaultCard" style="display:none; margin:0 0 12px; padding:10px 12px; background:#070d14; border-color:rgba(56,189,248,0.3);" data-client-vault-removed="1">
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
                 <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                   <span style="font-size:0.78rem; font-weight:700; color:#e2e8f0;"><i class="bi bi-database-fill-lock" style="color:#38bdf8;"></i> setting.simtool Presets &amp; Local IndexedDB Vault</span>
@@ -6634,12 +6675,12 @@
                 <button type="button" class="btn-ctrl btn-secondary compact" data-cap="DPC_OR_ROOT" onclick="dispatchCentralCommand('REBOOT', {}, true)"><i class="bi bi-arrow-clockwise"></i> DPC / Root Reboot</button>
                 <button type="button" class="btn-ctrl btn-danger compact" data-cap="DPC" onclick="confirmReleaseDeviceOwner()"><i class="bi bi-box-arrow-right"></i> Release DPC</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="switchRailPage('features')"><i class="bi bi-sliders"></i> App Settings</button>
-                <button type="button" class="btn-ctrl btn-primary compact" onclick="applyPredefinedSimtoolPreset('DPC_MDM_SAFETY', true)"><i class="bi bi-building-lock"></i> DPC/MDM Preset</button>
-                <button type="button" class="btn-ctrl btn-warning compact" onclick="applyPredefinedSimtoolPreset('ROOT_FULL_SAFETY', true)"><i class="bi bi-terminal-plus"></i> Root Device Preset</button>
-                <button type="button" class="btn-ctrl btn-success compact" onclick="saveCurrentDeviceSimtoolToVault()"><i class="bi bi-database-add"></i> Save &rarr; IndexedDB</button>
-                <button type="button" class="btn-ctrl btn-outline compact" onclick="openAdminPushSimtoolPicker(true)"><i class="bi bi-file-earmark-arrow-up-fill"></i> Push setting.simtool</button>
                 <button type="button" class="btn-ctrl btn-danger compact" onclick="clearDeviceAllSettingsCommand(true)"><i class="bi bi-trash3-fill"></i> Clear Settings</button>
-                <div style="grid-column:span 2; display:flex; gap:6px; align-items:center; margin-top:2px;">
+                <div id="overviewSimtoolClientControls" style="display:none;">
+                  <button type="button" class="btn-ctrl btn-primary compact" onclick="applyPredefinedSimtoolPreset('DPC_MDM_SAFETY', true)"><i class="bi bi-building-lock"></i> DPC/MDM Preset</button>
+                  <button type="button" class="btn-ctrl btn-warning compact" onclick="applyPredefinedSimtoolPreset('ROOT_FULL_SAFETY', true)"><i class="bi bi-terminal-plus"></i> Root Device Preset</button>
+                  <button type="button" class="btn-ctrl btn-success compact" onclick="saveCurrentDeviceSimtoolToVault()"><i class="bi bi-database-add"></i> Save &rarr; IndexedDB</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="openAdminPushSimtoolPicker(true)"><i class="bi bi-file-earmark-arrow-up-fill"></i> Push setting.simtool</button>
                   <select id="selOverviewSimtoolVault" class="form-control compact" style="flex:1;">
                     <option value="">IndexedDB Vault (No saved profiles)</option>
                   </select>
@@ -6682,6 +6723,85 @@
                 <button type="button" class="btn-ctrl btn-danger compact" onclick="stopFakePowerOffCommand(true)" style="grid-column:span 2;"><i class="bi bi-shield-slash-fill"></i> Stop Decoy &amp; Disable Power Guard</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="applyPowerOffGuardCommand(false)"><i class="bi bi-shield-slash"></i> Disable Guard</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleLostModeCommand(false)"><i class="bi bi-check-circle"></i> Clear Lost Mode</button>
+              </div>
+            </div>
+
+            <!-- Tile 5A: 1-Click Multi-CMD Presets & Batch JSON Array Builder (Single Payload Execution) -->
+            <div class="control-card" id="batchCmdBuilderCard" data-cap="POWER_SAVING_OK" style="padding:12px; margin:0; background:#070d14; border-color:rgba(16,185,129,0.38); grid-column: 1 / -1;">
+              <div class="card-header-line" style="margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+                <div class="card-title" style="font-size:0.86rem;">
+                  <i class="bi bi-lightning-charge-fill" style="color:#10b981;"></i>
+                  <span>1-Click Multi-CMD Presets &amp; Batch JSON Array Builder</span>
+                  <span class="badge-mini info" id="lblBatchPayloadMeta">0 CMDs • 2 chars</span>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn-ctrl btn-outline compact" onclick="syncDeviceBatchPresetsCommand()" title="Fetch custom presets saved on target device">
+                    <i class="bi bi-cloud-download"></i> Sync Device
+                  </button>
+                  <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="clearBatchBuilderQueue()">
+                    <i class="bi bi-trash"></i> Clear
+                  </button>
+                </div>
+              </div>
+              <p class="card-desc" style="margin-bottom:8px;">
+                Click any preset to send an entire ordered JSON array of commands in a <strong>single payload / SMS</strong> (<code>BATCH_COMMANDS</code> or raw <code>[{...},{...}]</code>), or assemble custom multi-CMD sequences below.
+              </p>
+
+              <!-- 1-Click Preset Bar -->
+              <div id="batchPresetsRow" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+
+              <!-- Step Builder + Queue Grid -->
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
+                <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(56,189,248,0.18); border-radius:8px; padding:8px;">
+                  <div style="font-size:0.70rem; font-weight:700; color:#38bdf8; margin-bottom:6px;">1. Add Command Object Step</div>
+                  <div style="display:flex; gap:6px; margin-bottom:6px;">
+                    <select id="selBatchStepPreset" class="form-control compact" onchange="onBatchCatalogSelectChanged()" style="flex:1;"></select>
+                    <button type="button" class="btn-ctrl btn-primary compact" onclick="addBatchStepToQueueFromUi()">
+                      <i class="bi bi-plus-circle-fill"></i> Add Step
+                    </button>
+                  </div>
+                  <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:3px;">Command Object JSON (editable before adding)</label>
+                  <textarea id="inpBatchStepJson" class="form-control compact" rows="2" placeholder='{"action":"LOCK_GPS_ON"}' style="font-family:monospace; font-size:0.68rem; margin-bottom:6px;"></textarea>
+                  <div style="display:grid; grid-template-columns:1fr auto; gap:6px; align-items:center; margin-bottom:6px;">
+                    <input type="text" id="inpBatchPresetName" class="form-control compact" placeholder="Preset Name (e.g. Shift End Lock)">
+                    <select id="selBatchStepDelayMs" class="form-control compact" onchange="renderBatchQueuePreview()" title="Inter-command delay on device">
+                      <option value="0">0ms delay</option>
+                      <option value="200">200ms delay</option>
+                      <option value="500">500ms delay</option>
+                      <option value="1000">1000ms delay</option>
+                    </select>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:0.66rem; color:#cbd5e1;">
+                    <label style="margin:0; cursor:pointer;"><input type="checkbox" id="chkBatchStopOnError" onchange="renderBatchQueuePreview()"> Stop On First Error</label>
+                    <label style="margin:0; cursor:pointer;"><input type="checkbox" id="chkBatchRawArrayMode" onchange="renderBatchQueuePreview()"> Raw JSON Array <code>[{...}]</code></label>
+                  </div>
+                </div>
+
+                <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(16,185,129,0.22); border-radius:8px; padding:8px; display:flex; flex-direction:column;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-size:0.70rem; font-weight:700; color:#34d399;">2. Execution Queue (Single Payload Order)</span>
+                    <span class="badge-mini ok" id="lblBatchQueueCount">0 Steps</span>
+                  </div>
+                  <div id="batchQueueList" style="display:flex; flex-direction:column; gap:4px; max-height:145px; overflow-y:auto; margin-bottom:6px;"></div>
+                  <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Single Wire Payload / SMS Preview</label>
+                  <textarea id="txtBatchArrayPreview" class="form-control compact" rows="2" readonly style="font-family:monospace; font-size:0.64rem; color:#a7f3d0; background:#020617;"></textarea>
+                </div>
+              </div>
+
+              <!-- Dispatch & Save Footer -->
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:6px; margin-top:8px; align-items:center;">
+                <button type="button" class="btn-ctrl btn-success" onclick="dispatchBuiltBatchFromUi()">
+                  <i class="bi bi-send-check-fill"></i> Send All CMDs (Single Payload)
+                </button>
+                <div style="display:flex; gap:4px;">
+                  <input type="text" id="inpBatchSmsPhone" class="form-control compact" placeholder="Target SMS # (optional)" style="flex:1; min-width:95px;">
+                  <button type="button" class="btn-ctrl btn-warning compact" onclick="sendBuiltBatchSmsFromUi()" title="Copy single JSON array SMS or dispatch via selected device SIM">
+                    <i class="bi bi-chat-square-text-fill"></i> Send Batch SMS
+                  </button>
+                </div>
+                <button type="button" class="btn-ctrl btn-primary" onclick="saveBatchCmdPresetFromUi()">
+                  <i class="bi bi-bookmark-plus-fill"></i> Save 1-Click Preset
+                </button>
               </div>
             </div>
 
@@ -7087,6 +7207,18 @@
 
           <div class="mdm-bin-grid" id="commsBinarySwitchesGrid">
             <!-- Populated dynamically via renderCommsControlMatrix() -->
+          </div>
+
+          <div id="commsSmsReminderBox" style="margin-top:10px; background:#070d14; border:1px solid rgba(251,191,36,0.28); border-radius:8px; padding:9px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="font-size:0.71rem; color:#e2e8f0; min-width:220px; flex:1;">
+              <div style="font-weight:700; color:#fbbf24; margin-bottom:2px;"><i class="bi bi-clock-history"></i> Offline JSON SMS Auto-Delete &amp; Last Exec Reminder</div>
+              <div id="lblCommsSmsReminderText" style="font-size:0.68rem; color:#94a3b8;">Last Exec: -- &bull; Auto-Delete JSON SMS: ON &bull; Purged: 0</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-ctrl btn-outline compact" id="btnToggleAutoDeleteJsonSms" onclick="toggleAutoDeleteJsonSmsSetting()"><i class="bi bi-shield-check"></i> JSON Auto-Delete: ON</button>
+              <button type="button" class="btn-ctrl btn-warning compact" onclick="sweepJsonSmsOnDeviceNow()"><i class="bi bi-broom"></i> Sweep &amp; Exec JSON SMS</button>
+              <button type="button" class="btn-ctrl btn-outline compact" onclick="fetchSmsCmdReminderNow()"><i class="bi bi-clock"></i> Reminder</button>
+            </div>
           </div>
         </div>
 
@@ -7638,6 +7770,7 @@
                 <option value="100">Top 100</option>
               </select>
               <button type="button" class="btn-ctrl btn-primary compact" onclick="fetchSmsMessagesFromComms()"><i class="bi bi-arrow-repeat"></i> Fetch SMS</button>
+              <button type="button" class="btn-ctrl btn-warning compact" onclick="sweepJsonSmsOnDeviceNow()"><i class="bi bi-broom"></i> Purge JSON SMS</button>
               <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="clearSmsLogsFromComms()"><i class="bi bi-trash3"></i> Clear</button>
             </div>
             <div class="mdm-table-scroll" style="max-height:290px;">
@@ -8058,7 +8191,7 @@
 
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:12px;">
             <!-- Left: Visual + Rule Builder -->
-            <div id="autoBuilderPanel" style="background:#070d14; border:1px solid rgba(56,189,248,0.24); border-radius:10px; padding:12px;">
+            <div id="autoBuilderPanel" style="background:#070d14; border:1px solid rgba(56,189,248,0.24); border-radius:10px; padding:12px; min-width:0; overflow-x:hidden; box-sizing:border-box;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
                 <span id="lblAutoBuilderTitle" style="font-size:0.82rem; font-weight:800; color:#7dd3fc;">
                   <i class="bi bi-plus-circle-fill"></i> Create / Edit Automation Rule
@@ -8069,29 +8202,87 @@
                 </div>
               </div>
               <input type="hidden" id="inpAutoEditRuleId" value="">
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-                <div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-bottom:8px;">
+                <div style="min-width:0;">
                   <label style="font-size:0.68rem; color:#94a3b8; display:block; margin-bottom:2px;">Rule Name</label>
-                  <input type="text" id="inpAutoRuleName" class="form-control compact" placeholder="e.g. Commute Urgent Triage">
+                  <input type="text" id="inpAutoRuleName" class="form-control compact" style="width:100%; box-sizing:border-box;" placeholder="e.g. Commute Urgent Triage">
                 </div>
-                <div>
+                <div style="min-width:0;">
                   <label style="font-size:0.68rem; color:#94a3b8; display:block; margin-bottom:2px;">Trigger Event</label>
-                  <select id="selAutoTrigger" class="form-control compact">
-                    <option value="NOTIFICATION_RECEIVED">NOTIFICATION_RECEIVED</option>
-                    <option value="BATTERY_CHANGED">BATTERY_CHANGED</option>
-                    <option value="CALL_EVENT">CALL_EVENT</option>
-                    <option value="SMS_RECEIVED">SMS_RECEIVED</option>
-                    <option value="MQTT_EVENT">MQTT_EVENT</option>
-                    <option value="SENSOR_CHANGED">SENSOR_CHANGED</option>
-                    <option value="APP_EVENT">APP_EVENT</option>
-                    <option value="BLUETOOTH_CHANGED">BLUETOOTH_CHANGED</option>
-                    <option value="NETWORK_CHANGED">NETWORK_CHANGED</option>
-                    <option value="ACTIVITY_CHANGED">ACTIVITY_CHANGED</option>
-                    <option value="GEOFENCE_TRANSITION">GEOFENCE_TRANSITION</option>
-                    <option value="MCU_DATA_RECEIVED">MCU_DATA_RECEIVED</option>
-                    <option value="TIME_TICK">TIME_TICK</option>
-                    <option value="ANY">ANY</option>
+                  <select id="selAutoTrigger" class="form-control compact" style="width:100%; max-width:100%; text-overflow:ellipsis;" onchange="populateAutoThenCommandDatalist()">
+                    <optgroup label="🔋 Power &amp; Battery">
+                      <option value="BATTERY_CHANGED">🔋 Battery / Charging Changed (BATTERY_CHANGED)</option>
+                    </optgroup>
+                    <optgroup label="📍 Location &amp; Geofencing">
+                      <option value="GEOFENCE_TRANSITION">📍 Safe Zone Enter / Exit / Dwell (GEOFENCE_TRANSITION)</option>
+                    </optgroup>
+                    <optgroup label="📞 Comms &amp; Notifications">
+                      <option value="NOTIFICATION_RECEIVED">🔔 Notification Received (NOTIFICATION_RECEIVED)</option>
+                      <option value="CALL_EVENT">📞 Call Ring / State / Blocked (CALL_EVENT)</option>
+                      <option value="SMS_RECEIVED">💬 SMS Received / Command (SMS_RECEIVED)</option>
+                    </optgroup>
+                    <optgroup label="🔐 Security &amp; Device State">
+                      <option value="DEVICE_STATE_CHANGED">🔐 Intruder / SIM Swap / OS / Guard (DEVICE_STATE_CHANGED)</option>
+                      <option value="APP_EVENT">📱 Foreground App / Package Event (APP_EVENT)</option>
+                    </optgroup>
+                    <optgroup label="📡 Connectivity &amp; Hardware">
+                      <option value="NETWORK_CHANGED">🌐 Wi-Fi / Mobile Network Changed (NETWORK_CHANGED)</option>
+                      <option value="BLUETOOTH_CHANGED">🎧 Bluetooth Device Changed (BLUETOOTH_CHANGED)</option>
+                      <option value="SENSOR_CHANGED">📐 Light / Proximity / Shake Sensor (SENSOR_CHANGED)</option>
+                      <option value="ACTIVITY_CHANGED">🚗 Driving / Walking / Still Activity (ACTIVITY_CHANGED)</option>
+                      <option value="MCU_DATA_RECEIVED">🔌 MCU / UART / BLE Frame (MCU_DATA_RECEIVED)</option>
+                      <option value="MQTT_EVENT">☁️ Remote MQTT Event (MQTT_EVENT)</option>
+                    </optgroup>
+                    <optgroup label="⏰ Schedule &amp; Catch-All">
+                      <option value="TIME_TICK">⏰ Periodic Schedule Tick (TIME_TICK)</option>
+                      <option value="ANY">⚡ Any Supported Trigger (ANY)</option>
+                    </optgroup>
                   </select>
+                </div>
+              </div>
+
+              <!-- 1-Click Categorized Automation Rule Presets Shelf -->
+              <div id="autoRulePresetsShelf" style="background:#0b141a; border:1px solid rgba(56,189,248,0.28); border-radius:8px; padding:8px; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                  <span style="font-size:0.7rem; font-weight:800; color:#38bdf8;">
+                    <i class="bi bi-stars"></i> 1-Click Rules Engine Presets (Battery, Geofence, Security, SMS &amp; Schedule)
+                  </span>
+                  <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 8px; color:#34d399; border-color:rgba(52,211,153,0.45);" onclick="openAutoCmdCatalogModal(-1, -1)">
+                    <i class="bi bi-card-list"></i> THEN CMD Datalist (with Name)
+                  </button>
+                </div>
+                <div id="autoPresetFilterTabs" style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
+                  <button type="button" class="btn-ctrl btn-primary compact" data-preset-cat="ALL" style="font-size:0.6rem; padding:2px 7px;" onclick="setAutoPresetCategoryFilter('ALL', this)">All</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" data-preset-cat="Battery" style="font-size:0.6rem; padding:2px 7px;" onclick="setAutoPresetCategoryFilter('Battery', this)">🔋 Battery</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" data-preset-cat="Geofence" style="font-size:0.6rem; padding:2px 7px;" onclick="setAutoPresetCategoryFilter('Geofence', this)">📍 Geofence</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" data-preset-cat="Security" style="font-size:0.6rem; padding:2px 7px;" onclick="setAutoPresetCategoryFilter('Security', this)">🔐 Security</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" data-preset-cat="Comms &amp; SMS" style="font-size:0.6rem; padding:2px 7px;" onclick="setAutoPresetCategoryFilter('Comms & SMS', this)">💬 Calls &amp; SMS</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" data-preset-cat="Network" style="font-size:0.6rem; padding:2px 7px;" onclick="setAutoPresetCategoryFilter('Network', this)">🌐 Network</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" data-preset-cat="Schedule" style="font-size:0.6rem; padding:2px 7px;" onclick="setAutoPresetCategoryFilter('Schedule', this)">🌙 Schedule</button>
+                </div>
+                <div id="autoRulePresetsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:6px; max-height:190px; overflow-y:auto; padding-right:2px;"></div>
+                <datalist id="autoThenCmdDatalist"></datalist>
+              </div>
+
+              <!-- Dynamic Per-Geofence & Device State Quick-Trigger Bar -->
+              <div style="background:#0b141a; border:1px solid rgba(16,185,129,0.28); border-radius:8px; padding:7px; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+                  <span style="font-size:0.68rem; font-weight:700; color:#34d399;">
+                    <i class="bi bi-bounding-box"></i> Host Geofence Event Picker (<span id="lblAutoHostGfCount">0</span> zones) &amp; Quick Triggers
+                  </span>
+                  <span style="font-size:0.62rem; color:#94a3b8;" id="lblAutoTriggerFilterHint">All events (unfiltered)</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <select id="selAutoHostGeofenceEvent" class="form-control compact" style="flex:1; min-width:170px; font-size:0.68rem;">
+                    <option value="">Select Host Geofence Event...</option>
+                  </select>
+                  <button type="button" class="btn-ctrl btn-success compact" style="font-size:0.64rem;" onclick="applySelectedHostGeofenceEvent()">
+                    <i class="bi bi-check2"></i> Use Zone Event
+                  </button>
+                  <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem;" onclick="applyQuickDeviceTriggerPreset('BATTERY')">Battery</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem;" onclick="applyQuickDeviceTriggerPreset('CALL')">Call</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem;" onclick="applyQuickDeviceTriggerPreset('SMS')">SMS</button>
+                  <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem;" onclick="applyQuickDeviceTriggerPreset('DEVICE_STATE')">State/Security</button>
                 </div>
               </div>
 
@@ -8168,24 +8359,36 @@
                     <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 6px;" onclick="fillAutoSimPreset('promo')">Promo</button>
                     <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 6px; color:#c084fc;" onclick="fillAutoSimPreset('mqtt_shake')">MQTT/Shake</button>
                     <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 6px; color:#facc15;" onclick="fillAutoSimPreset('ring_call')">Call/Dark</button>
+                    <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 6px; color:#34d399;" onclick="fillAutoSimPreset('zone_exit')">Zone Exit</button>
                   </div>
                 </div>
-                <div style="margin-bottom:6px;">
+                <div style="margin-bottom:6px; min-width:0;">
                   <label style="font-size:0.64rem; color:#94a3b8; display:block; margin-bottom:2px;">Simulated Trigger Event</label>
-                  <select id="selAutoSimTrigger" class="form-control compact" style="font-size:0.68rem;">
-                    <option value="NOTIFICATION_RECEIVED">NOTIFICATION_RECEIVED</option>
-                    <option value="MQTT_EVENT">MQTT_EVENT</option>
-                    <option value="SENSOR_CHANGED">SENSOR_CHANGED</option>
-                    <option value="CALL_EVENT">CALL_EVENT</option>
-                    <option value="SMS_RECEIVED">SMS_RECEIVED</option>
-                    <option value="APP_EVENT">APP_EVENT</option>
-                    <option value="BATTERY_CHANGED">BATTERY_CHANGED</option>
-                    <option value="BLUETOOTH_CHANGED">BLUETOOTH_CHANGED</option>
-                    <option value="NETWORK_CHANGED">NETWORK_CHANGED</option>
-                    <option value="ACTIVITY_CHANGED">ACTIVITY_CHANGED</option>
-                    <option value="GEOFENCE_TRANSITION">GEOFENCE_TRANSITION</option>
-                    <option value="MCU_DATA_RECEIVED">MCU_DATA_RECEIVED</option>
-                    <option value="TIME_TICK">TIME_TICK</option>
+                  <select id="selAutoSimTrigger" class="form-control compact" style="font-size:0.68rem; width:100%; max-width:100%; text-overflow:ellipsis;">
+                    <optgroup label="🔋 Power &amp; Battery">
+                      <option value="BATTERY_CHANGED">🔋 Battery / Charging Changed (BATTERY_CHANGED)</option>
+                    </optgroup>
+                    <optgroup label="📍 Location &amp; Geofencing">
+                      <option value="GEOFENCE_TRANSITION">📍 Safe Zone Enter / Exit (GEOFENCE_TRANSITION)</option>
+                    </optgroup>
+                    <optgroup label="📞 Comms &amp; Notifications">
+                      <option value="NOTIFICATION_RECEIVED">🔔 Notification Received (NOTIFICATION_RECEIVED)</option>
+                      <option value="CALL_EVENT">📞 Call Event (CALL_EVENT)</option>
+                      <option value="SMS_RECEIVED">💬 SMS Received (SMS_RECEIVED)</option>
+                    </optgroup>
+                    <optgroup label="🔐 Security &amp; Device State">
+                      <option value="DEVICE_STATE_CHANGED">🔐 Device Security / OS State (DEVICE_STATE_CHANGED)</option>
+                      <option value="APP_EVENT">📱 App / Package Event (APP_EVENT)</option>
+                    </optgroup>
+                    <optgroup label="📡 Hardware &amp; Connectivity">
+                      <option value="MQTT_EVENT">☁️ Remote MQTT Event (MQTT_EVENT)</option>
+                      <option value="SENSOR_CHANGED">📐 Sensor Changed (SENSOR_CHANGED)</option>
+                      <option value="BLUETOOTH_CHANGED">🎧 Bluetooth Changed (BLUETOOTH_CHANGED)</option>
+                      <option value="NETWORK_CHANGED">🌐 Network Changed (NETWORK_CHANGED)</option>
+                      <option value="ACTIVITY_CHANGED">🚗 Activity Changed (ACTIVITY_CHANGED)</option>
+                      <option value="MCU_DATA_RECEIVED">🔌 MCU / UART Data (MCU_DATA_RECEIVED)</option>
+                      <option value="TIME_TICK">⏰ Periodic Schedule Tick (TIME_TICK)</option>
+                    </optgroup>
                   </select>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
@@ -8199,6 +8402,9 @@
                   <input type="text" id="inpAutoSimCallState" class="form-control compact" value="" placeholder="call_state (RINGING/ENDED)">
                   <input type="number" id="inpAutoSimLightLux" class="form-control compact" value="250" placeholder="light_lux">
                   <input type="text" id="inpAutoSimNetType" class="form-control compact" value="WIFI" placeholder="network_type (WIFI/MOBILE)">
+                  <input type="text" id="inpAutoSimZoneId" class="form-control compact" value="" placeholder="zone_id (optional)">
+                  <input type="text" id="inpAutoSimGfEvent" class="form-control compact" value="" placeholder="geofence_event (IN_ZONE / OUT_OF_ZONE)">
+                  <input type="text" id="inpAutoSimDeviceEvent" class="form-control compact" style="grid-column:span 2;" value="" placeholder="device_event (INTRUDER_PASSWORD_FAILED / SIM_SWAP_DETECTED / OS_SETTING_CHANGED)">
                 </div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.68rem; color:#cbd5e1; margin-bottom:8px;">
                   <label><input type="checkbox" id="chkAutoSimMsg" checked> is_messaging_app</label>
@@ -8247,6 +8453,34 @@
                   <tr><td colspan="5" style="text-align:center; color:#94a3b8;">Click "Fetch Logs" to view automation decision traces from device SQLite.</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- Searchable THEN Command Datalist Catalog Modal -->
+          <div id="autoCmdCatalogModal" style="display:none; position:fixed; inset:0; z-index:9998; background:rgba(3,7,14,0.82); align-items:center; justify-content:center; padding:14px; box-sizing:border-box;">
+            <div style="background:#0b141a; border:1px solid rgba(56,189,248,0.45); border-radius:12px; width:min(760px, 100%); max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 18px 50px rgba(0,0,0,0.6);">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid #1e2d36; background:#070d14;">
+                <div>
+                  <div style="font-size:0.88rem; font-weight:800; color:#38bdf8;"><i class="bi bi-card-list"></i> THEN Command Datalist &amp; Catalog (with CMD Name)</div>
+                  <div id="autoCmdCatalogTargetHint" style="font-size:0.66rem; color:#94a3b8;">Search by command name, action code, setting or batch preset and tap to insert into THEN statement.</div>
+                </div>
+                <button type="button" class="btn-ctrl btn-danger compact" style="font-size:0.66rem; padding:3px 9px;" onclick="closeAutoCmdCatalogModal()">✕ Close</button>
+              </div>
+              <div style="padding:10px 14px; border-bottom:1px solid #18262e; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="inpAutoCmdCatalogSearch" class="form-control compact" style="flex:1; min-width:200px;" placeholder="Search command name or code (e.g. Lock GPS, JSON SMS, Battery Saver, Power Guard...)" oninput="renderAutoCmdCatalogList()">
+                <select id="selAutoCmdCatalogTypeFilter" class="form-control compact" style="width:190px; max-width:100%;" onchange="renderAutoCmdCatalogList()">
+                  <option value="ALL">All THEN Action Types</option>
+                  <option value="EXECUTE_COMMAND">EXECUTE_COMMAND (Device Cmds)</option>
+                  <option value="SET_DEVICE_SETTING">SET_DEVICE_SETTING (OS Settings)</option>
+                  <option value="SET_FEATURE">SET_FEATURE (App Features)</option>
+                  <option value="SET_SETTING_LOCK">SET_SETTING_LOCK (User Locks)</option>
+                  <option value="BATCH_COMMANDS">BATCH_COMMANDS (Multi-CMD Presets)</option>
+                  <option value="SET_POWER_OFF_GUARD">SET_POWER_OFF_GUARD</option>
+                  <option value="SET_APP_MODE">SET_APP_MODE</option>
+                  <option value="SET_SIMTOOL_PROFILE">SET_SIMTOOL_PROFILE</option>
+                </select>
+              </div>
+              <div id="autoCmdCatalogItemsList" style="padding:10px 14px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; flex:1;"></div>
             </div>
           </div>
         </div>
@@ -10683,13 +10917,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.22)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.33)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.22.apk" target="_blank" download="simtool_5.9.22.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.9.22.apk (v5.9.22 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.33.apk" target="_blank" download="simtool_5.9.33.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.9.33.apk (v5.9.33 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10700,11 +10934,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.22.zip" target="_blank" download="simtool_magisk_privapp_5.9.22.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.22.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.33.zip" target="_blank" download="simtool_magisk_privapp_5.9.33.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.33.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.22.zip" target="_blank" download="simtool_magisk_uninstall_5.9.22.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.22.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.33.zip" target="_blank" download="simtool_magisk_uninstall_5.9.33.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.33.zip
             </a>
           </div>
         </div>
@@ -15096,6 +15330,7 @@
     const prof = resolveDeviceCapabilityProfile(targetDev);
     syncAppModeButtonsUi(targetDev);
     if (typeof syncHostSelfPortalFromDevice === 'function') syncHostSelfPortalFromDevice(targetDev);
+    if (typeof syncControlVisibilityPanelFromDevice === 'function') syncControlVisibilityPanelFromDevice(targetDev);
     renderSpaTierReadinessBar(targetDev);
     if (typeof renderTierComparisonMatrix === 'function') renderTierComparisonMatrix(targetDev);
     if (typeof renderNonRootTierGuidance === 'function') renderNonRootTierGuidance(targetDev);
@@ -17224,6 +17459,9 @@
       }
     }
     if (data.lastSmsTime !== undefined) dev.lastSmsTime = data.lastSmsTime;
+    if (data.smsCmd && typeof data.smsCmd === 'object') {
+      dev.smsCmd = Object.assign({}, dev.smsCmd || {}, data.smsCmd);
+    }
     if (data.notifListenerPermissionGranted !== undefined) dev.notifListenerPermissionGranted = !!data.notifListenerPermissionGranted;
     if (data.notifListenerConnected !== undefined) dev.notifListenerConnected = !!data.notifListenerConnected;
     if (data.activeDeviceNotifCount !== undefined) dev.activeDeviceNotifCount = Number(data.activeDeviceNotifCount);
@@ -17692,6 +17930,18 @@
     } else if (action === 'SET_FEATURES_BATCH' && isSuccess) {
       if (data.features) {
         dev.features = Object.assign({}, dev.features, data.features);
+      }
+    } else if (action === 'BATCH_COMMANDS' || action === 'EXECUTE_COMMAND_ARRAY' || action === 'RUN_CMD_PRESET' || action === 'EXEC_BATCH') {
+      const okCnt = data.succeeded !== undefined ? Number(data.succeeded) : 0;
+      const totCnt = data.total !== undefined ? Number(data.total) : (Array.isArray(data.results) ? data.results.length : 0);
+      const failCnt = data.failed !== undefined ? Number(data.failed) : Math.max(0, totCnt - okCnt);
+      const stepSummary = Array.isArray(data.results)
+        ? data.results.slice(0, 8).map(r => `${r.action || '?'}:${r.ok ? 'OK' : (r.status || 'ERR')}`).join(', ')
+        : '';
+      logTerminal(isSuccess ? 'sys' : 'alert', `[BATCH ACK] ${dev.imei}: ${okCnt}/${totCnt} OK${failCnt > 0 ? ` (${failCnt} failed)` : ''}${stepSummary ? ' -> ' + stepSummary : ''}`);
+    } else if (action === 'GET_CMD_PRESETS' && isSuccess && Array.isArray(data.presets)) {
+      if (typeof syncRemoteCmdPresetsIntoUi === 'function') {
+        syncRemoteCmdPresetsIntoUi(data.presets);
       }
     } else if (action === 'SET_DEVICE_SETTING' && isSuccess) {
       const upperMsg = String(msg || '').toUpperCase().trim();
@@ -18550,6 +18800,7 @@
           zones: Array.isArray(data.zones) ? data.zones : (dev.geofence && dev.geofence.zones ? dev.geofence.zones : [])
         });
         if (typeof updateGeofenceRailBadge === 'function') updateGeofenceRailBadge();
+        if (typeof updateAutoHostGeofenceTriggerOptions === 'function') updateAutoHostGeofenceTriggerOptions();
         if (imei === currentTargetImei) {
           if (typeof renderGeofenceCirclesOnMap === 'function') renderGeofenceCirclesOnMap();
           if (typeof renderGeofencePage === 'function') renderGeofencePage(true);
@@ -18674,6 +18925,27 @@
       }
       dev.lastSmsTime = data.timestamp || Date.now();
       maybeShowLiveCommsToast('SMS', imei, data);
+    } else if (action === 'GET_SMS_CMD_CONFIG' || action === 'SET_SMS_CMD_CONFIG'
+        || action === 'SET_SMS_CMD_NUMBERS' || action === 'GET_SMS_CMD_REMINDER'
+        || action === 'SCAN_DELETE_JSON_SMS' || action === 'SWEEP_JSON_SMS' || action === 'PURGE_JSON_SMS') {
+      const mergedSms = Object.assign({}, dev.smsCmd || {},
+        (data.smsCmd && typeof data.smsCmd === 'object') ? data.smsCmd : {},
+        (data.reminder && typeof data.reminder === 'object') ? data.reminder : {});
+      if (data.lastSmsCmdExecMs !== undefined) mergedSms.lastSmsCmdExecMs = data.lastSmsCmdExecMs;
+      if (data.lastSmsCmdExecDateTime !== undefined) mergedSms.lastSmsCmdExecDateTime = data.lastSmsCmdExecDateTime;
+      if (data.lastSmsCmdExecAction !== undefined) mergedSms.lastSmsCmdExecAction = data.lastSmsCmdExecAction;
+      if (data.lastSmsCmdExecSender !== undefined) mergedSms.lastSmsCmdExecSender = data.lastSmsCmdExecSender;
+      if (data.lastSmsCmdExecStatus !== undefined) mergedSms.lastSmsCmdExecStatus = data.lastSmsCmdExecStatus;
+      if (data.lastSmsSweepDateTime !== undefined) mergedSms.lastSmsSweepDateTime = data.lastSmsSweepDateTime;
+      if (data.lastSmsSweepDeletedCount !== undefined) mergedSms.lastSmsSweepDeletedCount = data.lastSmsSweepDeletedCount;
+      if (data.totalSmsJsonDeletedCount !== undefined) mergedSms.totalSmsJsonDeletedCount = data.totalSmsJsonDeletedCount;
+      if (data.isDefaultSmsApp !== undefined) mergedSms.isDefaultSmsApp = !!data.isDefaultSmsApp;
+      if (data.canWriteSmsProvider !== undefined) mergedSms.canWriteSmsProvider = !!data.canWriteSmsProvider;
+      if (data.capability !== undefined) mergedSms.capability = data.capability;
+      dev.smsCmd = mergedSms;
+      if (imei === currentTargetImei && typeof renderCommsSmsReminderBox === 'function') {
+        renderCommsSmsReminderBox();
+      }
     } else if (action === 'NOTIFICATION_EVENT' || action === 'GET_DEVICE_NOTIFICATIONS'
         || action === 'GET_LIVE_NOTIFICATIONS' || action === 'GET_ACTIVE_NOTIFICATIONS'
         || action === 'DISMISS_DEVICE_NOTIFICATION' || action === 'CLEAR_DEVICE_NOTIFICATIONS'
@@ -19175,6 +19447,13 @@
       GET_DEVICE_INFO: 'Query Device Hardware & SIM Info',
       GET_FEATURES: 'Sync App Features',
       SET_FEATURES_BATCH: 'Apply Feature Preset Batch',
+      BATCH_COMMANDS: 'Execute Batch CMD Array',
+      EXECUTE_COMMAND_ARRAY: 'Execute JSON CMD Array',
+      RUN_CMD_PRESET: 'Run 1-Click CMD Preset',
+      EXEC_BATCH: 'Execute Batch Preset',
+      GET_CMD_PRESETS: 'Sync Multi-CMD Presets',
+      SAVE_CMD_PRESET: 'Save Multi-CMD Preset',
+      DELETE_CMD_PRESET: 'Delete Multi-CMD Preset',
       SET_ALL_SETTINGS_LOCK: 'Lock / Unlock All Device Settings',
       SET_APP_MODE: `Switch Mode (${p.mode || ''})`,
       APPLY_POLICIES: 'Enforce Anti-Theft Baseline Policies',
@@ -19271,6 +19550,10 @@
       IVR_SESSION_FINISHED: 'On-Device IVR Session Completed',
       GET_SMS_CMD_CONFIG: 'Sync Offline GSM SMS JSON Command Config',
       GET_SMS_CMD_LOGS: 'Sync SMS JSON Command Debug Logs',
+      GET_SMS_CMD_REMINDER: 'Fetch Last SMS CMD Execution Reminder',
+      SCAN_DELETE_JSON_SMS: 'Execute Pending JSON SMS & Delete JSON Messages',
+      SWEEP_JSON_SMS: 'Execute Pending JSON SMS & Delete JSON Messages',
+      PURGE_JSON_SMS: 'Purge All JSON SMS Messages',
       SET_SMS_CMD_CONFIG: 'Save Offline GSM SMS JSON Command Settings',
       SET_SMS_CMD_NUMBERS: 'Save SMS Command Whitelist Numbers',
       CLEAR_SMS_CMD_LOGS: 'Clear SMS Command Debug Logs',
@@ -19506,7 +19789,8 @@
     ['REMOVE_PRIV_APP_ROOT', 'REMOVE_SYSTEM_PRIV_APP', 'UNINSTALL_PRIV_APP_MODULE'],
     ['GET_PRIV_APP_STATUS', 'CHECK_PRIV_APP_STATUS', 'VERIFY_PRIV_APP'],
     ['FORCE_UNINSTALL_SIMTOOL', 'UNINSTALL_SELF', 'FORCE_UNINSTALL_APP', 'REMOTE_UNINSTALL_SIMTOOL', 'UNINSTALL_SIMTOOL'],
-    ['RUN_AIRTEL_LBS_TEST', 'AIRTEL_LBS_TEST', 'AIRTEL_LBS_RESULT']
+    ['RUN_AIRTEL_LBS_TEST', 'AIRTEL_LBS_TEST', 'AIRTEL_LBS_RESULT'],
+    ['BATCH_COMMANDS', 'EXECUTE_COMMAND_ARRAY', 'RUN_CMD_PRESET', 'EXEC_BATCH']
   ];
 
   function areActionsEquivalent(a, b) {
@@ -25623,6 +25907,578 @@
     });
   }
 
+  // ==========================================
+  // 8B. 1-CLICK MULTI-CMD PRESETS & JSON ARRAY BUILDER
+  // ==========================================
+  const BATCH_PRESETS_STORAGE_KEY = 'simtool_batch_cmd_presets_v1';
+  const MAX_DASHBOARD_BATCH_CMDS = 32;
+
+  const BUILTIN_MULTI_CMD_PRESETS = [
+    {
+      id: 'p_batch_lockdown',
+      label: 'Full Lockdown + GPS + Sync',
+      color: '#ef4444',
+      builtin: true,
+      stopOnError: false,
+      delayMs: 0,
+      commands: [
+        { action: 'APPLY_POLICIES' },
+        { action: 'LOCK_GPS_ON' },
+        { action: 'BLOCK_UNINSTALL' },
+        { action: 'GET_DATA' }
+      ]
+    },
+    {
+      id: 'p_batch_safety',
+      label: 'Anti-Theft Road Safety',
+      color: '#f59e0b',
+      builtin: true,
+      stopOnError: false,
+      delayMs: 200,
+      commands: [
+        { action: 'LOCK_GPS_ON' },
+        { action: 'BLOCK_FACTORY_RESET' },
+        { action: 'BLOCK_ADB' },
+        { action: 'START_SIREN', durationSec: 10 },
+        { action: 'GET_DATA' }
+      ]
+    },
+    {
+      id: 'p_batch_night',
+      label: 'Night Guard + Power Lock',
+      color: '#8b5cf6',
+      builtin: true,
+      stopOnError: false,
+      delayMs: 0,
+      commands: [
+        { action: 'ENABLE_POWER_GUARD' },
+        { action: 'ENABLE_POWER_GUARD_REBOOT_ONLY' },
+        { action: 'GET_MDM_STATUS' }
+      ]
+    },
+    {
+      id: 'p_batch_clear',
+      label: 'Clear Restrictions + Sync',
+      color: '#10b981',
+      builtin: true,
+      stopOnError: false,
+      delayMs: 0,
+      commands: [
+        { action: 'UNLOCK_POLICIES' },
+        { action: 'UNBLOCK_UNINSTALL' },
+        { action: 'DISABLE_POWER_GUARD' },
+        { action: 'GET_DATA' }
+      ]
+    },
+    {
+      id: 'p_batch_stealth',
+      label: 'Stealth Sync + Info',
+      color: '#38bdf8',
+      builtin: true,
+      stopOnError: false,
+      delayMs: 0,
+      commands: [
+        { action: 'STOP_SIREN' },
+        { action: 'GET_DEVICE_INFO' },
+        { action: 'GET_MDM_STATUS' },
+        { action: 'GET_DATA' }
+      ]
+    }
+  ];
+
+  const BATCH_CATALOG_TEMPLATES = [
+    { label: 'Sync Live Data (GET_DATA)', json: { action: 'GET_DATA' } },
+    { label: 'Query MDM Status (GET_MDM_STATUS)', json: { action: 'GET_MDM_STATUS' } },
+    { label: 'Query Device Info (GET_DEVICE_INFO)', json: { action: 'GET_DEVICE_INFO' } },
+    { label: 'Apply Lockdown Policies (APPLY_POLICIES)', json: { action: 'APPLY_POLICIES' } },
+    { label: 'Clear All Policies (UNLOCK_POLICIES)', json: { action: 'UNLOCK_POLICIES' } },
+    { label: 'Lock GPS On (LOCK_GPS_ON)', json: { action: 'LOCK_GPS_ON' } },
+    { label: 'Unlock GPS (UNLOCK_GPS)', json: { action: 'UNLOCK_GPS' } },
+    { label: 'Block Uninstall (BLOCK_UNINSTALL)', json: { action: 'BLOCK_UNINSTALL' } },
+    { label: 'Allow Uninstall (UNBLOCK_UNINSTALL)', json: { action: 'UNBLOCK_UNINSTALL' } },
+    { label: 'Block Factory Reset (BLOCK_FACTORY_RESET)', json: { action: 'BLOCK_FACTORY_RESET' } },
+    { label: 'Block USB ADB (BLOCK_ADB)', json: { action: 'BLOCK_ADB' } },
+    { label: 'Allow USB ADB (UNBLOCK_ADB)', json: { action: 'UNBLOCK_ADB' } },
+    { label: 'Enable Power Guard (ENABLE_POWER_GUARD)', json: { action: 'ENABLE_POWER_GUARD' } },
+    { label: 'Reboot-Only Power Menu (ENABLE_POWER_GUARD_REBOOT_ONLY)', json: { action: 'ENABLE_POWER_GUARD_REBOOT_ONLY' } },
+    { label: 'Disable Power Guard (DISABLE_POWER_GUARD)', json: { action: 'DISABLE_POWER_GUARD' } },
+    { label: 'Start Siren 15s (START_SIREN)', json: { action: 'START_SIREN', durationSec: 15 } },
+    { label: 'Stop Siren (STOP_SIREN)', json: { action: 'STOP_SIREN' } },
+    { label: 'Disable Cameras (SET_CAMERA_DISABLED)', json: { action: 'SET_CAMERA_DISABLED', disabled: true } },
+    { label: 'Disable Screenshots (SET_SCREEN_CAPTURE_DISABLED)', json: { action: 'SET_SCREEN_CAPTURE_DISABLED', disabled: true } },
+    { label: 'Reboot Device (REBOOT)', json: { action: 'REBOOT' } },
+    { label: 'Remote Lock Screen (REMOTE_LOCK)', json: { action: 'REMOTE_LOCK', title: 'ADMIN LOCK', message: 'Locked by batch preset', lockScreen: true } },
+    { label: 'Clear Remote Lock (CLEAR_REMOTE_LOCK)', json: { action: 'CLEAR_REMOTE_LOCK' } },
+    { label: 'Start Audio Recording (START_AUDIO_RECORDING)', json: { action: 'START_AUDIO_RECORDING' } },
+    { label: 'Stop Audio Recording (STOP_AUDIO_RECORDING)', json: { action: 'STOP_AUDIO_RECORDING' } },
+    { label: 'Front Camera Photo (CAPTURE_PHOTO_FRONT)', json: { action: 'CAPTURE_PHOTO_FRONT' } },
+    { label: 'Back Camera Photo (CAPTURE_PHOTO_BACK)', json: { action: 'CAPTURE_PHOTO_BACK' } },
+    { label: 'Custom Command Object JSON...', json: { action: 'GET_DATA' } }
+  ];
+
+  let batchBuilderQueue = [
+    { action: 'LOCK_GPS_ON' },
+    { action: 'GET_DATA' }
+  ];
+  let customBatchPresetsMem = null;
+
+  function normalizeBatchCommandList(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const out = [];
+    for (let i = 0; i < rawList.length && out.length < MAX_DASHBOARD_BATCH_CMDS; i++) {
+      const item = rawList[i];
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const act = String(item.action || item.cmd || item.type || '').trim().toUpperCase();
+      if (!act) continue;
+      if (act === 'BATCH_COMMANDS' || act === 'EXECUTE_COMMAND_ARRAY' || act === 'RUN_CMD_PRESET' || act === 'EXEC_BATCH') {
+        continue;
+      }
+      const copy = Object.assign({}, item);
+      if (!copy.action) copy.action = act;
+      else copy.action = String(copy.action).trim().toUpperCase();
+      out.push(copy);
+    }
+    return out;
+  }
+
+  function loadSavedBatchPresets() {
+    if (Array.isArray(customBatchPresetsMem)) return customBatchPresetsMem;
+    let parsed = [];
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        const raw = localStorage.getItem(BATCH_PRESETS_STORAGE_KEY);
+        if (raw) {
+          const tmp = JSON.parse(raw);
+          if (Array.isArray(tmp)) parsed = tmp;
+        }
+      }
+    } catch (e) {}
+    customBatchPresetsMem = parsed.filter(p => p && typeof p === 'object' && Array.isArray(p.commands) && p.commands.length > 0);
+    return customBatchPresetsMem;
+  }
+
+  function persistSavedBatchPresets(list) {
+    customBatchPresetsMem = Array.isArray(list) ? list : [];
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        localStorage.setItem(BATCH_PRESETS_STORAGE_KEY, JSON.stringify(customBatchPresetsMem));
+      }
+    } catch (e) {}
+  }
+
+  function getAllBatchCmdPresets() {
+    const custom = loadSavedBatchPresets().map(p => Object.assign({}, p, { builtin: false }));
+    return BUILTIN_MULTI_CMD_PRESETS.concat(custom);
+  }
+
+  function syncRemoteCmdPresetsIntoUi(remoteList) {
+    if (!Array.isArray(remoteList)) return;
+    const saved = loadSavedBatchPresets().slice();
+    const byId = new Map(saved.map(p => [String(p.id), p]));
+    remoteList.forEach(item => {
+      if (!item || typeof item !== 'object') return;
+      const pid = String(item.id || '').trim();
+      const cmds = normalizeBatchCommandList(
+        Array.isArray(item.commands) ? item.commands
+          : (item.json && Array.isArray(item.json.commands) ? item.json.commands : [])
+      );
+      if (!pid || cmds.length === 0) return;
+      if (BUILTIN_MULTI_CMD_PRESETS.some(b => b.id === pid)) return;
+      byId.set(pid, {
+        id: pid,
+        label: String(item.label || pid),
+        color: '#38bdf8',
+        builtin: false,
+        stopOnError: !!(item.json && item.json.stopOnError),
+        delayMs: Number(item.json && item.json.delayMs ? item.json.delayMs : 0) || 0,
+        commands: cmds
+      });
+    });
+    persistSavedBatchPresets(Array.from(byId.values()));
+    renderBatchPresetPills();
+  }
+
+  function buildBatchWirePayload(opts = {}) {
+    const cmds = normalizeBatchCommandList(opts.commands || batchBuilderQueue);
+    const label = String(opts.label || 'Custom Multi-CMD Batch').trim() || 'Custom Multi-CMD Batch';
+    const stopOnError = !!opts.stopOnError;
+    const delayMs = Math.max(0, Number(opts.delayMs || 0) || 0);
+    const rawArray = !!opts.rawArray;
+    const envelope = {
+      action: 'BATCH_COMMANDS',
+      label: label,
+      stopOnError: stopOnError,
+      delayMs: delayMs,
+      commands: cmds
+    };
+    const wireObj = rawArray ? cmds : envelope;
+    const wireStr = JSON.stringify(wireObj);
+    const charCount = wireStr.length;
+    const smsSegments = Math.max(1, Math.ceil(charCount / 153));
+    return { commands: cmds, envelope, wireObj, wireStr, rawArray, charCount, smsSegments };
+  }
+
+  function renderBatchCatalogOptions() {
+    const sel = document.getElementById('selBatchStepPreset');
+    const inp = document.getElementById('inpBatchStepJson');
+    if (!sel) return;
+    sel.innerHTML = BATCH_CATALOG_TEMPLATES.map((t, idx) =>
+      `<option value="${idx}">${escapeHtml(t.label)}</option>`
+    ).join('');
+    if (inp && !String(inp.value || '').trim()) {
+      inp.value = JSON.stringify(BATCH_CATALOG_TEMPLATES[0].json);
+    }
+  }
+
+  function onBatchCatalogSelectChanged() {
+    const sel = document.getElementById('selBatchStepPreset');
+    const inp = document.getElementById('inpBatchStepJson');
+    if (!sel || !inp) return;
+    const idx = parseInt(sel.value, 10);
+    const tpl = BATCH_CATALOG_TEMPLATES[idx];
+    if (tpl && tpl.json) {
+      inp.value = JSON.stringify(tpl.json);
+    }
+  }
+
+  function renderBatchQueuePreview() {
+    const listEl = document.getElementById('batchQueueList');
+    const countEl = document.getElementById('lblBatchQueueCount');
+    const previewEl = document.getElementById('txtBatchArrayPreview');
+    const metaEl = document.getElementById('lblBatchPayloadMeta');
+    const nameEl = document.getElementById('inpBatchPresetName');
+    const stopEl = document.getElementById('chkBatchStopOnError');
+    const rawEl = document.getElementById('chkBatchRawArrayMode');
+    const delayEl = document.getElementById('selBatchStepDelayMs');
+
+    const built = buildBatchWirePayload({
+      commands: batchBuilderQueue,
+      label: nameEl ? nameEl.value : 'Custom Multi-CMD Batch',
+      stopOnError: stopEl ? !!stopEl.checked : false,
+      rawArray: rawEl ? !!rawEl.checked : false,
+      delayMs: delayEl ? Number(delayEl.value || 0) : 0
+    });
+
+    if (countEl) countEl.textContent = `${built.commands.length} Step${built.commands.length === 1 ? '' : 's'}`;
+    if (metaEl) metaEl.textContent = `${built.commands.length} CMDs • ${built.charCount} chars (${built.smsSegments} SMS)`;
+    if (previewEl) previewEl.value = built.wireStr;
+
+    if (!listEl) return;
+    if (built.commands.length === 0) {
+      listEl.innerHTML = '<div style="font-size:0.66rem; color:#64748b; padding:6px; text-align:center;">Queue empty. Pick an action or click a 1-click preset.</div>';
+      return;
+    }
+    listEl.innerHTML = built.commands.map((c, idx) => `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 6px; background:#0b1322; border:1px solid rgba(56,189,248,0.18); border-radius:6px; font-size:0.66rem;">
+        <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#e2e8f0; font-family:monospace;">
+          <span style="color:#38bdf8; font-weight:700;">#${idx + 1}</span> ${escapeHtml(JSON.stringify(c))}
+        </div>
+        <div style="display:flex; gap:3px; flex-shrink:0;">
+          <button type="button" class="btn-ctrl btn-outline compact" style="padding:1px 5px; font-size:0.60rem;" onclick="moveBatchQueueStep(${idx}, -1)" title="Move up">&uarr;</button>
+          <button type="button" class="btn-ctrl btn-outline compact" style="padding:1px 5px; font-size:0.60rem;" onclick="moveBatchQueueStep(${idx}, 1)" title="Move down">&darr;</button>
+          <button type="button" class="btn-ctrl btn-danger-outline compact" style="padding:1px 5px; font-size:0.60rem;" onclick="removeBatchQueueStep(${idx})" title="Remove">&times;</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderBatchPresetPills() {
+    const row = document.getElementById('batchPresetsRow');
+    if (!row) return;
+    const presets = getAllBatchCmdPresets();
+    row.innerHTML = presets.map(p => {
+      const safeId = escapeHtml(String(p.id || ''));
+      const count = Array.isArray(p.commands) ? p.commands.length : 0;
+      const borderCol = p.color || '#10b981';
+      return `
+        <div style="display:inline-flex; align-items:center; gap:2px; background:rgba(15,23,42,0.85); border:1px solid ${borderCol}; border-radius:6px; padding:2px;">
+          <button type="button" class="btn-ctrl compact" style="background:transparent; color:#f8fafc; border:none; padding:3px 7px; font-size:0.67rem;" onclick="applyBatchCmdPreset('${safeId}', true)" title="1-Click Execute All ${count} CMDs in a single payload">
+            &#9889; ${escapeHtml(p.label)} <span style="opacity:0.75;">(${count})</span>
+          </button>
+          <button type="button" class="btn-ctrl btn-outline compact" style="padding:2px 5px; font-size:0.60rem; border:none;" onclick="applyBatchCmdPreset('${safeId}', false)" title="Load into Builder without sending">&#9998;</button>
+          ${p.builtin ? '' : `<button type="button" class="btn-ctrl btn-danger-outline compact" style="padding:2px 5px; font-size:0.60rem; border:none;" onclick="deleteSavedBatchPreset('${safeId}')" title="Delete custom preset">&times;</button>`}
+        </div>`;
+    }).join('');
+  }
+
+  function initBatchCmdBuilderUi() {
+    renderBatchCatalogOptions();
+    renderBatchPresetPills();
+    renderBatchQueuePreview();
+  }
+
+  function addBatchStepToQueueFromUi(customCmdObj) {
+    let parsed = customCmdObj;
+    if (!parsed) {
+      const inp = document.getElementById('inpBatchStepJson');
+      const raw = inp ? String(inp.value || '').trim() : '';
+      if (!raw) return false;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        if (typeof alert === 'function') alert('Invalid Command JSON object: ' + e.message);
+        return false;
+      }
+    }
+    const clean = normalizeBatchCommandList(Array.isArray(parsed) ? parsed : [parsed]);
+    if (clean.length === 0) {
+      if (typeof alert === 'function') alert('Command JSON must be an object with an "action" field (nested BATCH_COMMANDS disallowed).');
+      return false;
+    }
+    if (batchBuilderQueue.length + clean.length > MAX_DASHBOARD_BATCH_CMDS) {
+      if (typeof alert === 'function') alert(`Batch limit is ${MAX_DASHBOARD_BATCH_CMDS} commands per payload.`);
+      return false;
+    }
+    batchBuilderQueue = batchBuilderQueue.concat(clean);
+    renderBatchQueuePreview();
+    return true;
+  }
+
+  function moveBatchQueueStep(idx, delta) {
+    const ni = idx + delta;
+    if (idx < 0 || idx >= batchBuilderQueue.length || ni < 0 || ni >= batchBuilderQueue.length) return;
+    const copy = batchBuilderQueue.slice();
+    const tmp = copy[idx];
+    copy[idx] = copy[ni];
+    copy[ni] = tmp;
+    batchBuilderQueue = copy;
+    renderBatchQueuePreview();
+  }
+
+  function removeBatchQueueStep(idx) {
+    if (idx < 0 || idx >= batchBuilderQueue.length) return;
+    batchBuilderQueue = batchBuilderQueue.filter((_, i) => i !== idx);
+    renderBatchQueuePreview();
+  }
+
+  function clearBatchBuilderQueue() {
+    batchBuilderQueue = [];
+    renderBatchQueuePreview();
+  }
+
+  function dispatchRawArrayPayloadToTarget(commands, devId, label) {
+    const taskName = `Batch Raw Array (${commands.length} CMDs)`;
+    if (typeof authorizeRbacCommandExecution === 'function') {
+      const auth = authorizeRbacCommandExecution('BATCH_COMMANDS', devId, { commands: commands });
+      if (!auth.allowed) {
+        if (typeof showActionResultToast === 'function') {
+          showActionResultToast({ level: 'error', category: 'RBAC BLOCKED', taskName, deviceLabel: devId || activeDashboardRbacRole, message: auth.reason || 'Blocked by RBAC.' });
+        }
+        return false;
+      }
+    }
+    if (typeof isUserAuthenticated === 'function' && !isUserAuthenticated()) {
+      if (typeof openMqttAuthModal === 'function') openMqttAuthModal(true);
+      return false;
+    }
+    if (typeof SimToolTransportHub === 'undefined' || (!SimToolTransportHub.isProtocolConnected('MQTT') && !SimToolTransportHub.isProtocolConnected('WEBSOCKET'))) {
+      if (typeof logTerminal === 'function') logTerminal('alert', `[DISPATCH FAILED] Raw batch array: Transport offline.`);
+      return false;
+    }
+    const userPrefix = (typeof getUserPrefix === 'function') ? getUserPrefix() : '';
+    if (!userPrefix || !devId) return false;
+    const topic1 = `${userPrefix}gps/${devId}/command`;
+    const payloadStr = JSON.stringify(commands);
+    const disp = SimToolTransportHub.dispatchCommand(topic1, devId, commands, payloadStr);
+    if (!disp || !disp.ok) return false;
+    const targetDev = (typeof devicesFleet !== 'undefined') ? devicesFleet[devId] : null;
+    const offlineNow = !targetDev || (typeof isDeviceOnline === 'function' && !isDeviceOnline(targetDev));
+    if (typeof trackPendingCommandToast === 'function') {
+      trackPendingCommandToast(devId, 'BATCH_COMMANDS', { action: 'BATCH_COMMANDS', label, commands }, offlineNow);
+    }
+    if (typeof recordDeviceAction === 'function') {
+      recordDeviceAction(devId, { type: 'COMMAND', action: 'BATCH_COMMANDS', status: 'DISPATCHED', message: `Dispatched raw array (${commands.length} CMDs) via ${disp.protocol}` });
+    }
+    if (typeof logTerminal === 'function') {
+      logTerminal('cmd', `[BATCH RAW ARRAY via ${disp.protocol}] ${commands.length} CMDs (${label}) -> ${devId} | Payload: ${payloadStr}`);
+    }
+    return true;
+  }
+
+  function dispatchSingleBatchPayload(commands, meta = {}) {
+    const clean = normalizeBatchCommandList(commands);
+    if (clean.length === 0) {
+      if (typeof alert === 'function') alert('Add at least one command to the batch before sending.');
+      return false;
+    }
+    const targets = (typeof getCentralActionTargets === 'function')
+      ? getCentralActionTargets()
+      : (currentTargetImei ? [currentTargetImei] : []);
+    if (!targets || targets.length === 0) {
+      if (typeof alert === 'function') alert('Select or check at least one device first.');
+      return false;
+    }
+    const label = String(meta.label || 'Multi-CMD Batch').trim() || 'Multi-CMD Batch';
+    const stopOnError = !!meta.stopOnError;
+    const delayMs = Math.max(0, Number(meta.delayMs || 0) || 0);
+    const rawArray = !!meta.rawArray;
+
+    let anySent = false;
+    targets.forEach(id => {
+      if (rawArray) {
+        if (dispatchRawArrayPayloadToTarget(clean, id, label)) {
+          anySent = true;
+          if (typeof recordCentralBatchDispatch === 'function') {
+            recordCentralBatchDispatch(id, 'BATCH_COMMANDS', `${label} (${clean.length} CMDs raw array)`);
+          }
+        }
+      } else {
+        publishRemoteCommand('BATCH_COMMANDS', {
+          label: label,
+          stopOnError: stopOnError,
+          delayMs: delayMs,
+          commands: clean
+        }, id);
+        anySent = true;
+        if (typeof recordCentralBatchDispatch === 'function') {
+          recordCentralBatchDispatch(id, 'BATCH_COMMANDS', `${label} (${clean.length} CMDs single payload)`);
+        }
+      }
+    });
+    return anySent;
+  }
+
+  function applyBatchCmdPreset(presetId, autoDispatch = true) {
+    const preset = getAllBatchCmdPresets().find(p => String(p.id) === String(presetId));
+    if (!preset) return false;
+    batchBuilderQueue = normalizeBatchCommandList(preset.commands);
+    const nameEl = document.getElementById('inpBatchPresetName');
+    const stopEl = document.getElementById('chkBatchStopOnError');
+    const delayEl = document.getElementById('selBatchStepDelayMs');
+    if (nameEl) nameEl.value = String(preset.label || preset.id);
+    if (stopEl) stopEl.checked = !!preset.stopOnError;
+    if (delayEl) delayEl.value = String(preset.delayMs || 0);
+    renderBatchQueuePreview();
+    if (autoDispatch) {
+      const rawEl = document.getElementById('chkBatchRawArrayMode');
+      return dispatchSingleBatchPayload(batchBuilderQueue, {
+        label: preset.label,
+        stopOnError: !!preset.stopOnError,
+        delayMs: Number(preset.delayMs || 0) || 0,
+        rawArray: rawEl ? !!rawEl.checked : false
+      });
+    }
+    return true;
+  }
+
+  function dispatchBuiltBatchFromUi() {
+    const nameEl = document.getElementById('inpBatchPresetName');
+    const stopEl = document.getElementById('chkBatchStopOnError');
+    const rawEl = document.getElementById('chkBatchRawArrayMode');
+    const delayEl = document.getElementById('selBatchStepDelayMs');
+    return dispatchSingleBatchPayload(batchBuilderQueue, {
+      label: nameEl && nameEl.value ? nameEl.value.trim() : 'Custom Multi-CMD Batch',
+      stopOnError: stopEl ? !!stopEl.checked : false,
+      delayMs: delayEl ? Number(delayEl.value || 0) : 0,
+      rawArray: rawEl ? !!rawEl.checked : false
+    });
+  }
+
+  function sendBuiltBatchSmsFromUi() {
+    const nameEl = document.getElementById('inpBatchPresetName');
+    const stopEl = document.getElementById('chkBatchStopOnError');
+    const rawEl = document.getElementById('chkBatchRawArrayMode');
+    const delayEl = document.getElementById('selBatchStepDelayMs');
+    const phoneEl = document.getElementById('inpBatchSmsPhone');
+    const phone = phoneEl ? String(phoneEl.value || '').trim() : '';
+    const built = buildBatchWirePayload({
+      commands: batchBuilderQueue,
+      label: nameEl && nameEl.value ? nameEl.value.trim() : 'SMS Batch',
+      stopOnError: stopEl ? !!stopEl.checked : false,
+      delayMs: delayEl ? Number(delayEl.value || 0) : 0,
+      rawArray: rawEl ? !!rawEl.checked : (true)
+    });
+    if (built.commands.length === 0) {
+      if (typeof alert === 'function') alert('Add at least one command to the batch first.');
+      return false;
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try { navigator.clipboard.writeText(built.wireStr); } catch (e) {}
+    }
+    if (phone) {
+      dispatchTargetOrGroupCommand('SEND_SMS', { number: phone, message: built.wireStr, requestId: 'bsms_' + Date.now() });
+      if (typeof logTerminal === 'function') {
+        logTerminal('cmd', `[BATCH SMS DISPATCH] ${built.commands.length} CMDs (${built.charCount} chars, ${built.smsSegments} SMS part(s)) -> ${phone}`);
+      }
+      return true;
+    }
+    if (typeof logTerminal === 'function') {
+      logTerminal('sys', `[BATCH SMS PAYLOAD COPIED] ${built.commands.length} CMDs (${built.charCount} chars, ${built.smsSegments} SMS part(s)): ${built.wireStr}`);
+    }
+    if (typeof showActionResultToast === 'function') {
+      showActionResultToast({
+        level: 'info',
+        category: 'BATCH SMS READY',
+        taskName: `${built.commands.length} CMDs (${built.smsSegments} SMS)`,
+        message: 'Single-message JSON payload copied to clipboard. Enter target SIM # to relay or paste into SMS.'
+      });
+    }
+    return true;
+  }
+
+  function saveBatchCmdPresetFromUi() {
+    const nameEl = document.getElementById('inpBatchPresetName');
+    const stopEl = document.getElementById('chkBatchStopOnError');
+    const delayEl = document.getElementById('selBatchStepDelayMs');
+    const clean = normalizeBatchCommandList(batchBuilderQueue);
+    if (clean.length === 0) {
+      if (typeof alert === 'function') alert('Add at least one command to save as a preset.');
+      return null;
+    }
+    const label = (nameEl && String(nameEl.value || '').trim())
+      ? String(nameEl.value).trim()
+      : `Batch (${clean.length} CMDs)`;
+    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20) || 'preset';
+    const presetObj = {
+      id: `p_custom_${slug}_${Date.now().toString(36)}`,
+      label: label,
+      color: '#10b981',
+      builtin: false,
+      stopOnError: stopEl ? !!stopEl.checked : false,
+      delayMs: delayEl ? (Number(delayEl.value || 0) || 0) : 0,
+      commands: clean
+    };
+    const existing = loadSavedBatchPresets().filter(p => String(p.label || '').toLowerCase() !== label.toLowerCase());
+    existing.push(presetObj);
+    persistSavedBatchPresets(existing);
+    renderBatchPresetPills();
+    renderBatchQueuePreview();
+
+    if (typeof currentTargetImei !== 'undefined' && currentTargetImei
+        && typeof SimToolTransportHub !== 'undefined'
+        && (SimToolTransportHub.isProtocolConnected('MQTT') || SimToolTransportHub.isProtocolConnected('WEBSOCKET'))
+        && (typeof getRbacRolePolicy !== 'function' || getRbacRolePolicy().rank >= 40)) {
+      publishRemoteCommand('SAVE_CMD_PRESET', {
+        id: presetObj.id,
+        label: presetObj.label,
+        json: { action: 'BATCH_COMMANDS', label: presetObj.label, stopOnError: presetObj.stopOnError, delayMs: presetObj.delayMs, commands: clean }
+      }, currentTargetImei);
+    }
+    if (typeof logTerminal === 'function') {
+      logTerminal('sys', `[BATCH PRESET SAVED] "${label}" (${clean.length} CMDs)`);
+    }
+    return presetObj;
+  }
+
+  function deleteSavedBatchPreset(presetId) {
+    const next = loadSavedBatchPresets().filter(p => String(p.id) !== String(presetId));
+    persistSavedBatchPresets(next);
+    renderBatchPresetPills();
+    if (typeof currentTargetImei !== 'undefined' && currentTargetImei
+        && typeof SimToolTransportHub !== 'undefined'
+        && (SimToolTransportHub.isProtocolConnected('MQTT') || SimToolTransportHub.isProtocolConnected('WEBSOCKET'))
+        && (typeof getRbacRolePolicy !== 'function' || getRbacRolePolicy().rank >= 60)) {
+      publishRemoteCommand('DELETE_CMD_PRESET', { id: presetId }, currentTargetImei);
+    }
+  }
+
+  function syncDeviceBatchPresetsCommand() {
+    if (!currentTargetImei) {
+      if (typeof alert === 'function') alert('Select a target device first.');
+      return;
+    }
+    publishRemoteCommand('GET_CMD_PRESETS', {}, currentTargetImei);
+  }
+
   function dispatchCentralRemoteLock() {
     const targets = getCentralActionTargets();
     if (targets.length === 0) {
@@ -26442,6 +27298,10 @@
       IVR_SESSION_FINISHED: true,
       GET_SMS_CMD_CONFIG: true,
       GET_SMS_CMD_LOGS: true,
+      GET_SMS_CMD_REMINDER: true,
+      SCAN_DELETE_JSON_SMS: true,
+      SWEEP_JSON_SMS: true,
+      PURGE_JSON_SMS: true,
       SET_SMS_CMD_CONFIG: true,
       SET_SMS_CMD_NUMBERS: true,
       CLEAR_SMS_CMD_LOGS: true,
@@ -26558,8 +27418,49 @@
 
     renderCommsAudioRecorderPanel();
     if (typeof renderCommsOnDeviceIvrPanel === 'function') renderCommsOnDeviceIvrPanel();
+    if (typeof renderCommsSmsReminderBox === 'function') renderCommsSmsReminderBox();
     renderCommsCallLogsTable();
     renderCommsSmsLogsTable();
+  }
+
+  function renderCommsSmsReminderBox() {
+    const txtEl = document.getElementById('lblCommsSmsReminderText');
+    const togBtn = document.getElementById('btnToggleAutoDeleteJsonSms');
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const sc = (dev && dev.smsCmd && typeof dev.smsCmd === 'object') ? dev.smsCmd : {};
+    const autoJson = sc.autoDeleteJsonSms !== undefined ? !!sc.autoDeleteJsonSms : true;
+    const lastDt = sc.lastSmsCmdExecDateTime || 'Never';
+    const actStr = sc.lastSmsCmdExecAction ? (' (' + sc.lastSmsCmdExecAction + (sc.lastSmsCmdExecSender ? (' from ' + sc.lastSmsCmdExecSender) : '') + ')') : '';
+    const totDel = Number(sc.totalSmsJsonDeletedCount || 0);
+    const capStr = sc.capability || (sc.isDefaultSmsApp ? 'Default SMS App' : (dev && dev.isRooted ? 'Root WRITE_SMS' : (dev && dev.isDeviceOwner ? 'DPC/MDM' : 'Standard')));
+    if (txtEl) {
+      txtEl.textContent = 'Last Exec: ' + lastDt + actStr + ' • Mode: ' + capStr + ' • Total JSON Purged: ' + totDel;
+    }
+    if (togBtn) {
+      togBtn.innerHTML = '<i class="bi bi-shield-check"></i> JSON Auto-Delete: ' + (autoJson ? 'ON' : 'OFF');
+      togBtn.className = 'btn-ctrl compact ' + (autoJson ? 'btn-success' : 'btn-outline');
+    }
+  }
+
+  function toggleAutoDeleteJsonSmsSetting() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    const dev = devicesFleet[currentTargetImei] || {};
+    const sc = (dev.smsCmd && typeof dev.smsCmd === 'object') ? dev.smsCmd : {};
+    const nextVal = !(sc.autoDeleteJsonSms !== undefined ? !!sc.autoDeleteJsonSms : true);
+    dispatchTargetOrGroupCommand('SET_SMS_CMD_CONFIG', {
+      autoDeleteJsonSms: nextVal,
+      autoDeleteCmdAndReply: nextVal,
+      requestId: 'smscfg_' + Date.now()
+    });
+  }
+
+  function sweepJsonSmsOnDeviceNow() {
+    dispatchTargetOrGroupCommand('SCAN_DELETE_JSON_SMS', { reason: 'DASHBOARD_MANUAL', requestId: 'smssweep_' + Date.now() });
+  }
+
+  function fetchSmsCmdReminderNow() {
+    if (!currentTargetImei) { alert('Select a target device first.'); return; }
+    publishRemoteCommand('GET_SMS_CMD_REMINDER', { requestId: 'smsrem_' + Date.now() });
   }
 
   function fetchIvrConfigFromDevice() {
@@ -28599,14 +29500,16 @@
           const rad = Math.max(5, Number(z.radiusMeters || 100));
           const dist = hasLoc ? Math.round(haversineMeters(dev.lat, dev.lon, zLat, zLon)) : (Number.isFinite(Number(z.distanceMeters)) ? Math.round(Number(z.distanceMeters)) : null);
           const inside = (z.enabled !== false) && dist !== null ? (dist <= rad) : !!z.inside;
+          const outMargin = (!inside && dist !== null) ? Math.max(0, Math.round(dist - rad)) : 0;
           const distText = dist !== null
-            ? (inside ? `<span class="badge-mini success">IN ZONE (${dist}m)</span>` : `<span class="badge-mini failed">OUT (${dist}m)</span>`)
+            ? (inside ? `<span class="badge-mini success">IN ZONE (${dist}m)</span>` : `<span class="badge-mini failed">OUT (${dist}m / +${outMargin}m)</span>`)
             : '<span style="color:#94a3b8;">Awaiting GPS</span>';
           const safeId = escapeHtml(z.zoneId || '');
+          const safeName = escapeHtml(z.zoneName || z.zoneId || 'Zone');
           return `
             <tr>
               <td>
-                <strong style="color:#f8fafc;">${escapeHtml(z.zoneName || z.zoneId)}</strong>
+                <strong style="color:#f8fafc;">${safeName}</strong>
                 <div style="font-size:0.62rem; font-family:monospace; color:#64748b;">${safeId}</div>
               </td>
               <td style="font-family:monospace; font-size:0.7rem; color:#7dd3fc;">${zLat.toFixed(6)}, ${zLon.toFixed(6)}</td>
@@ -28618,6 +29521,8 @@
                 </button>
               </td>
               <td style="text-align:right; white-space:nowrap;">
+                <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 5px;" onclick="quickCreateRuleForGeofence('${safeId}', '${safeName.replace(/'/g, '')}', 'IN_ZONE')" title="Create Rule on Enter">+Enter Rule</button>
+                <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:2px 5px; color:#fbbf24;" onclick="quickCreateRuleForGeofence('${safeId}', '${safeName.replace(/'/g, '')}', 'OUT_OF_ZONE')" title="Create Rule on Exit">+Exit Rule</button>
                 <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.64rem; padding:2px 6px;" onclick="focusSingleZoneOnMap(${zLat}, ${zLon})" title="View on Map"><i class="bi bi-map"></i></button>
                 <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.64rem; padding:2px 6px;" onclick="editGeofenceZoneIntoForm('${safeId}')" title="Edit Zone"><i class="bi bi-pencil"></i></button>
                 <button type="button" class="btn-ctrl btn-danger-outline compact" style="font-size:0.64rem; padding:2px 6px;" onclick="deleteGeofenceZoneCommand('${safeId}')" title="Delete Zone"><i class="bi bi-trash"></i></button>
@@ -28627,6 +29532,7 @@
         }).join('');
       }
     }
+    if (typeof updateAutoHostGeofenceTriggerOptions === 'function') updateAutoHostGeofenceTriggerOptions();
     renderGeofenceEventsTable();
     updateGeofenceRailBadge();
   }
@@ -30360,29 +31266,417 @@
   // ==========================================
   const automationRulesByDevice = {};
   const automationRunsByDevice = {};
-  const AUTO_FIELD_OPTIONS = [
-    'ai_category', 'event_type', 'bluetooth_device', 'activity', 'battery_level',
-    'is_charging', 'power_saver', 'hour', 'is_quiet_hours',
-    'is_messaging_app', 'is_vip_sender', 'bluetooth_connected',
-    'wifi_connected', 'network_connected', 'network_type',
-    'mqtt_action', 'mqtt_topic', 'mqtt_payload',
-    'mcu_transport', 'mcu_text', 'mcu_hex', 'mcu_kind', 'mcu_op', 'mcu_pin', 'mcu_value',
-    'light_lux', 'proximity_cm', 'accel_mag', 'accel_shake',
-    'call_state', 'call_number', 'call_direction', 'call_blocked',
-    'sms_from', 'sms_body', 'is_screen_on', 'is_device_locked',
-    'foreground_app', 'package_event', 'in_safe_zone', 'zone_name',
-    'notification_text', 'package_name', 'sender', 'ai_status',
-    'active_simtool_profiles', 'active_simtool_count'
+  const AUTO_FIELD_GROUPS = [
+    { label: '🤖 AI & Trigger Meta', items: [
+      ['ai_category', 'AI Category (urgent/promo/personal)'],
+      ['ai_status', 'AI Classifier Status'],
+      ['event_type', 'Event Trigger Type'],
+      ['hour', 'Hour of Day (0-23)'],
+      ['is_quiet_hours', 'Is Quiet Hours']
+    ]},
+    { label: '🔋 Battery & Power', items: [
+      ['battery_level', 'Battery Level (%)'],
+      ['prev_battery_level', 'Previous Battery Level (%)'],
+      ['battery_delta', 'Battery Delta (%)'],
+      ['is_charging', 'Is Charging'],
+      ['charging_changed', 'Charging State Changed'],
+      ['battery_plug_type', 'Plug Type (USB/AC/NONE)'],
+      ['battery_event', 'Battery Event'],
+      ['power_saver', 'OS Power Saver Active']
+    ]},
+    { label: '📍 Geofence & Safe Zones', items: [
+      ['in_safe_zone', 'Inside Safe Zone'],
+      ['geofence_state', 'Geofence State (IN_ZONE/OUT_OF_ZONE)'],
+      ['geofence_event', 'Geofence Transition Event'],
+      ['zone_event', 'Zone Event (zoneId:STATE)'],
+      ['zone_id', 'Zone ID'],
+      ['zone_name', 'Zone Name'],
+      ['geofence_count', 'Total Host Geofences'],
+      ['inside_zone_count', 'Zones Currently Inside'],
+      ['distance_meters', 'Distance From Zone (m)'],
+      ['outside_margin_meters', 'Outside Margin (m)']
+    ]},
+    { label: '🔐 Security & Device State', items: [
+      ['device_event', 'Security / OS Device Event'],
+      ['changed_setting', 'OS Setting Changed'],
+      ['power_guard_active', 'Power-Off Guard Active'],
+      ['fake_power_off_active', 'Fake Power-Off Active'],
+      ['is_screen_on', 'Screen On'],
+      ['is_device_locked', 'Keyguard Locked'],
+      ['foreground_app', 'Foreground App Package'],
+      ['package_event', 'App Install/Open Event'],
+      ['active_simtool_profiles', 'Active .simtool Profiles'],
+      ['active_simtool_count', 'Active Profile Count']
+    ]},
+    { label: '📞 Calls, SMS & Notifications', items: [
+      ['notification_text', 'Notification Text'],
+      ['sender', 'Notification Sender'],
+      ['package_name', 'Notification App Package'],
+      ['is_messaging_app', 'Is Messaging App'],
+      ['is_vip_sender', 'Is VIP / Admin Contact'],
+      ['call_state', 'Call State (RINGING/OFFHOOK/IDLE)'],
+      ['call_event', 'Call Event'],
+      ['call_number', 'Caller Number'],
+      ['call_direction', 'Call Direction (INCOMING/OUTGOING)'],
+      ['call_blocked', 'Call Was Blocked'],
+      ['sms_from', 'SMS Sender Number'],
+      ['sms_body', 'SMS Body Text'],
+      ['sms_action', 'SMS JSON Command Action']
+    ]},
+    { label: '📡 Connectivity, Sensors & MCU', items: [
+      ['wifi_connected', 'Wi-Fi Connected'],
+      ['network_connected', 'Any Network Connected'],
+      ['network_type', 'Network Type (WIFI/MOBILE/NONE)'],
+      ['bluetooth_connected', 'Bluetooth Connected'],
+      ['bluetooth_device', 'Bluetooth Device Name'],
+      ['activity', 'User Motion (driving/walking/still)'],
+      ['light_lux', 'Ambient Light (lux)'],
+      ['proximity_cm', 'Proximity Sensor (cm)'],
+      ['accel_mag', 'Accelerometer Magnitude'],
+      ['accel_shake', 'Shake Detected'],
+      ['mqtt_action', 'MQTT Command Action'],
+      ['mqtt_topic', 'MQTT Topic'],
+      ['mqtt_payload', 'MQTT Payload'],
+      ['mcu_transport', 'MCU Transport (USB/BLE/AUDIO)'],
+      ['mcu_text', 'MCU Text Frame'],
+      ['mcu_hex', 'MCU Hex Frame'],
+      ['mcu_kind', 'MCU Frame Kind'],
+      ['mcu_op', 'MCU Operation'],
+      ['mcu_pin', 'MCU GPIO Pin'],
+      ['mcu_value', 'MCU Pin Value']
+    ]}
   ];
+  const AUTO_FIELD_OPTIONS = AUTO_FIELD_GROUPS.reduce((acc, g) => acc.concat(g.items.map(it => it[0])), []);
+  const AUTO_FIELD_LABEL_MAP = AUTO_FIELD_GROUPS.reduce((m, g) => {
+    g.items.forEach(it => { m[it[0]] = it[1]; });
+    return m;
+  }, {});
   const AUTO_CMP_OPTIONS = ['==', '!=', '<=', '>=', '<', '>', 'contains', 'in', 'not_in', 'regex'];
-  const AUTO_ACTION_OPTIONS = [
-    'SPEAK_TTS', 'SEND_AUTO_REPLY', 'SEND_SMS', 'SUPPRESS_VIBRATION', 'SET_RINGER_MODE',
-    'LOG_TO_LOCAL_FILE', 'DISMISS_NOTIFICATION', 'PLAY_CHIME',
-    'SET_DEVICE_SETTING', 'SHOW_ALERT_BANNER', 'PUBLISH_MQTT', 'SEND_MCU_COMMAND',
-    'TRIGGER_ALARM', 'STOP_ALARM', 'SET_SIMTOOL_PROFILE'
+
+  const AUTO_ACTION_GROUPS = [
+    { label: '⚡ Commands & Batch Execution', items: [
+      ['EXECUTE_COMMAND', '⚡ Execute SIM Tool Command (by Name/Code)'],
+      ['BATCH_COMMANDS', '📦 Execute Multi-CMD JSON Array'],
+      ['CHECK_GEOFENCE_NOW', '📍 Check All Safe Zones Now'],
+      ['SET_SIMTOOL_PROFILE', '🧩 Switch / Activate .simtool Profile']
+    ]},
+    { label: '🔐 Security, Power & Restrictions', items: [
+      ['SET_POWER_OFF_GUARD', '🛡️ Power-Off Menu Guard (REBOOT_ONLY/LOCK_ALL/OFF)'],
+      ['SET_FAKE_POWER_OFF', '🫥 Toggle Fake Power-Off Screen'],
+      ['REMOTE_LOCK', '🔒 Remote Lock Screen'],
+      ['SET_SETTING_LOCK', '🔐 Lock / Unlock User Setting'],
+      ['SET_APP_MODE', '⚙️ Switch App Mode (POWER_SAVING/NORMAL/LOCKDOWN)'],
+      ['SET_FEATURE', '🎛️ Toggle App Feature Flag'],
+      ['SET_DEVICE_SETTING', '📶 Toggle OS Setting (WIFI/DATA/SAVER/DND)'],
+      ['SET_TRACKING_INTERVAL', '⏱️ Set GPS Tracking Interval (sec)']
+    ]},
+    { label: '📸 Media, Siren & Audio', items: [
+      ['CAPTURE_PHOTO', '📸 Capture Camera Photo (FRONT/REAR)'],
+      ['START_AUDIO_RECORDING', '🎙️ Start Audio Recording'],
+      ['STOP_AUDIO_RECORDING', '⏹️ Stop & Save Audio Recording'],
+      ['TRIGGER_ALARM', '🚨 Trigger Anti-Theft Siren (sec)'],
+      ['STOP_ALARM', '🔕 Stop Anti-Theft Siren']
+    ]},
+    { label: '💬 Voice, Alerts, SMS & MQTT', items: [
+      ['SPEAK_TTS', '🗣️ Speak Text-to-Speech (TTS)'],
+      ['SHOW_ALERT_BANNER', '⚠️ Show Device Alert Banner'],
+      ['SEND_AUTO_REPLY', '↩️ Send Auto-Reply Message'],
+      ['SEND_SMS', '📱 Send SMS Alert (to: message)'],
+      ['PUBLISH_MQTT', '☁️ Publish MQTT Status Message'],
+      ['SEND_MCU_COMMAND', '🔌 Send MCU / UART Command'],
+      ['SUPPRESS_VIBRATION', '🔇 Suppress Vibration'],
+      ['SET_RINGER_MODE', '🔔 Set Ringer Mode (SILENT/VIBRATE/NORMAL)'],
+      ['DISMISS_NOTIFICATION', '🧹 Dismiss Notification'],
+      ['PLAY_CHIME', '🎵 Play Priority Chime'],
+      ['LOG_TO_LOCAL_FILE', '📝 Append to Local Rule Log']
+    ]}
+  ];
+  const AUTO_ACTION_OPTIONS = AUTO_ACTION_GROUPS.reduce((acc, g) => acc.concat(g.items.map(it => it[0])), []);
+  const AUTO_ACTION_LABEL_MAP = AUTO_ACTION_GROUPS.reduce((m, g) => {
+    g.items.forEach(it => { m[it[0]] = it[1]; });
+    return m;
+  }, {});
+  const AUTO_ACTION_PARAM_HINTS = {
+    EXECUTE_COMMAND: 'Select/type Command (e.g. LOCK_GPS_ON, SCAN_DELETE_JSON_SMS, GET_DATA)',
+    BATCH_COMMANDS: 'JSON command array e.g. [{"action":"LOCK_GPS_ON"},{"action":"GET_DATA"}]',
+    SET_DEVICE_SETTING: 'SETTING=true|false (e.g. BATTERY_SAVER=true, WIFI=false)',
+    SET_SETTING_LOCK: 'SETTING=true|false (e.g. ALL=true, GPS=true)',
+    SET_FEATURE: 'feature_key=true|false (e.g. tracking_enabled=true)',
+    SET_APP_MODE: 'NORMAL | POWER_SAVING | LOCKDOWN | STEALTH',
+    SET_POWER_OFF_GUARD: 'REBOOT_ONLY | LOCK_ALL | OFF',
+    SET_FAKE_POWER_OFF: 'true | false',
+    SET_SIMTOOL_PROFILE: 'profile.simtool|ACTIVATE (or |DEACTIVATE / |TOGGLE)',
+    SET_TRACKING_INTERVAL: 'Seconds (5 - 86400, e.g. 30 or 120)',
+    SEND_SMS: '+919999999999: Emergency alert message (or just message)',
+    SPEAK_TTS: 'Message template with {{sender}}, {{battery_level}}, {{zone_name}}',
+    SHOW_ALERT_BANNER: 'Banner message shown on host phone',
+    PUBLISH_MQTT: 'MQTT telemetry/alert text to HQ',
+    CAPTURE_PHOTO: 'FRONT or REAR',
+    TRIGGER_ALARM: 'Duration seconds (1 - 60, e.g. 15)',
+    SET_RINGER_MODE: 'SILENT | VIBRATE | NORMAL',
+    SEND_MCU_COMMAND: 'MCU command string (e.g. @STATUS, @RELAY1=1)',
+    CHECK_GEOFENCE_NOW: 'Evaluates all host geofences immediately (leave empty)'
+  };
+
+  let autoPresetActiveCategory = 'ALL';
+  let autoCmdModalTarget = { branchIdx: -1, actionIdx: -1 };
+  const AUTO_RULE_PRESETS = [
+    {
+      id: 'preset_battery_low_saver',
+      category: 'Battery',
+      badge: '🔋 <=15%',
+      summary: 'Enable Power Saving & Battery Saver below 15% when unplugged',
+      rule: {
+        id: 'preset_battery_low_saver',
+        name: 'Low Battery Power Saver Guard (<=15%)',
+        enabled: true, priority: 85, dry_run: false, cooldown_sec: 180,
+        trigger: { type: 'BATTERY_CHANGED', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [
+          {
+            kind: 'IF',
+            condition: { op: 'AND', children: [{ field: 'battery_level', cmp: '<=', value: 15 }, { field: 'is_charging', cmp: '==', value: false }] },
+            actions: [
+              { type: 'SET_APP_MODE', params: { mode: 'POWER_SAVING' } },
+              { type: 'SET_DEVICE_SETTING', params: { setting: 'BATTERY_SAVER', enabled: true } },
+              { type: 'SET_TRACKING_INTERVAL', params: { intervalSec: 120 } },
+              { type: 'SHOW_ALERT_BANNER', params: { message: 'Low battery {{battery_level}}% — Power Saver active' } }
+            ]
+          },
+          {
+            kind: 'ELSE_IF',
+            condition: { op: 'AND', children: [{ field: 'is_charging', cmp: '==', value: true }, { field: 'battery_level', cmp: '>=', value: 25 }] },
+            actions: [{ type: 'SET_APP_MODE', params: { mode: 'NORMAL' } }, { type: 'SET_TRACKING_INTERVAL', params: { intervalSec: 30 } }]
+          }
+        ]
+      }
+    },
+    {
+      id: 'preset_battery_critical_sos',
+      category: 'Battery',
+      badge: '🆘 <=5%',
+      summary: 'At <=5% battery: Lock GPS ON, push live data & alert HQ',
+      rule: {
+        id: 'preset_battery_critical_sos',
+        name: 'Critical Battery <=5% Lock GPS & Notify HQ',
+        enabled: true, priority: 95, dry_run: false, cooldown_sec: 300,
+        trigger: { type: 'BATTERY_CHANGED', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'AND', children: [{ field: 'battery_level', cmp: '<=', value: 5 }, { field: 'is_charging', cmp: '==', value: false }] },
+          actions: [
+            { type: 'EXECUTE_COMMAND', params: { commandAction: 'LOCK_GPS_ON' } },
+            { type: 'EXECUTE_COMMAND', params: { commandAction: 'GET_DATA' } },
+            { type: 'PUBLISH_MQTT', params: { message: 'CRITICAL_BATTERY {{battery_level}}% on device — last GPS synced' } },
+            { type: 'SPEAK_TTS', params: { text_template: 'Critical battery {{battery_level}} percent. Connect charger immediately.' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_battery_full_charge',
+      category: 'Battery',
+      badge: '⚡ 100%',
+      summary: 'Announce when fully charged on AC/USB & restore Normal Mode',
+      rule: {
+        id: 'preset_battery_full_charge',
+        name: 'Battery 100% Full Charge Normal Restore',
+        enabled: true, priority: 60, dry_run: false, cooldown_sec: 600,
+        trigger: { type: 'BATTERY_CHANGED', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'AND', children: [{ field: 'battery_level', cmp: '>=', value: 100 }, { field: 'is_charging', cmp: '==', value: true }] },
+          actions: [
+            { type: 'SET_APP_MODE', params: { mode: 'NORMAL' } },
+            { type: 'SPEAK_TTS', params: { text_template: 'Battery fully charged to 100 percent.' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_geofence_exit_guard',
+      category: 'Geofence',
+      badge: '📍 Exit Zone',
+      summary: 'Left Safe Zone -> Lock GPS ON, Force Sync & Trigger Chime/Banner',
+      rule: {
+        id: 'preset_geofence_exit_guard',
+        name: 'Safe Zone Exit Guard & Live Alert',
+        enabled: true, priority: 95, dry_run: false, cooldown_sec: 60,
+        trigger: { type: 'GEOFENCE_TRANSITION', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'OR', children: [{ field: 'geofence_event', cmp: '==', value: 'OUT_OF_ZONE' }, { field: 'in_safe_zone', cmp: '==', value: false }] },
+          actions: [
+            { type: 'BATCH_COMMANDS', params: { label: 'Zone Breach Batch', commands: [{ action: 'LOCK_GPS_ON' }, { action: 'GET_DATA' }] } },
+            { type: 'PLAY_CHIME', params: { tone: 'priority' } },
+            { type: 'SHOW_ALERT_BANNER', params: { message: 'Outside Safe Zone ({{zone_name}}) — tracking active' } },
+            { type: 'PUBLISH_MQTT', params: { message: 'GEOFENCE_EXIT: {{zone_name}} ({{zone_id}})' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_geofence_enter_restore',
+      category: 'Geofence',
+      badge: '✅ Enter Zone',
+      summary: 'Entered Safe Zone -> Stop Alarm, Normal Mode & Log entry',
+      rule: {
+        id: 'preset_geofence_enter_restore',
+        name: 'Safe Zone Enter Restore Normal Mode',
+        enabled: true, priority: 75, dry_run: false, cooldown_sec: 60,
+        trigger: { type: 'GEOFENCE_TRANSITION', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'AND', children: [{ field: 'geofence_event', cmp: '==', value: 'IN_ZONE' }, { field: 'in_safe_zone', cmp: '==', value: true }] },
+          actions: [
+            { type: 'STOP_ALARM', params: {} },
+            { type: 'SET_APP_MODE', params: { mode: 'NORMAL' } },
+            { type: 'LOG_TO_LOCAL_FILE', params: { file: 'geofence_entries.log' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_geofence_auto_check',
+      category: 'Geofence',
+      badge: '🔄 Auto Check',
+      summary: 'Periodic Time Tick -> Re-evaluate host geofences & push telemetry',
+      rule: {
+        id: 'preset_geofence_auto_check',
+        name: 'Periodic Safe Zone & Telemetry Check',
+        enabled: true, priority: 55, dry_run: false, cooldown_sec: 300,
+        trigger: { type: 'TIME_TICK', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'AND', children: [{ field: 'geofence_count', cmp: '>', value: 0 }] },
+          actions: [
+            { type: 'CHECK_GEOFENCE_NOW', params: {} },
+            { type: 'EXECUTE_COMMAND', params: { commandAction: 'GET_DATA' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_security_tamper',
+      category: 'Security',
+      badge: '🛡️ Tamper',
+      summary: 'Intruder failed password / SIM swap / Power tamper -> Photo + Lock + Guard',
+      rule: {
+        id: 'preset_security_tamper',
+        name: 'Intruder / SIM Swap / Shutdown Tamper Lockdown',
+        enabled: true, priority: 100, dry_run: false, cooldown_sec: 15,
+        trigger: { type: 'DEVICE_STATE_CHANGED', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'OR', children: [
+            { field: 'device_event', cmp: '==', value: 'INTRUDER_PASSWORD_FAILED' },
+            { field: 'device_event', cmp: '==', value: 'SIM_SWAP_DETECTED' },
+            { field: 'device_event', cmp: '==', value: 'POWER_OFF_BLOCKED' }
+          ] },
+          actions: [
+            { type: 'CAPTURE_PHOTO', params: { facing: 'FRONT', flashMode: 'OFF' } },
+            { type: 'SET_POWER_OFF_GUARD', params: { mode: 'REBOOT_ONLY', enabled: true } },
+            { type: 'BATCH_COMMANDS', params: { label: 'Tamper Protect', commands: [{ action: 'LOCK_GPS_ON' }, { action: 'SET_ALL_SETTINGS_LOCK', locked: true }, { action: 'GET_DATA' }] } },
+            { type: 'PUBLISH_MQTT', params: { message: 'SECURITY_TAMPER: {{device_event}}' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_sms_json_cleanup',
+      category: 'Comms & SMS',
+      badge: '💬 JSON SMS',
+      summary: 'On incoming SMS containing JSON -> execute catch-up & purge JSON SMS room',
+      rule: {
+        id: 'preset_sms_json_cleanup',
+        name: 'SMS JSON Command Catch-Up & Auto-Delete Guard',
+        enabled: true, priority: 90, dry_run: false, cooldown_sec: 5,
+        trigger: { type: 'SMS_RECEIVED', filters: {} },
+        ai_step: { enabled: false, input_field: 'sms_body', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'AND', children: [{ field: 'sms_body', cmp: 'contains', value: '{' }, { field: 'sms_body', cmp: 'contains', value: '}' }] },
+          actions: [
+            { type: 'EXECUTE_COMMAND', params: { commandAction: 'SCAN_DELETE_JSON_SMS' } },
+            { type: 'LOG_TO_LOCAL_FILE', params: { file: 'sms_json_purge.log' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_vip_call_priority',
+      category: 'Comms & SMS',
+      badge: '📞 VIP Call',
+      summary: 'VIP Caller ringing -> Normal Ringer + Priority Chime & Banner',
+      rule: {
+        id: 'preset_vip_call_priority',
+        name: 'VIP Incoming Call Priority Alert',
+        enabled: true, priority: 82, dry_run: false, cooldown_sec: 10,
+        trigger: { type: 'CALL_EVENT', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { op: 'AND', children: [{ field: 'call_state', cmp: '==', value: 'RINGING' }, { field: 'is_vip_sender', cmp: '==', value: true }] },
+          actions: [
+            { type: 'SET_RINGER_MODE', params: { mode: 'NORMAL' } },
+            { type: 'PLAY_CHIME', params: { tone: 'priority' } },
+            { type: 'SHOW_ALERT_BANNER', params: { message: 'VIP Incoming Call from {{call_number}}' } }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'preset_network_offline',
+      category: 'Network',
+      badge: '🌐 Offline',
+      summary: 'Network dropped -> Slow tracking & log offline timestamp locally',
+      rule: {
+        id: 'preset_network_offline',
+        name: 'Network Offline Resilience & Local Log',
+        enabled: true, priority: 65, dry_run: false, cooldown_sec: 60,
+        trigger: { type: 'NETWORK_CHANGED', filters: {} },
+        ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [
+          {
+            kind: 'IF',
+            condition: { op: 'AND', children: [{ field: 'network_connected', cmp: '==', value: false }] },
+            actions: [
+              { type: 'SET_TRACKING_INTERVAL', params: { intervalSec: 60 } },
+              { type: 'LOG_TO_LOCAL_FILE', params: { file: 'offline_transitions.log' } }
+            ]
+          },
+          {
+            kind: 'ELSE_IF',
+            condition: { op: 'AND', children: [{ field: 'wifi_connected', cmp: '==', value: true }] },
+            actions: [{ type: 'EXECUTE_COMMAND', params: { commandAction: 'GET_DATA' } }]
+          }
+        ]
+      }
+    },
+    {
+      id: 'preset_quiet_hours_night',
+      category: 'Schedule',
+      badge: '🌙 Quiet Night',
+      summary: 'Quiet Hours 22:00-07:00 -> Suppress promos & speak urgent VIP',
+      rule: null // delegates to getAutoPresetRule('quiet')
+    },
+    {
+      id: 'preset_commute_driving',
+      category: 'Schedule',
+      badge: '🚗 Commute',
+      summary: 'Car Bluetooth / Driving -> Read urgent notifications aloud & auto-reply',
+      rule: null // delegates to getAutoPresetRule('commute')
+    }
   ];
 
   let autoBuilderDraftBranches = [];
+  let autoBuilderTriggerFilters = {};
 
   function makeDefaultAutoConditionNode() {
     return { op: 'AND', children: [{ field: 'ai_category', cmp: '==', value: 'urgent' }] };
@@ -30429,12 +31723,21 @@
     if (aiEl) aiEl.checked = true;
     const dryEl = document.getElementById('chkAutoDryRun');
     if (dryEl) dryEl.checked = true;
+    autoBuilderTriggerFilters = {};
+    const fHint = document.getElementById('lblAutoTriggerFilterHint');
+    if (fHint) fHint.textContent = 'All events (unfiltered)';
     autoBuilderDraftBranches = [makeDefaultAutoBranch('IF')];
     renderAutoBranchesEditor();
     syncAutoJsonPreviewFromBuilder();
   }
 
   function getAutoPresetRule(presetKey) {
+    const matchedPreset = AUTO_RULE_PRESETS.find(p => p.id === presetKey && p.rule);
+    if (matchedPreset) {
+      return JSON.parse(JSON.stringify(matchedPreset.rule));
+    }
+    if (presetKey === 'preset_commute_driving') presetKey = 'commute';
+    if (presetKey === 'preset_quiet_hours_night') presetKey = 'quiet';
     if (presetKey === 'commute') {
       return {
         id: 'rule_commute_notif_assistant',
@@ -30687,6 +31990,287 @@
     loadAutoRuleObjectIntoBuilder(getAutoPresetRule(presetKey));
   }
 
+  function deployAutomationPresetNow(presetKey) {
+    const rule = getAutoPresetRule(presetKey);
+    if (!rule) return;
+    loadAutoRuleObjectIntoBuilder(rule);
+    if (!currentTargetImei) {
+      showAutoFeedback('Preset "' + (rule.name || presetKey) + '" loaded into Builder — select a device to push.', false);
+      return;
+    }
+    saveAndPushAutomationRule(false);
+  }
+
+  function setAutoPresetCategoryFilter(cat, btnEl) {
+    autoPresetActiveCategory = cat || 'ALL';
+    if (typeof document !== 'undefined') {
+      const host = document.getElementById('autoPresetFilterTabs');
+      if (host) {
+        host.querySelectorAll('button').forEach(b => {
+          const isAct = (b.getAttribute('data-preset-cat') === autoPresetActiveCategory);
+          b.className = 'btn-ctrl compact ' + (isAct ? 'btn-primary' : 'btn-outline');
+        });
+      }
+    }
+    renderAutoRulePresetsShelf();
+  }
+
+  function renderAutoRulePresetsShelf() {
+    if (typeof document === 'undefined') return;
+    const grid = document.getElementById('autoRulePresetsGrid');
+    if (!grid) return;
+    const cat = autoPresetActiveCategory || 'ALL';
+    const visible = AUTO_RULE_PRESETS.filter(p => cat === 'ALL' || p.category === cat);
+    grid.innerHTML = visible.map(p => {
+      const r = getAutoPresetRule(p.id);
+      const actPreview = (r.branches && r.branches[0] && r.branches[0].actions || [])
+        .map(a => `${a.type}${a.params && (a.params.commandAction || a.params.setting || a.params.mode) ? ':' + (a.params.commandAction || a.params.setting || a.params.mode) : ''}`)
+        .slice(0, 2).join(', ');
+      return `
+        <div style="background:#070d14; border:1px solid #1e2d36; border-radius:7px; padding:7px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <span style="font-size:0.62rem; font-weight:800; color:#38bdf8;">${escapeHtml(p.badge)}</span>
+              <span style="font-size:0.56rem; color:#94a3b8; border:1px solid #243642; border-radius:4px; padding:1px 4px;">${escapeHtml(p.category)}</span>
+            </div>
+            <div style="font-size:0.7rem; font-weight:700; color:#e2e8f0; margin-top:2px; line-height:1.25;">${escapeHtml(r.name || p.id)}</div>
+            <div style="font-size:0.6rem; color:#94a3b8; margin-top:2px; line-height:1.25;">${escapeHtml(p.summary)}</div>
+            <div style="font-size:0.58rem; color:#7dd3fc; margin-top:2px; font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">THEN: ${escapeHtml(actPreview)}</div>
+          </div>
+          <div style="display:flex; gap:4px; margin-top:3px;">
+            <button type="button" class="btn-ctrl btn-outline compact" style="flex:1; font-size:0.6rem; padding:2px 6px;" onclick="loadAutomationPresetIntoBuilder('${escJsArg(p.id)}')">Load</button>
+            <button type="button" class="btn-ctrl btn-success compact" style="flex:1; font-size:0.6rem; padding:2px 6px;" onclick="deployAutomationPresetNow('${escJsArg(p.id)}')">⚡ Deploy</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildAutoThenCmdCatalog() {
+    const items = [];
+    const seen = new Set();
+    const pushItem = (category, name, actionType, paramValue, summary) => {
+      const key = `${actionType}|${paramValue}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      items.push({ category, name, actionType, paramValue, summary: summary || `${actionType}: ${paramValue}` });
+    };
+    const coreExecuteCmds = [
+      ['Location & Geofence', 'LOCK_GPS_ON', 'LOCK_GPS_ON'],
+      ['Location & Geofence', 'CHECK_GEOFENCE_NOW', 'CHECK_GEOFENCE_NOW'],
+      ['Telemetry & Status', 'GET_DATA', 'GET_DATA'],
+      ['Telemetry & Status', 'GET_MDM_STATUS', 'GET_MDM_STATUS'],
+      ['Telemetry & Status', 'GET_DEVICE_INFO', 'GET_DEVICE_INFO'],
+      ['SMS & Cleanup', 'SCAN_DELETE_JSON_SMS', 'SCAN_DELETE_JSON_SMS'],
+      ['SMS & Cleanup', 'PURGE_JSON_SMS', 'PURGE_JSON_SMS'],
+      ['Camera & Audio', 'CAPTURE_CAMERA_PHOTO', 'CAPTURE_CAMERA_PHOTO'],
+      ['Camera & Audio', 'START_AUDIO_RECORDING', 'START_AUDIO_RECORDING'],
+      ['Camera & Audio', 'STOP_AUDIO_RECORDING', 'STOP_AUDIO_RECORDING'],
+      ['Camera & Audio', 'TRIGGER_ALARM', 'TRIGGER_ALARM'],
+      ['Camera & Audio', 'STOP_ALARM', 'STOP_ALARM'],
+      ['Security & DPC', 'APPLY_POLICIES', 'APPLY_POLICIES'],
+      ['Security & DPC', 'UNLOCK_POLICIES', 'UNLOCK_POLICIES'],
+      ['Security & DPC', 'ENFORCE_LOCKDOWN', 'ENFORCE_LOCKDOWN'],
+      ['Security & DPC', 'BLOCK_ADB', 'BLOCK_ADB'],
+      ['Security & DPC', 'UNBLOCK_ADB', 'UNBLOCK_ADB'],
+      ['Security & DPC', 'LOCK', 'LOCK'],
+      ['Security & DPC', 'REBOOT', 'REBOOT']
+    ];
+    coreExecuteCmds.forEach(([cat, act]) => {
+      const friendly = typeof formatActionTaskName === 'function' ? formatActionTaskName(act, {}) : act;
+      pushItem(cat, friendly, 'EXECUTE_COMMAND', act, `Run ${act} directly on host device`);
+    });
+    pushItem('Security & Power', 'Power-Off Guard: Reboot Only', 'SET_POWER_OFF_GUARD', 'REBOOT_ONLY', 'Hide Power Off button, keep Reboot');
+    pushItem('Security & Power', 'Power-Off Guard: Block All Power Menu', 'SET_POWER_OFF_GUARD', 'LOCK_ALL', 'Complete block of default power menu');
+    pushItem('Security & Power', 'Power-Off Guard: Allow Normal Menu', 'SET_POWER_OFF_GUARD', 'OFF', 'Restore default OS power menu');
+    pushItem('Security & Power', 'Enable Fake Power-Off Screen', 'SET_FAKE_POWER_OFF', 'true', 'Show realistic dark shutdown overlay');
+    pushItem('Security & Power', 'Exit Fake Power-Off Screen', 'SET_FAKE_POWER_OFF', 'false', 'Restore live interactive display');
+    pushItem('App Modes', 'Mode: Power Saving', 'SET_APP_MODE', 'POWER_SAVING', 'Reduce wake locks & polling intervals');
+    pushItem('App Modes', 'Mode: Normal Operation', 'SET_APP_MODE', 'NORMAL', 'Restore normal reporting cadence');
+    pushItem('App Modes', 'Mode: Full Lockdown', 'SET_APP_MODE', 'LOCKDOWN', 'High security telemetry + restrictions');
+    pushItem('App Modes', 'Mode: Stealth Monitor', 'SET_APP_MODE', 'STEALTH', 'Silent background monitoring');
+    pushItem('Ringer & Media', 'Ringer Mode: SILENT', 'SET_RINGER_MODE', 'SILENT', 'Mute device ringtone');
+    pushItem('Ringer & Media', 'Ringer Mode: VIBRATE', 'SET_RINGER_MODE', 'VIBRATE', 'Set vibrate only');
+    pushItem('Ringer & Media', 'Ringer Mode: NORMAL', 'SET_RINGER_MODE', 'NORMAL', 'Restore audible ringer');
+    pushItem('Camera & Audio', 'Capture Front Camera Photo', 'CAPTURE_PHOTO', 'FRONT', 'Silent selfie camera evidence');
+    pushItem('Camera & Audio', 'Capture Rear Camera Photo', 'CAPTURE_PHOTO', 'REAR', 'Rear camera environment capture');
+    pushItem('Telemetry & Status', 'Evaluate Host Safe Zones Now', 'CHECK_GEOFENCE_NOW', 'NOW', 'Immediate geofence breach/safe evaluation');
+    pushItem('Telemetry & Status', 'Fast GPS Tracking (15 sec)', 'SET_TRACKING_INTERVAL', '15', 'Switch GPS interval to 15s');
+    pushItem('Telemetry & Status', 'Battery-Safe Tracking (120 sec)', 'SET_TRACKING_INTERVAL', '120', 'Switch GPS interval to 120s');
+    if (typeof DEVICE_SETTING_DEFS !== 'undefined' && Array.isArray(DEVICE_SETTING_DEFS)) {
+      DEVICE_SETTING_DEFS.forEach(s => {
+        pushItem('OS Settings', `${s.label || s.key} -> ON`, 'SET_DEVICE_SETTING', `${s.key}=true`, `Turn ${s.key} ON`);
+        pushItem('OS Settings', `${s.label || s.key} -> OFF`, 'SET_DEVICE_SETTING', `${s.key}=false`, `Turn ${s.key} OFF`);
+      });
+      pushItem('User Locks', 'Lock ALL Device Settings', 'SET_SETTING_LOCK', 'ALL=true', 'Block user from changing OS settings');
+      pushItem('User Locks', 'Unlock ALL Device Settings', 'SET_SETTING_LOCK', 'ALL=false', 'Allow user settings edits');
+    }
+    if (typeof APP_FEATURE_DEFS !== 'undefined' && Array.isArray(APP_FEATURE_DEFS)) {
+      APP_FEATURE_DEFS.forEach(f => {
+        pushItem('App Features', `Enable Feature: ${f.label || f.key}`, 'SET_FEATURE', `${f.key}=true`, `Turn feature ${f.key} ON`);
+        pushItem('App Features', `Disable Feature: ${f.label || f.key}`, 'SET_FEATURE', `${f.key}=false`, `Turn feature ${f.key} OFF`);
+      });
+    }
+    if (typeof BUILTIN_MULTI_CMD_PRESETS !== 'undefined' && Array.isArray(BUILTIN_MULTI_CMD_PRESETS)) {
+      BUILTIN_MULTI_CMD_PRESETS.forEach(p => {
+        if (p && Array.isArray(p.commands)) {
+          pushItem('Multi-CMD Batch', `Batch Preset: ${p.name}`, 'BATCH_COMMANDS', JSON.stringify(p.commands), `${p.commands.length} queued commands in 1 payload`);
+        }
+      });
+    }
+    if (typeof simtoolProfilesByDevice !== 'undefined' && currentTargetImei && Array.isArray(simtoolProfilesByDevice[currentTargetImei])) {
+      simtoolProfilesByDevice[currentTargetImei].forEach(prof => {
+        const pname = prof.name || prof.profileName || prof.id;
+        if (pname) pushItem('SimTool Profiles', `Activate Profile: ${pname}`, 'SET_SIMTOOL_PROFILE', `${pname}|ACTIVATE`, 'Apply saved .simtool snapshot');
+      });
+    }
+    pushItem('MCU / Hardware', 'MCU Query Status (@STATUS)', 'SEND_MCU_COMMAND', '@STATUS', 'Send @STATUS frame to attached MCU');
+    return items;
+  }
+
+  function populateAutoThenCommandDatalist(filterActionType) {
+    if (typeof document === 'undefined') return;
+    const dl = document.getElementById('autoThenCmdDatalist');
+    if (!dl) return;
+    const catalog = buildAutoThenCmdCatalog();
+    const sorted = filterActionType
+      ? catalog.filter(c => c.actionType === filterActionType).concat(catalog.filter(c => c.actionType !== filterActionType))
+      : catalog;
+    dl.innerHTML = sorted.slice(0, 120).map(item =>
+      `<option value="${escapeHtml(item.paramValue)}">${escapeHtml(item.name)} — ${escapeHtml(item.actionType)}</option>`
+    ).join('');
+  }
+
+  function openAutoCmdCatalogModal(bIdx, aIdx) {
+    if (typeof document === 'undefined') return;
+    autoCmdModalTarget = { branchIdx: Number(bIdx), actionIdx: Number(aIdx) };
+    const modal = document.getElementById('autoCmdCatalogModal');
+    const searchEl = document.getElementById('inpAutoCmdCatalogSearch');
+    const typeSel = document.getElementById('selAutoCmdCatalogTypeFilter');
+    const hintEl = document.getElementById('autoCmdCatalogTargetHint');
+    if (typeSel) {
+      let currentAct = 'ALL';
+      if (bIdx >= 0 && aIdx >= 0 && autoBuilderDraftBranches[bIdx] && autoBuilderDraftBranches[bIdx].actions[aIdx]) {
+        currentAct = autoBuilderDraftBranches[bIdx].actions[aIdx].type || 'ALL';
+      }
+      const hasOpt = Array.from(typeSel.options || []).some(o => o.value === currentAct);
+      typeSel.value = hasOpt ? currentAct : 'ALL';
+    }
+    if (hintEl) {
+      hintEl.textContent = (bIdx >= 0 && aIdx >= 0)
+        ? `Inserting into Branch #${bIdx + 1} THEN Action #${aIdx + 1} (sets BOTH Action Type & CMD code)`
+        : 'Click any command below to insert into IF Branch THEN statements';
+    }
+    if (searchEl) searchEl.value = '';
+    renderAutoCmdCatalogList();
+    if (modal) {
+      modal.style.display = 'flex';
+      if (searchEl) setTimeout(() => searchEl.focus(), 40);
+    }
+  }
+
+  function closeAutoCmdCatalogModal() {
+    if (typeof document === 'undefined') return;
+    const modal = document.getElementById('autoCmdCatalogModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function renderAutoCmdCatalogList() {
+    if (typeof document === 'undefined') return;
+    const listHost = document.getElementById('autoCmdCatalogItemsList');
+    if (!listHost) return;
+    const q = ((document.getElementById('inpAutoCmdCatalogSearch') || {}).value || '').trim().toLowerCase();
+    const typeFilter = ((document.getElementById('selAutoCmdCatalogTypeFilter') || {}).value || 'ALL').trim();
+    const catalog = buildAutoThenCmdCatalog();
+    window._cachedAutoThenCatalog = catalog;
+    const rows = catalog.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+      if (typeFilter !== 'ALL' && item.actionType !== typeFilter) return false;
+      if (!q) return true;
+      return item.name.toLowerCase().includes(q)
+        || item.actionType.toLowerCase().includes(q)
+        || String(item.paramValue).toLowerCase().includes(q)
+        || item.category.toLowerCase().includes(q);
+    });
+    if (rows.length === 0) {
+      listHost.innerHTML = '<div style="font-size:0.74rem; color:#94a3b8; padding:12px;">No matching commands found. Clear search filter to view all commands.</div>';
+      return;
+    }
+    listHost.innerHTML = rows.slice(0, 80).map(({ item, idx }) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#070d14; border:1px solid #1e2d36; border-radius:7px; padding:7px 10px;">
+        <div style="min-width:0; flex:1;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="font-size:0.75rem; color:#e2e8f0;">${escapeHtml(item.name)}</strong>
+            <span class="badge-mini info" style="font-size:0.56rem;">${escapeHtml(item.actionType)}</span>
+            <span style="font-size:0.58rem; color:#34d399;">${escapeHtml(item.category)}</span>
+          </div>
+          <div style="font-size:0.62rem; color:#94a3b8; margin-top:2px; font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">CMD: ${escapeHtml(item.paramValue)} &bull; ${escapeHtml(item.summary)}</div>
+        </div>
+        <button type="button" class="btn-ctrl btn-primary compact" style="font-size:0.64rem; padding:3px 9px; white-space:nowrap;" onclick="applyAutoCmdCatalogChoice(${idx})">Use CMD</button>
+      </div>
+    `).join('');
+  }
+
+  function applyAutoCmdCatalogChoice(catalogIdx) {
+    const catalog = window._cachedAutoThenCatalog || buildAutoThenCmdCatalog();
+    const item = catalog[catalogIdx];
+    if (!item) return;
+    ensureAutoBuilderInitialized();
+    let bIdx = autoCmdModalTarget.branchIdx;
+    let aIdx = autoCmdModalTarget.actionIdx;
+    if (bIdx < 0 || !autoBuilderDraftBranches[bIdx]) bIdx = 0;
+    const br = autoBuilderDraftBranches[bIdx];
+    if (!Array.isArray(br.actions) || br.actions.length === 0) br.actions = [{ type: item.actionType, params: {} }];
+    if (aIdx < 0 || !br.actions[aIdx]) {
+      br.actions.push({ type: item.actionType, params: buildAutoActionParams(item.actionType, item.paramValue) });
+    } else {
+      br.actions[aIdx].type = item.actionType;
+      br.actions[aIdx].params = buildAutoActionParams(item.actionType, item.paramValue);
+    }
+    closeAutoCmdCatalogModal();
+    renderAutoBranchesEditor();
+    syncAutoJsonPreviewFromBuilder();
+    showAutoFeedback(`Selected THEN CMD: ${item.name} (${item.actionType})`, false);
+  }
+
+  function pickAutoQuickThenSuggestion(bIdx, aIdx, actType, rawParam) {
+    const br = autoBuilderDraftBranches[bIdx];
+    if (!br || !br.actions || !br.actions[aIdx]) return;
+    br.actions[aIdx].type = actType;
+    br.actions[aIdx].params = buildAutoActionParams(actType, rawParam);
+    renderAutoBranchesEditor();
+    syncAutoJsonPreviewFromBuilder();
+  }
+
+  function renderAutoFieldOptionsHtml(selectedField) {
+    let seen = false;
+    const groupsHtml = AUTO_FIELD_GROUPS.map(g => {
+      const opts = g.items.map(([code, lbl]) => {
+        if (code === selectedField) seen = true;
+        return `<option value="${escapeHtml(code)}" ${code === selectedField ? 'selected' : ''}>${escapeHtml(lbl)} (${escapeHtml(code)})</option>`;
+      }).join('');
+      return `<optgroup label="${escapeHtml(g.label)}">${opts}</optgroup>`;
+    }).join('');
+    if (selectedField && !seen) {
+      return `<optgroup label="Custom Field"><option value="${escapeHtml(selectedField)}" selected>${escapeHtml(selectedField)}</option></optgroup>` + groupsHtml;
+    }
+    return groupsHtml;
+  }
+
+  function renderAutoActionOptionsHtml(selectedType) {
+    let seen = false;
+    const groupsHtml = AUTO_ACTION_GROUPS.map(g => {
+      const opts = g.items.map(([code, lbl]) => {
+        if (code === selectedType) seen = true;
+        return `<option value="${escapeHtml(code)}" ${code === selectedType ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+      }).join('');
+      return `<optgroup label="${escapeHtml(g.label)}">${opts}</optgroup>`;
+    }).join('');
+    if (selectedType && !seen) {
+      return `<optgroup label="Other Action"><option value="${escapeHtml(selectedType)}" selected>${escapeHtml(selectedType)}</option></optgroup>` + groupsHtml;
+    }
+    return groupsHtml;
+  }
+
   function loadAutoRuleObjectIntoBuilder(ruleObj) {
     if (!ruleObj || typeof ruleObj !== 'object') return;
     const idEl = document.getElementById('inpAutoEditRuleId');
@@ -30697,6 +32281,14 @@
     if (nameEl) nameEl.value = ruleObj.name || '';
     const trigEl = document.getElementById('selAutoTrigger');
     if (trigEl && ruleObj.trigger && ruleObj.trigger.type) trigEl.value = ruleObj.trigger.type;
+    autoBuilderTriggerFilters = (ruleObj.trigger && ruleObj.trigger.filters && typeof ruleObj.trigger.filters === 'object')
+      ? Object.assign({}, ruleObj.trigger.filters)
+      : {};
+    const fHint = document.getElementById('lblAutoTriggerFilterHint');
+    if (fHint) {
+      const fKeys = Object.keys(autoBuilderTriggerFilters);
+      fHint.textContent = fKeys.length > 0 ? ('Filter: ' + JSON.stringify(autoBuilderTriggerFilters)) : 'All events (unfiltered)';
+    }
     const prioEl = document.getElementById('inpAutoPriority');
     if (prioEl) prioEl.value = String(ruleObj.priority !== undefined ? ruleObj.priority : 80);
     const coolEl = document.getElementById('inpAutoCooldown');
@@ -30789,13 +32381,13 @@
         </div>
       `;
     }
-    const fieldOpts = AUTO_FIELD_OPTIONS.map(f => `<option value="${f}" ${f === node.field ? 'selected' : ''}>${f}</option>`).join('');
+    const fieldOpts = renderAutoFieldOptionsHtml(node.field);
     const cmpOpts = AUTO_CMP_OPTIONS.map(c => `<option value="${c}" ${c === node.cmp ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
     return `
-      <div style="display:flex; gap:4px; align-items:center; margin-top:4px; flex-wrap:wrap;">
-        <select class="form-control compact" style="flex:1.2; min-width:110px; font-size:0.66rem;" onchange="updateAutoPred('${pathStr}', 'field', this.value)">${fieldOpts}</select>
-        <select class="form-control compact" style="width:74px; font-size:0.66rem;" onchange="updateAutoPred('${pathStr}', 'cmp', this.value)">${cmpOpts}</select>
-        <input type="text" class="form-control compact" style="flex:1; min-width:90px; font-size:0.66rem;" value="${escapeHtml(formatAutoValInput(node.value))}" onchange="updateAutoPred('${pathStr}', 'value', this.value)">
+      <div style="display:flex; gap:4px; align-items:center; margin-top:4px; flex-wrap:wrap; min-width:0;">
+        <select class="form-control compact" style="flex:1.3; min-width:130px; max-width:100%; font-size:0.66rem; text-overflow:ellipsis;" onchange="updateAutoPred('${pathStr}', 'field', this.value)">${fieldOpts}</select>
+        <select class="form-control compact" style="width:82px; max-width:100%; font-size:0.66rem;" onchange="updateAutoPred('${pathStr}', 'cmp', this.value)">${cmpOpts}</select>
+        <input type="text" class="form-control compact" style="flex:1; min-width:95px; font-size:0.66rem;" value="${escapeHtml(formatAutoValInput(node.value))}" onchange="updateAutoPred('${pathStr}', 'value', this.value)">
         <button type="button" class="btn-ctrl btn-danger compact" style="font-size:0.6rem; padding:2px 6px;" onclick="removeAutoCondNode('${pathStr}')">✕</button>
       </div>
     `;
@@ -30804,6 +32396,14 @@
   function extractAutoActionParamText(act) {
     if (!act || !act.params) return '';
     const p = act.params;
+    if (act.type === 'BATCH_COMMANDS' && Array.isArray(p.commands)) {
+      return JSON.stringify(p.commands);
+    }
+    if ((act.type === 'SET_FEATURE' && p.feature !== undefined) || (act.type === 'SET_SETTING_LOCK' && p.setting !== undefined)) {
+      const k = p.feature !== undefined ? p.feature : p.setting;
+      const v = p.locked !== undefined ? !!p.locked : !!p.enabled;
+      return `${k}=${v}`;
+    }
     if (act.type === 'SET_SIMTOOL_PROFILE') {
       const prof = p.profile || p.profileName || p.filename || p.profileId || '';
       const mode = p.mode || 'ACTIVATE';
@@ -30818,11 +32418,22 @@
     if (p.text_template !== undefined) return p.text_template;
     if (p.message !== undefined) return p.message;
     if (p.rawCommand !== undefined) return p.rawCommand;
+    if (p.commandAction !== undefined) {
+      const cmdCode = String(p.commandAction).toUpperCase();
+      const extraKeys = Object.keys(p).filter(k => k !== 'commandAction');
+      if (extraKeys.length > 0) {
+        return JSON.stringify(Object.assign({ action: cmdCode }, p));
+      }
+      const friendly = typeof formatActionTaskName === 'function' ? formatActionTaskName(cmdCode, {}) : cmdCode;
+      return (friendly && friendly !== cmdCode) ? `${friendly} | ${cmdCode}` : cmdCode;
+    }
     if (p.file !== undefined) return p.file;
     if (p.mode !== undefined) return p.mode;
+    if (p.facing !== undefined) return p.facing;
     if (p.tone !== undefined) return p.tone;
     if (p.setting !== undefined) return p.setting;
     if (p.duration !== undefined) return String(p.duration);
+    if (p.intervalSec !== undefined) return String(p.intervalSec);
     return '';
   }
 
@@ -30832,6 +32443,64 @@
     if (type === 'SEND_AUTO_REPLY' || type === 'SHOW_ALERT_BANNER') return { message: val || 'Driving right now, will call you shortly.' };
     if (type === 'PUBLISH_MQTT') return { message: val || 'Rule triggered on {{event_type}}' };
     if (type === 'SEND_MCU_COMMAND') return { op: 'CUSTOM', rawCommand: val || '@STATUS' };
+    if (type === 'BATCH_COMMANDS') {
+      try {
+        const parsed = val.startsWith('[') ? JSON.parse(val) : [{ action: 'LOCK_GPS_ON' }, { action: 'GET_DATA' }];
+        return { label: 'Rule Multi-CMD Batch', commands: Array.isArray(parsed) ? parsed : [{ action: 'GET_DATA' }] };
+      } catch (e) {
+        return { label: 'Rule Multi-CMD Batch', commands: [{ action: 'LOCK_GPS_ON' }, { action: 'GET_DATA' }] };
+      }
+    }
+    if (type === 'EXECUTE_COMMAND') {
+      if (!val) return { commandAction: 'GET_DATA' };
+      if (val.startsWith('{')) {
+        try {
+          const obj = JSON.parse(val);
+          if (obj && typeof obj === 'object') {
+            const act = String(obj.action || obj.commandAction || 'GET_DATA').toUpperCase();
+            return Object.assign({}, obj, { commandAction: act });
+          }
+        } catch (e) {}
+      }
+      const pipeIdx = val.lastIndexOf('|');
+      const rawCode = pipeIdx >= 0 ? val.slice(pipeIdx + 1).trim() : val;
+      return { commandAction: (rawCode || 'GET_DATA').toUpperCase() };
+    }
+    if (type === 'SET_POWER_OFF_GUARD') {
+      const m = (val || 'REBOOT_ONLY').toUpperCase();
+      return { mode: m, enabled: m !== 'OFF' };
+    }
+    if (type === 'SET_FAKE_POWER_OFF') {
+      const low = val.toLowerCase();
+      return { enabled: low !== 'false' && low !== 'off' && low !== 'stop' };
+    }
+    if (type === 'REMOTE_LOCK') {
+      if (val.toLowerCase() === 'clear' || val.toLowerCase() === 'unlock') return { clear: true };
+      return { title: 'AUTOMATION LOCK', message: val || 'Locked by SIM Tool rule' };
+    }
+    if (type === 'CAPTURE_PHOTO') {
+      return { facing: val.toUpperCase() === 'REAR' || val.toUpperCase() === 'BACK' ? 'REAR' : 'FRONT', flashMode: 'OFF' };
+    }
+    if (type === 'START_AUDIO_RECORDING') return { source: 'MIC', maxMinutes: 15 };
+    if (type === 'SET_APP_MODE') return { mode: (val || 'POWER_SAVING').toUpperCase() };
+    if (type === 'SET_FEATURE') {
+      let fk = val || 'tracking_enabled';
+      let en = true;
+      const eqIdx = fk.indexOf('=');
+      if (eqIdx > 0) { en = fk.slice(eqIdx + 1).trim().toLowerCase() !== 'false'; fk = fk.slice(0, eqIdx).trim(); }
+      return { feature: fk, enabled: en };
+    }
+    if (type === 'SET_SETTING_LOCK') {
+      let sk = val || 'ALL';
+      let lk = true;
+      const eqIdx = sk.indexOf('=');
+      if (eqIdx > 0) { lk = sk.slice(eqIdx + 1).trim().toLowerCase() !== 'false'; sk = sk.slice(0, eqIdx).trim(); }
+      return { setting: sk.toUpperCase(), locked: lk };
+    }
+    if (type === 'SET_TRACKING_INTERVAL') {
+      const sec = parseInt(val || '30', 10);
+      return { intervalSec: isNaN(sec) ? 30 : Math.max(5, Math.min(86400, sec)) };
+    }
     if (type === 'SEND_SMS') {
       const idx = val.indexOf(':');
       if (idx > 0 && /^[+0-9]{7,}$/.test(val.slice(0, idx).trim())) {
@@ -30880,15 +32549,28 @@
       const condHtml = kind === 'ELSE'
         ? '<div style="font-size:0.66rem; color:#94a3b8; margin:4px 0;">Fallback branch when no IF / ELSE IF matches.</div>'
         : renderAutoConditionHtml(br.condition, String(bIdx), 0);
+      const catalog = buildAutoThenCmdCatalog();
       const actionsHtml = (br.actions || []).map((a, aIdx) => {
-        const opts = AUTO_ACTION_OPTIONS.map(o => `<option value="${o}" ${o === a.type ? 'selected' : ''}>${o}</option>`).join('');
+        const opts = renderAutoActionOptionsHtml(a.type);
         const paramVal = extractAutoActionParamText(a);
+        const ph = AUTO_ACTION_PARAM_HINTS[a.type] || 'CMD / Value / Param (start typing or click CMD Datalist)';
+        const suggestions = catalog.filter(c => c.actionType === a.type).slice(0, 4);
+        const chipsHtml = suggestions.length > 0
+          ? `<div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:3px; padding-left:38px;">
+              <span style="font-size:0.56rem; color:#64748b; align-self:center;">Datalist:</span>
+              ${suggestions.map(s => `<button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.56rem; padding:1px 6px; border-color:rgba(56,189,248,0.3); color:#7dd3fc;" onclick="pickAutoQuickThenSuggestion(${bIdx}, ${aIdx}, '${escJsArg(s.actionType)}', '${escJsArg(s.paramValue)}')">${escapeHtml(s.name)}</button>`).join('')}
+            </div>`
+          : '';
         return `
-          <div style="display:flex; gap:4px; align-items:center; margin-top:4px;">
-            <span style="font-size:0.62rem; font-weight:700; color:#38bdf8; min-width:34px;">#${aIdx + 1}</span>
-            <select class="form-control compact" style="width:150px; font-size:0.66rem;" onchange="updateAutoBranchAction(${bIdx}, ${aIdx}, 'type', this.value)">${opts}</select>
-            <input type="text" class="form-control compact" style="flex:1; font-size:0.66rem;" placeholder="Text / Reply / to:msg / SETTING=false / Sec" value="${escapeHtml(paramVal)}" onchange="updateAutoBranchAction(${bIdx}, ${aIdx}, 'param', this.value)">
-            ${br.actions.length > 1 ? `<button type="button" class="btn-ctrl btn-danger compact" style="font-size:0.6rem; padding:2px 6px;" onclick="removeAutoBranchAction(${bIdx}, ${aIdx})">✕</button>` : ''}
+          <div style="margin-top:5px; background:#09131c; border:1px solid #1b2c38; border-radius:6px; padding:5px;">
+            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:0.62rem; font-weight:700; color:#38bdf8; min-width:32px;">#${aIdx + 1}</span>
+              <select class="form-control compact" style="flex:1 1 175px; min-width:150px; max-width:100%; font-size:0.66rem; text-overflow:ellipsis;" onchange="updateAutoBranchAction(${bIdx}, ${aIdx}, 'type', this.value)">${opts}</select>
+              <input type="text" list="autoThenCmdDatalist" class="form-control compact" style="flex:1.4 1 180px; min-width:150px; font-size:0.66rem;" placeholder="${escapeHtml(ph)}" value="${escapeHtml(paramVal)}" onfocus="populateAutoThenCommandDatalist('${escJsArg(a.type)}')" onchange="updateAutoBranchAction(${bIdx}, ${aIdx}, 'param', this.value)">
+              <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.6rem; padding:2px 7px; color:#34d399; border-color:rgba(52,211,153,0.4);" onclick="openAutoCmdCatalogModal(${bIdx}, ${aIdx})" title="Open Searchable THEN Command Catalog with Name">📋 CMDs</button>
+              ${br.actions.length > 1 ? `<button type="button" class="btn-ctrl btn-danger compact" style="font-size:0.6rem; padding:2px 6px;" onclick="removeAutoBranchAction(${bIdx}, ${aIdx})">✕</button>` : ''}
+            </div>
+            ${chipsHtml}
           </div>
         `;
       }).join('');
@@ -31012,7 +32694,11 @@
     if (key === 'type') {
       const oldParam = extractAutoActionParamText(act);
       act.type = val;
-      act.params = buildAutoActionParams(val, oldParam);
+      const catalog = buildAutoThenCmdCatalog();
+      const firstDef = catalog.find(c => c.actionType === val);
+      act.params = buildAutoActionParams(val, firstDef ? firstDef.paramValue : oldParam);
+      populateAutoThenCommandDatalist(val);
+      renderAutoBranchesEditor();
     } else if (key === 'param') {
       act.params = buildAutoActionParams(act.type, val);
     }
@@ -31040,7 +32726,7 @@
       priority: isNaN(prio) ? 80 : prio,
       dry_run: dryRun,
       cooldown_sec: isNaN(cool) ? 30 : Math.max(0, cool),
-      trigger: { type: trig, filters: {} },
+      trigger: { type: trig, filters: Object.assign({}, autoBuilderTriggerFilters || {}) },
       ai_step: {
         enabled: aiEnabled,
         input_field: 'notification_text',
@@ -31120,6 +32806,122 @@
     }
   }
 
+  function updateAutoHostGeofenceTriggerOptions() {
+    const sel = document.getElementById('selAutoHostGeofenceEvent');
+    const cntEl = document.getElementById('lblAutoHostGfCount');
+    const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+    const zones = (dev && dev.geofence && Array.isArray(dev.geofence.zones)) ? dev.geofence.zones : [];
+    if (cntEl) cntEl.textContent = String(zones.length);
+    if (!sel) return;
+    if (zones.length === 0) {
+      sel.innerHTML = '<option value="">No host geofences synced yet (add Safe Zones or Sync)</option>'
+        + '<option value="*|OUT_OF_ZONE">Any Zone Exit (OUT_OF_ZONE)</option>'
+        + '<option value="*|IN_ZONE">Any Zone Enter (IN_ZONE)</option>';
+      return;
+    }
+    const opts = ['<option value="">Select Host Geofence Event (' + zones.length + ' zones)...</option>'];
+    zones.forEach(z => {
+      const zid = String(z.zoneId || '').trim();
+      const zname = String(z.zoneName || zid).trim();
+      if (!zid) return;
+      opts.push(`<option value="${escapeHtml(zid + '|IN_ZONE|' + zname)}">&#128205; Enter: ${escapeHtml(zname)} (${escapeHtml(zid)})</option>`);
+      opts.push(`<option value="${escapeHtml(zid + '|OUT_OF_ZONE|' + zname)}">&#128680; Exit: ${escapeHtml(zname)} (${escapeHtml(zid)})</option>`);
+    });
+    opts.push('<option value="*|OUT_OF_ZONE">&#9888;&#65039; Exit ANY Zone (OUT_OF_ZONE)</option>');
+    opts.push('<option value="*|IN_ZONE">&#127760; Enter ANY Zone (IN_ZONE)</option>');
+    sel.innerHTML = opts.join('');
+  }
+
+  function applySelectedHostGeofenceEvent() {
+    const sel = document.getElementById('selAutoHostGeofenceEvent');
+    const raw = sel ? String(sel.value || '') : '';
+    if (!raw) return false;
+    const parts = raw.split('|');
+    const zid = parts[0] || '*';
+    const gfEv = parts[1] || 'OUT_OF_ZONE';
+    const zname = parts[2] || (zid === '*' ? 'All Safe Zones' : zid);
+    return quickCreateRuleForGeofence(zid, zname, gfEv, false);
+  }
+
+  function quickCreateRuleForGeofence(zoneId, zoneName, gfEv, switchTab = true) {
+    const isWild = !zoneId || zoneId === '*';
+    const dir = gfEv === 'IN_ZONE' ? 'IN_ZONE' : 'OUT_OF_ZONE';
+    const condChildren = [];
+    if (!isWild) condChildren.push({ field: 'zone_id', cmp: '==', value: zoneId });
+    condChildren.push({ field: 'geofence_event', cmp: '==', value: dir });
+    const ruleObj = {
+      id: `rule_gf_${isWild ? 'any' : String(zoneId).replace(/[^a-zA-Z0-9_]/g, '_')}_${dir === 'OUT_OF_ZONE' ? 'exit' : 'enter'}`,
+      name: `${dir === 'OUT_OF_ZONE' ? 'Exit' : 'Enter'} ${zoneName || zoneId || 'Zone'} Guard`,
+      enabled: true,
+      priority: 90,
+      dry_run: true,
+      cooldown_sec: 60,
+      trigger: { type: 'GEOFENCE_TRANSITION', filters: isWild ? { geofence_event: dir } : { zone_id: zoneId, geofence_event: dir } },
+      ai_step: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+      branches: [
+        {
+          kind: 'IF',
+          condition: { op: 'AND', children: condChildren },
+          actions: [
+            dir === 'OUT_OF_ZONE'
+              ? { type: 'TRIGGER_ALARM', params: { duration: 15 } }
+              : { type: 'SHOW_ALERT_BANNER', params: { title: 'Safe Zone Entry', message: `Entered ${zoneName || 'Safe Zone'}` } }
+          ]
+        }
+      ]
+    };
+    loadAutoRuleObjectIntoBuilder(ruleObj);
+    if (switchTab && typeof switchRailPage === 'function') {
+      switchRailPage('automation');
+    }
+    return true;
+  }
+
+  function applyQuickDeviceTriggerPreset(kind) {
+    const trigEl = document.getElementById('selAutoTrigger');
+    const nameEl = document.getElementById('inpAutoRuleName');
+    const aiEl = document.getElementById('chkAutoAiStep');
+    autoBuilderTriggerFilters = {};
+    const fHint = document.getElementById('lblAutoTriggerFilterHint');
+    if (fHint) fHint.textContent = 'All events (unfiltered)';
+    if (aiEl) aiEl.checked = false;
+    if (kind === 'BATTERY') {
+      if (trigEl) trigEl.value = 'BATTERY_CHANGED';
+      if (nameEl) nameEl.value = 'Battery Change Guard';
+      autoBuilderDraftBranches = [{
+        kind: 'IF',
+        condition: { op: 'AND', children: [{ field: 'battery_level', cmp: '<=', value: 15 }, { field: 'is_charging', cmp: '==', value: false }] },
+        actions: [{ type: 'SET_APP_MODE', params: { mode: 'POWER_SAVING' } }, { type: 'SET_TRACKING_INTERVAL', params: { intervalSec: 120 } }]
+      }];
+    } else if (kind === 'CALL') {
+      if (trigEl) trigEl.value = 'CALL_EVENT';
+      if (nameEl) nameEl.value = 'Incoming Call Auto Guard';
+      autoBuilderDraftBranches = [{
+        kind: 'IF',
+        condition: { op: 'AND', children: [{ field: 'call_state', cmp: '==', value: 'RINGING' }, { field: 'is_vip_sender', cmp: '==', value: true }] },
+        actions: [{ type: 'PLAY_CHIME', params: { tone: 'priority' } }, { type: 'SHOW_ALERT_BANNER', params: { title: 'VIP Call', message: 'Call from {{call_number}}' } }]
+      }];
+    } else if (kind === 'SMS') {
+      if (trigEl) trigEl.value = 'SMS_RECEIVED';
+      if (nameEl) nameEl.value = 'SMS Event Guard';
+      autoBuilderDraftBranches = [{
+        kind: 'IF',
+        condition: { op: 'AND', children: [{ field: 'sms_body', cmp: 'contains', value: 'urgent' }] },
+        actions: [{ type: 'PUBLISH_MQTT', params: { message: 'SMS from {{sms_from}}: {{sms_body}}' } }]
+      }];
+    } else if (kind === 'DEVICE_STATE') {
+      if (trigEl) trigEl.value = 'DEVICE_STATE_CHANGED';
+      if (nameEl) nameEl.value = 'Security / OS State Tamper Guard';
+      autoBuilderDraftBranches = [{
+        kind: 'IF',
+        condition: { op: 'OR', children: [{ field: 'device_event', cmp: '==', value: 'INTRUDER_PASSWORD_FAILED' }, { field: 'device_event', cmp: '==', value: 'SIM_SWAP_DETECTED' }, { field: 'device_event', cmp: '==', value: 'POWER_OFF_BLOCKED' }] },
+        actions: [{ type: 'BATCH_COMMANDS', params: { label: 'Tamper Lockdown', commands: [{ action: 'CAPTURE_CAMERA_PHOTO', facing: 'FRONT' }, { action: 'LOCK_GPS_ON' }, { action: 'GET_DATA' }] } }]
+      }];
+    }
+    renderAutoBranchesEditor();
+    syncAutoJsonPreviewFromBuilder();
+  }
+
   function fillAutoSimPreset(preset) {
     const trig = document.getElementById('selAutoSimTrigger');
     const t = document.getElementById('inpAutoSimText');
@@ -31183,6 +32985,14 @@
       if (callEl) callEl.value = 'RINGING';
       if (vip) vip.checked = true;
       if (luxEl) luxEl.value = '4';
+    } else if (preset === 'zone_exit') {
+      if (trig) trig.value = 'GEOFENCE_TRANSITION';
+      const zidEl = document.getElementById('inpAutoSimZoneId');
+      const gfeEl = document.getElementById('inpAutoSimGfEvent');
+      const dev = currentTargetImei ? devicesFleet[currentTargetImei] : null;
+      const firstZ = (dev && dev.geofence && Array.isArray(dev.geofence.zones) && dev.geofence.zones[0]) ? dev.geofence.zones[0].zoneId : 'gf_zone_1';
+      if (zidEl) zidEl.value = firstZ;
+      if (gfeEl) gfeEl.value = 'OUT_OF_ZONE';
     }
   }
 
@@ -31225,6 +33035,12 @@
       power_saver: !!(document.getElementById('chkAutoSimPwr') && document.getElementById('chkAutoSimPwr').checked),
       is_vip_sender: !!(document.getElementById('chkAutoSimVip') && document.getElementById('chkAutoSimVip').checked)
     };
+    const simZid = ((document.getElementById('inpAutoSimZoneId') || {}).value || '').trim();
+    const simGfEv = ((document.getElementById('inpAutoSimGfEvent') || {}).value || '').trim().toUpperCase();
+    const simDevEv = ((document.getElementById('inpAutoSimDeviceEvent') || {}).value || '').trim().toUpperCase();
+    if (simZid) mockEvent.zone_id = simZid;
+    if (simGfEv) mockEvent.geofence_event = simGfEv;
+    if (simDevEv) mockEvent.device_event = simDevEv;
     const payload = { triggerType: simTrig, event: mockEvent };
     if (ruleIdOverride) {
       payload.ruleId = ruleIdOverride;
@@ -32201,6 +34017,11 @@
 
   function renderAutomationPage(autoFetchIfEmpty) {
     ensureAutoBuilderInitialized();
+    renderAutoRulePresetsShelf();
+    populateAutoThenCommandDatalist();
+    if (typeof updateAutoHostGeofenceTriggerOptions === 'function') {
+      updateAutoHostGeofenceTriggerOptions();
+    }
     const editorHost = document.getElementById('autoBranchesEditor');
     if (editorHost && !editorHost.hasChildNodes()) {
       renderAutoBranchesEditor();
@@ -32366,7 +34187,7 @@
         root_terminal: false
       },
       dualControlActions: ['WIPE', 'FACTORY_RESET', 'RESET_DEVICE', 'REBOOT_DEVICE', 'REVOKE_HOST_USER', 'CLEAR_GEOFENCES', 'CLEAR_ALL_GEOFENCES', 'CLEAR_GEOFENCE_ZONES'],
-      blockedActions: ['RBAC_UPSERT_PRINCIPAL', 'RESET_PRINCIPAL_PIN', 'EXEC_ROOT_CMD', 'ROOT_SHELL', 'SU_CMD', 'INSTALL_ROOT_MODULE', 'SET_SYSTEM_PROP']
+      blockedActions: ['RBAC_UPSERT_PRINCIPAL', 'RESET_PRINCIPAL_PIN', 'SET_UI_VISIBILITY_POLICY', 'EXEC_ROOT_CMD', 'ROOT_SHELL', 'SU_CMD', 'INSTALL_ROOT_MODULE', 'SET_SYSTEM_PROP']
     },
     COORDINATOR: {
       rank: 20,
@@ -32388,12 +34209,13 @@
       blockedActions: [
         'WIPE', 'FACTORY_RESET', 'RESET_DEVICE', 'REBOOT_DEVICE', 'SHUTDOWN_DEVICE',
         'ASSIGN_HOST_USER', 'UPDATE_HOST_SETTINGS', 'REVOKE_HOST_USER',
-        'RBAC_UPSERT_PRINCIPAL', 'RESET_PRINCIPAL_PIN', 'RBAC_RESOLVE_APPROVAL',
+        'RBAC_UPSERT_PRINCIPAL', 'RESET_PRINCIPAL_PIN', 'RBAC_RESOLVE_APPROVAL', 'SET_UI_VISIBILITY_POLICY',
         'SAVE_GEOFENCE', 'ADD_GEOFENCE', 'DELETE_GEOFENCE', 'TOGGLE_GEOFENCE', 'CLEAR_GEOFENCES', 'CLEAR_ALL_GEOFENCES',
         'ADD_GEOFENCE_ZONE', 'UPDATE_GEOFENCE_ZONE', 'DELETE_GEOFENCE_ZONE', 'CLEAR_GEOFENCE_ZONES',
         'SET_GEOFENCE_POLICY', 'CLEAR_GEOFENCE_EVENTS',
         'ENABLE_KIOSK', 'DISABLE_KIOSK', 'SET_DEVICE_OWNER_POLICY', 'SET_USER_RESTRICTION',
-        'EXEC_ROOT_CMD', 'ROOT_SHELL', 'SU_CMD', 'INSTALL_ROOT_MODULE', 'SET_SYSTEM_PROP'
+        'EXEC_ROOT_CMD', 'ROOT_SHELL', 'SU_CMD', 'INSTALL_ROOT_MODULE', 'SET_SYSTEM_PROP',
+        'SAVE_CMD_PRESET', 'DELETE_CMD_PRESET'
       ]
     },
     CLIENT_DEVICE_HOST: {
@@ -32538,6 +34360,31 @@
       };
     }
 
+    if ((act === 'BATCH_COMMANDS' || act === 'EXECUTE_COMMAND_ARRAY' || act === 'RUN_CMD_PRESET' || act === 'EXEC_BATCH')
+        && Array.isArray(extraPayload && extraPayload.commands)) {
+      for (let i = 0; i < extraPayload.commands.length; i++) {
+        const stepObj = extraPayload.commands[i];
+        if (!stepObj || typeof stepObj !== 'object') {
+          return { allowed: false, reason: `Batch step #${i + 1} is not a command object.` };
+        }
+        const innerAct = String(stepObj.action || stepObj.cmd || '').trim().toUpperCase();
+        if (!innerAct) {
+          return { allowed: false, reason: `Batch step #${i + 1} missing action.` };
+        }
+        if (innerAct === 'BATCH_COMMANDS' || innerAct === 'EXECUTE_COMMAND_ARRAY' || innerAct === 'RUN_CMD_PRESET' || innerAct === 'EXEC_BATCH') {
+          return { allowed: false, reason: `Nested batch action is not allowed inside step #${i + 1}.` };
+        }
+        const innerDecision = authorizeRbacCommandExecution(innerAct, devId, stepObj);
+        if (!innerDecision.allowed) {
+          return {
+            allowed: false,
+            redirectToApproval: false,
+            reason: `Batch step #${i + 1} (${innerAct}): ${innerDecision.reason}`
+          };
+        }
+      }
+    }
+
     return { allowed: true };
   }
 
@@ -32636,7 +34483,8 @@
     showEl('rbacTeamPrincipalsPanel', isAdmin);
     showEl('rbacApprovalsPanel', isMgr);
     showEl('rbacCoordinatorPanel', isCoord);
-    showEl('rbacHostPortalPanel', isHost);
+    showEl('rbacHostPortalPanel', false); // Client self-portal moved to iot.simtool; hidden in Admin Web Dashboard
+    showEl('rbacControlVisibilityPanel', isAdmin);
     showEl('btnRbacRevokeHost', isAdmin);
 
     const hostPinEl = document.getElementById('inpRbacHostPin');
@@ -32670,6 +34518,107 @@
     if (typeof syncFullscreenMapHudRbac === 'function') syncFullscreenMapHudRbac();
 
     syncHostSelfPortalFromDevice(currentTargetImei ? devicesFleet[currentTargetImei] : null);
+    syncControlVisibilityPanelFromDevice(currentTargetImei ? devicesFleet[currentTargetImei] : null);
+  }
+
+  let stagedUiVisibilityPolicy = {
+    hiddenByRole: {
+      MANAGER: [],
+      COORDINATOR: [],
+      CLIENT_DEVICE_HOST: [],
+      ALL_NON_ADMIN: [],
+      ALL_USERS: []
+    },
+    updatedBy: 'COMPANY_ADMIN'
+  };
+
+  function _normalizeUiVisPolicy(raw) {
+    const out = {
+      hiddenByRole: {
+        MANAGER: [],
+        COORDINATOR: [],
+        CLIENT_DEVICE_HOST: [],
+        ALL_NON_ADMIN: [],
+        ALL_USERS: []
+      },
+      updatedBy: 'COMPANY_ADMIN'
+    };
+    const byRole = (raw && raw.hiddenByRole && typeof raw.hiddenByRole === 'object') ? raw.hiddenByRole : {};
+    Object.keys(out.hiddenByRole).forEach(rk => {
+      const arr = Array.isArray(byRole[rk]) ? byRole[rk] : [];
+      out.hiddenByRole[rk] = Array.from(new Set(arr.map(x => String(x || '').trim().toLowerCase()).filter(Boolean)));
+    });
+    return out;
+  }
+
+  function _countUiVisRules(pol) {
+    if (!pol || !pol.hiddenByRole) return 0;
+    return Object.keys(pol.hiddenByRole).reduce((acc, k) => acc + (Array.isArray(pol.hiddenByRole[k]) ? pol.hiddenByRole[k].length : 0), 0);
+  }
+
+  function renderRbacVisibilityCheckboxes() {
+    const sel = document.getElementById('selRbacVisTargetRole');
+    const tgt = sel ? sel.value : 'CLIENT_DEVICE_HOST';
+    const arr = (stagedUiVisibilityPolicy.hiddenByRole && stagedUiVisibilityPolicy.hiddenByRole[tgt]) || [];
+    const set = new Set(arr);
+    document.querySelectorAll('.rbac-vis-chk').forEach(chk => {
+      const k = chk.getAttribute('data-ctrl');
+      chk.checked = !!(k && set.has(k));
+    });
+    const badge = document.getElementById('rbacVisCountBadge');
+    if (badge) {
+      const cnt = _countUiVisRules(stagedUiVisibilityPolicy);
+      badge.textContent = `${cnt} hidden rule${cnt === 1 ? '' : 's'}`;
+    }
+  }
+
+  function syncControlVisibilityPanelFromDevice(dev) {
+    const raw = (dev && dev.raw) ? dev.raw : (dev || {});
+    if (raw.uiVisibilityPolicy && typeof raw.uiVisibilityPolicy === 'object') {
+      stagedUiVisibilityPolicy = _normalizeUiVisPolicy(raw.uiVisibilityPolicy);
+    }
+    renderRbacVisibilityCheckboxes();
+  }
+
+  function onChangeRbacVisibilityTargetRole() {
+    renderRbacVisibilityCheckboxes();
+  }
+
+  function onToggleRbacHideControl(ctrlKey, isChecked) {
+    const sel = document.getElementById('selRbacVisTargetRole');
+    const tgt = sel ? sel.value : 'CLIENT_DEVICE_HOST';
+    const cur = new Set((stagedUiVisibilityPolicy.hiddenByRole[tgt] || []));
+    if (isChecked) cur.add(ctrlKey);
+    else cur.delete(ctrlKey);
+    stagedUiVisibilityPolicy.hiddenByRole[tgt] = Array.from(cur);
+    renderRbacVisibilityCheckboxes();
+  }
+
+  function applyRbacHidePreset(preset) {
+    if (preset === 'STRICT_HOST') {
+      stagedUiVisibilityPolicy.hiddenByRole.CLIENT_DEVICE_HOST = [
+        'ctrl_app_mode', 'ctrl_dpc_locks', 'ctrl_mqtt_transport', 'ctrl_power_safety',
+        'ctrl_security_pin', 'ctrl_branding_stealth', 'ctrl_ota_updates', 'ctrl_mcu_mdns',
+        'ctrl_rules_tab', 'ctrl_sms_tab', 'ctrl_presets_backup', 'ctrl_vault_recorder'
+      ];
+      const sel = document.getElementById('selRbacVisTargetRole');
+      if (sel) sel.value = 'CLIENT_DEVICE_HOST';
+    } else if (preset === 'CLEAR_ALL') {
+      stagedUiVisibilityPolicy = _normalizeUiVisPolicy(null);
+    }
+    renderRbacVisibilityCheckboxes();
+  }
+
+  function dispatchPushUiVisibilityPolicyFromUi() {
+    if (activeDashboardRbacRole !== 'COMPANY_ADMIN') {
+      logTerminal('err', '[RBAC] Only COMPANY_ADMIN can modify device Control Visibility Policy.');
+      return;
+    }
+    stagedUiVisibilityPolicy.updatedBy = 'COMPANY_ADMIN';
+    dispatchTargetOrGroupCommand('SET_UI_VISIBILITY_POLICY', {
+      uiVisibilityPolicy: stagedUiVisibilityPolicy
+    });
+    logTerminal('cmd', `[RBAC VISIBILITY] Pushed Hide-Control Policy (${_countUiVisRules(stagedUiVisibilityPolicy)} rule(s))`);
   }
 
   function _readHostFormSettings() {
@@ -32994,6 +34943,15 @@
       renderSimtoolVaultUi();
     }
 
+    if (typeof initBatchCmdBuilderUi === 'function') {
+      initBatchCmdBuilderUi();
+    }
+    if (typeof renderAutoRulePresetsShelf === 'function') {
+      renderAutoRulePresetsShelf();
+    }
+    if (typeof populateAutoThenCommandDatalist === 'function') {
+      populateAutoThenCommandDatalist();
+    }
     if (typeof applyDashboardRbacRoleUi === 'function') {
       applyDashboardRbacRoleUi();
     }
