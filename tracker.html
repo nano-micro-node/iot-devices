@@ -6384,6 +6384,66 @@
             </div>
           </div>
 
+          <div class="mdm-sub-heading"><i class="bi bi-person-badge"></i> Company Admin &amp; Field Engineer Info</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.28); border-radius:7px; padding:6px 8px; margin-bottom:8px;">
+            <span id="badgeAppCfgCredLock" style="font-size:0.7rem; font-weight:700; color:#fbbf24;">Host Credentials: UNLOCKED</span>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="setCompanyCredentialLockCommand(true)">
+                <i class="bi bi-lock-fill"></i> Lock Host Creds
+              </button>
+              <button type="button" class="btn-ctrl btn-success compact" onclick="setCompanyCredentialLockCommand(false)">
+                <i class="bi bi-unlock-fill"></i> Unlock Host Creds
+              </button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Company Name</label>
+              <input type="text" id="inpAppCfgCompanyName" class="form-control compact" placeholder="Company Name" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Company Org ID</label>
+              <input type="text" id="inpAppCfgOrgId" class="form-control compact" placeholder="org_acme" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Company Admin Name</label>
+              <input type="text" id="inpAppCfgAdminName" class="form-control compact" placeholder="Admin Name" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Company Admin Mobile</label>
+              <input type="text" id="inpAppCfgAdminMobile" class="form-control compact" placeholder="+919876543210" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Company Admin Mail ID</label>
+              <input type="email" id="inpAppCfgAdminEmail" class="form-control compact" placeholder="admin@company.com" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Company Address / Notes</label>
+              <input type="text" id="inpAppCfgCompanyNotes" class="form-control compact" placeholder="Branch / notes" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Field Engineer Name</label>
+              <input type="text" id="inpAppCfgFeName" class="form-control compact" placeholder="Engineer Name" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Field Engineer Mobile</label>
+              <input type="text" id="inpAppCfgFeMobile" class="form-control compact" placeholder="Engineer Mobile" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Field Engineer ID</label>
+              <input type="text" id="inpAppCfgFeId" class="form-control compact" placeholder="ENG-001" oninput="markAppCfgDirty(this.id)">
+            </div>
+            <div>
+              <label style="font-size:0.65rem; color:#94a3b8; display:block; margin-bottom:2px;">Assigned Site / Branch</label>
+              <input type="text" id="inpAppCfgFeSite" class="form-control compact" placeholder="Site / Hub" oninput="markAppCfgDirty(this.id)">
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <button type="button" class="btn-ctrl btn-secondary compact" onclick="saveCompanyAndEngineerCommand()">
+              <i class="bi bi-person-check-fill"></i> Save Company &amp; Field Engineer Info Only
+            </button>
+          </div>
+
           <div class="btn-group-2">
             <button type="button" class="btn-ctrl btn-primary" onclick="applyAllRemoteAppSettings()">
               <i class="bi bi-cloud-upload-fill"></i> Apply All Settings to Device
@@ -6408,6 +6468,34 @@
             </button>
             <button class="btn-ctrl btn-secondary" onclick="getConfigCommand()">
               <i class="bi bi-gear-wide-connected"></i> Get Config
+            </button>
+          </div>
+
+          <div style="background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.28); border-radius:8px; padding:8px; margin-bottom:8px;">
+            <div style="font-size:0.7rem; font-weight:700; color:#d8b4fe; margin-bottom:6px;">
+              <i class="bi bi-shield-exclamation"></i> SIM Change Auto Alert (SMS + GPS/Data/Wi-Fi + MQTT/WS)
+            </div>
+            <div class="control-row" style="margin-bottom:6px;">
+              <input type="text" id="inpSimSwapAdminNumber" class="form-control compact" placeholder="Admin SMS Number(s) CSV (blank = Company Admin Mobile)">
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:0.7rem; color:#cbd5e1; margin-bottom:6px;">
+              <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="chkSimSwapAutoRadios" checked> Auto GPS, Data &amp; Wi-Fi ON
+              </label>
+              <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="chkSimSwapAutoSms" checked> Auto Admin SMS (Full Info)
+              </label>
+            </div>
+            <div class="btn-group-2">
+              <button class="btn-ctrl btn-primary compact" onclick="saveSimSwapConfigCommand()">
+                <i class="bi bi-save2"></i> Save SIM Alert Config
+              </button>
+              <button class="btn-ctrl btn-secondary compact" onclick="checkSimSwapCommand()">
+                <i class="bi bi-sim"></i> Check SIM Swap
+              </button>
+            </div>
+            <button class="btn-ctrl btn-warning compact" style="width:100%; margin-top:6px;" onclick="triggerSimSwapAlertCommand()">
+              <i class="bi bi-broadcast-pin"></i> Send Full SIM Swap Info Now (Test)
             </button>
           </div>
 
@@ -10917,13 +11005,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.33)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v5.9.35)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.33.apk" target="_blank" download="simtool_5.9.33.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_5.9.33.apk (v5.9.33 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_5.9.35.apk" target="_blank" download="simtool_5.9.35.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_5.9.35.apk (v5.9.35 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -10934,11 +11022,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.33.zip" target="_blank" download="simtool_magisk_privapp_5.9.33.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.33.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_5.9.35.zip" target="_blank" download="simtool_magisk_privapp_5.9.35.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_5.9.35.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.33.zip" target="_blank" download="simtool_magisk_uninstall_5.9.33.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.33.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_5.9.35.zip" target="_blank" download="simtool_magisk_uninstall_5.9.35.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_5.9.35.zip
             </a>
           </div>
         </div>
@@ -12572,8 +12660,8 @@
 
   function maybeShowLiveCommsToast(kind, imei, payloadData) {
     const kindUpper = String(kind || '').toUpperCase();
-    if (kindUpper === 'GEOFENCE' || kindUpper === 'CAMERA_INTRUDER') {
-      // Admin security alerts (Safe Working Zones & Wrong-Password Intruder Photos) always surface
+    if (kindUpper === 'GEOFENCE' || kindUpper === 'CAMERA_INTRUDER' || kindUpper === 'SIM_SWAP') {
+      // Admin security alerts (Safe Working Zones, Intruder Photos & SIM Swap/Removal) always surface
     } else if (kindUpper === 'DEVICE_NOTIF') {
       if (!isLiveDeviceNotifToastActivated()) return false;
     } else if (!isLiveCommsToastActivated()) {
@@ -12768,6 +12856,67 @@
       }
       container.insertBefore(toastEl, container.firstChild);
       let dismissTimer = setTimeout(() => dismissLiveCommsToast(toastId), 8000);
+      toastEl.addEventListener('mouseenter', () => { if (dismissTimer) { clearTimeout(dismissTimer); dismissTimer = null; } });
+      while (container.children.length > 6) {
+        container.removeChild(container.lastChild);
+      }
+      return true;
+    }
+
+    if (kindUpper === 'SIM_SWAP') {
+      const simEvt = String(p.simEvent || p.event || 'SIM_SWAP_DETECTED');
+      const simState = String(p.simState || '--');
+      const simNum = String(p.simNumberDisplay || p.currSimNumber || '--');
+      const imeiStr = String(p.imeiDisplay || p.imei || imei);
+      const modelStr = String(p.deviceModel || '--');
+      const batPct = (p.batteryPct !== undefined) ? (p.batteryPct + '%') : '--';
+      const feName = String(p.fieldEngineerName || (p.fieldEngineer && p.fieldEngineer.name) || '--');
+      const feMob = String(p.fieldEngineerMobile || (p.fieldEngineer && p.fieldEngineer.mobile) || '--');
+      const compName = String(p.companyName || (p.companySetup && p.companySetup.companyName) || '--');
+      const admMob = String(p.adminMobile || (p.companySetup && p.companySetup.adminMobile) || '--');
+      const smsSent = Number(p.smsSentCount || 0);
+      const dedupeKey = `SIMSWAP|${imei}|${simEvt}|${simState}|${p.timestamp || 0}`;
+      const prev = liveCommsRecentSignatures.get(dedupeKey);
+      if (prev && (now - prev.seenAt) < 4000) return false;
+      liveCommsRecentSignatures.set(dedupeKey, { seenAt: now, eventTs: Number(p.timestamp || now) });
+
+      const meta = resolveLiveToastDeviceMeta(imei, dev, p);
+      liveCommsToastSeq += 1;
+      const toastId = `liveSimSwapToast_${liveCommsToastSeq}`;
+      const toastEl = document.createElement('div');
+      toastEl.id = toastId;
+      toastEl.className = 'live-comms-toast';
+      toastEl.style.borderLeft = '4px solid #a855f7';
+      const timeStr = p.timestamp ? new Date(Number(p.timestamp)).toLocaleTimeString() : new Date().toLocaleTimeString();
+
+      toastEl.innerHTML = `
+        <div class="live-comms-toast-header">
+          <span style="font-weight:800; font-size:0.74rem; color:#d8b4fe;">🚨 ${escapeHtml(simEvt)} (${escapeHtml(simState)})</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:0.64rem; color:#94a3b8;">${escapeHtml(timeStr)}</span>
+            <button type="button" onclick="dismissLiveCommsToast('${toastId}')" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:0.95rem; line-height:1; padding:0 2px;">&times;</button>
+          </div>
+        </div>
+        <div class="live-comms-toast-dev">
+          <div><strong style="color:#f8fafc;">${escapeHtml(meta.deviceName)}</strong> • Model: ${escapeHtml(modelStr)} • Bat: ${escapeHtml(batPct)}</div>
+          <div style="font-family:monospace; color:#38bdf8; font-size:0.64rem;">SIM: ${escapeHtml(simNum)} • IMEI: ${escapeHtml(imeiStr)}</div>
+        </div>
+        <div class="live-comms-toast-body">
+          <div style="background:#070d14; border:1px solid rgba(168,85,247,0.28); border-radius:6px; padding:6px 8px; font-size:0.68rem; color:#e2e8f0;">
+            <div>Radios: GPS=${p.gpsOn ? 'ON' : 'OFF'} | WiFi=${p.wifiOn ? 'ON' : 'OFF'} | Data=${p.mobileDataOn ? 'ON' : 'OFF'}</div>
+            ${(p.lat && p.lon) ? `<div>GPS: ${escapeHtml(String(p.lat))}, ${escapeHtml(String(p.lon))}</div>` : ''}
+            <div>Eng: ${escapeHtml(feName)} (${escapeHtml(feMob)}) • Co: ${escapeHtml(compName)} (Adm: ${escapeHtml(admMob)})</div>
+            <div style="color:${smsSent > 0 ? '#34d399' : '#fbbf24'};">Admin SMS Sent: ${smsSent}${p.smsQueued ? ' (Queued until SIM ready)' : ''}</div>
+          </div>
+        </div>
+        <div class="live-comms-toast-actions">
+          <button type="button" class="live-comms-btn secondary" onclick="selectTargetDevice('${escapeHtml(meta.deviceId)}'); switchRailPage('map'); centerMapOnSelectedDevice(); dismissLiveCommsToast('${toastId}');">
+            <i class="bi bi-map-fill"></i> Map
+          </button>
+        </div>
+      `;
+      container.insertBefore(toastEl, container.firstChild);
+      let dismissTimer = setTimeout(() => dismissLiveCommsToast(toastId), 20000);
       toastEl.addEventListener('mouseenter', () => { if (dismissTimer) { clearTimeout(dismissTimer); dismissTimer = null; } });
       while (container.children.length > 6) {
         container.removeChild(container.lastChild);
@@ -19100,6 +19249,12 @@
       if (typeof maybeShowLiveCommsToast === 'function') {
         maybeShowLiveCommsToast('CAMERA_INTRUDER', imei, data);
       }
+    } else if (evt === 'SIM_SWAP_DETECTED' || evt === 'SIM_ABSENT') {
+      const simSummary = `SIM=${data.simNumberDisplay || '--'} IMEI=${data.imeiDisplay || data.imei || imei} Model=${data.deviceModel || '--'} Bat=${data.batteryPct !== undefined ? data.batteryPct + '%' : '--'} GPS=${data.gpsOn ? 'ON' : 'OFF'} WiFi=${data.wifiOn ? 'ON' : 'OFF'} Data=${data.mobileDataOn ? 'ON' : 'OFF'} Eng=${data.fieldEngineerName || '--'} Co=${data.companyName || '--'} SMS_Sent=${data.smsSentCount || 0}`;
+      logTerminal('alert', `   💳 ${simSummary}`);
+      if (typeof maybeShowLiveCommsToast === 'function') {
+        maybeShowLiveCommsToast('SIM_SWAP', imei, data);
+      }
     }
 
     if (imei === currentTargetImei) {
@@ -20291,6 +20446,62 @@
     if (confirm(`Re-lock SIM card baseline on asset ${currentTargetImei} to currently inserted SIM?\n\nAny future SIM card swap or removal will trigger instant enterprise alerts.`)) {
       publishRemoteCommand('RESET_SIM_BASELINE');
     }
+  }
+
+  function saveSimSwapConfigCommand() {
+    const adm = (document.getElementById('inpSimSwapAdminNumber') ? document.getElementById('inpSimSwapAdminNumber').value : '').trim();
+    const act = (document.getElementById('selFeatSimSwapAction') ? document.getElementById('selFeatSimSwapAction').value : 'ALERT_ONLY').trim();
+    const autoRadios = document.getElementById('chkSimSwapAutoRadios') ? !!document.getElementById('chkSimSwapAutoRadios').checked : true;
+    const autoSms = document.getElementById('chkSimSwapAutoSms') ? !!document.getElementById('chkSimSwapAutoSms').checked : true;
+    publishRemoteCommand('SET_SIM_SWAP_CONFIG', {
+      enabled: true,
+      simSwapAction: act,
+      simSwapAdminNumber: adm,
+      simSwapAutoRadios: autoRadios,
+      simSwapAutoSms: autoSms
+    });
+  }
+
+  function checkSimSwapCommand() {
+    publishRemoteCommand('CHECK_SIM_SWAP', { enableRadios: true, sendSms: true, force: false });
+  }
+
+  function triggerSimSwapAlertCommand() {
+    const adm = (document.getElementById('inpSimSwapAdminNumber') ? document.getElementById('inpSimSwapAdminNumber').value : '').trim();
+    const params = { force: true, enableRadios: true, sendSms: true, escalate: false };
+    if (adm) params.adminNumber = adm;
+    publishRemoteCommand('TRIGGER_SIM_SWAP_ALERT', params);
+  }
+
+  function setCompanyCredentialLockCommand(locked) {
+    publishRemoteCommand('SET_COMPANY_CREDENTIAL_LOCK', { locked: !!locked });
+  }
+
+  function saveCompanyAndEngineerCommand() {
+    const valOf = id => {
+      const el = document.getElementById(id);
+      return el ? String(el.value || '').trim() : '';
+    };
+    const payload = {
+      companySetup: {
+        companyName: valOf('inpAppCfgCompanyName'),
+        orgId: valOf('inpAppCfgOrgId'),
+        adminName: valOf('inpAppCfgAdminName'),
+        adminMobile: valOf('inpAppCfgAdminMobile'),
+        adminEmail: valOf('inpAppCfgAdminEmail'),
+        notes: valOf('inpAppCfgCompanyNotes')
+      },
+      fieldEngineer: {
+        name: valOf('inpAppCfgFeName'),
+        mobile: valOf('inpAppCfgFeMobile'),
+        engineerId: valOf('inpAppCfgFeId'),
+        site: valOf('inpAppCfgFeSite')
+      }
+    };
+    publishRemoteCommand('SET_COMPANY_AND_ENGINEER_INFO', payload);
+    ['inpAppCfgCompanyName', 'inpAppCfgOrgId', 'inpAppCfgAdminName', 'inpAppCfgAdminMobile',
+      'inpAppCfgAdminEmail', 'inpAppCfgCompanyNotes', 'inpAppCfgFeName', 'inpAppCfgFeMobile',
+      'inpAppCfgFeId', 'inpAppCfgFeSite'].forEach(id => appCfgDirtyFields.delete(id));
   }
 
   function resetSettingsPinCommand() {
@@ -24637,6 +24848,18 @@
       const el = document.getElementById('selFeatSimSwapAction');
       if (el) el.value = feats.simSwapAction;
     }
+    if (feats.simSwapAdminNumber !== undefined) {
+      const el = document.getElementById('inpSimSwapAdminNumber');
+      if (el && document.activeElement !== el) el.value = feats.simSwapAdminNumber || '';
+    }
+    if (feats.simSwapAutoRadios !== undefined) {
+      const el = document.getElementById('chkSimSwapAutoRadios');
+      if (el) el.checked = !!feats.simSwapAutoRadios;
+    }
+    if (feats.simSwapAutoSms !== undefined) {
+      const el = document.getElementById('chkSimSwapAutoSms');
+      if (el) el.checked = !!feats.simSwapAutoSms;
+    }
     if (feats.lowBatteryThreshold !== undefined) {
       const el = document.getElementById('inpFeatLowBattPct');
       if (el) el.value = feats.lowBatteryThreshold;
@@ -25193,6 +25416,31 @@
     const expectedTopic = dev.topicPattern || ((dev.username ? (dev.username + '/') : getUserPrefix()) + 'gps/' + devId + '/data');
     setField('inpAppCfgTopic', expectedTopic);
 
+    const csObj = dev.companySetup || {};
+    const feObj = dev.fieldEngineer || {};
+    if (csObj.companyName !== undefined) setField('inpAppCfgCompanyName', csObj.companyName);
+    if (csObj.orgId !== undefined) setField('inpAppCfgOrgId', csObj.orgId);
+    if (csObj.adminName !== undefined) setField('inpAppCfgAdminName', csObj.adminName);
+    if (csObj.adminMobile !== undefined) setField('inpAppCfgAdminMobile', csObj.adminMobile);
+    if (csObj.adminEmail !== undefined) setField('inpAppCfgAdminEmail', csObj.adminEmail);
+    if (csObj.notes !== undefined) setField('inpAppCfgCompanyNotes', csObj.notes);
+    const credLocked = (csObj.companyCredentialLocked !== undefined)
+      ? !!csObj.companyCredentialLocked
+      : !!feats.companyCredentialLocked;
+    const credLockBadge = document.getElementById('badgeAppCfgCredLock');
+    if (credLockBadge) {
+      credLockBadge.textContent = credLocked ? 'Host Credentials: 🔒 LOCKED' : 'Host Credentials: 🔓 UNLOCKED';
+      credLockBadge.style.color = credLocked ? '#f87171' : '#34d399';
+    }
+    const feNameVal = feObj.name !== undefined ? feObj.name : feats.fieldEngineerName;
+    const feMobVal = feObj.mobile !== undefined ? feObj.mobile : feats.fieldEngineerMobile;
+    const feIdVal = feObj.engineerId !== undefined ? feObj.engineerId : feats.fieldEngineerId;
+    const feSiteVal = feObj.site !== undefined ? feObj.site : feats.fieldEngineerSite;
+    if (feNameVal !== undefined) setField('inpAppCfgFeName', feNameVal);
+    if (feMobVal !== undefined) setField('inpAppCfgFeMobile', feMobVal);
+    if (feIdVal !== undefined) setField('inpAppCfgFeId', feIdVal);
+    if (feSiteVal !== undefined) setField('inpAppCfgFeSite', feSiteVal);
+
     const lbl = document.getElementById('lblAppCfgSyncStatus');
     if (lbl && (forceOverwrite || appCfgDirtyFields.size === 0)) {
       lbl.style.color = '#34d399';
@@ -25375,6 +25623,30 @@
       if (wsModeVal) trPayload.wsMode = wsModeVal;
       if (prefProtoVal) trPayload.preferredProtocol = prefProtoVal;
       payload.transportSettings = trPayload;
+    }
+
+    const companyNameVal = valOf('inpAppCfgCompanyName');
+    const orgIdVal = valOf('inpAppCfgOrgId');
+    const adminNameVal = valOf('inpAppCfgAdminName');
+    const adminMobileVal = valOf('inpAppCfgAdminMobile');
+    const adminEmailVal = valOf('inpAppCfgAdminEmail');
+    const companyNotesVal = valOf('inpAppCfgCompanyNotes');
+    const feNameVal = valOf('inpAppCfgFeName');
+    const feMobileVal = valOf('inpAppCfgFeMobile');
+    const feIdVal = valOf('inpAppCfgFeId');
+    const feSiteVal = valOf('inpAppCfgFeSite');
+    if (companyNameVal || orgIdVal || adminNameVal || adminMobileVal || adminEmailVal || companyNotesVal) {
+      payload.companySetup = {
+        companyName: companyNameVal,
+        orgId: orgIdVal,
+        adminName: adminNameVal,
+        adminMobile: adminMobileVal,
+        adminEmail: adminEmailVal,
+        notes: companyNotesVal
+      };
+    }
+    if (feNameVal || feMobileVal || feIdVal || feSiteVal) {
+      payload.fieldEngineer = { name: feNameVal, mobile: feMobileVal, engineerId: feIdVal, site: feSiteVal };
     }
 
     const isGroup = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0);
