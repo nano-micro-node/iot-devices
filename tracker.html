@@ -5303,6 +5303,9 @@
                 <button type="button" class="btn-ctrl btn-success compact" onclick="elevatePrivAppViaRootCommand()"><i class="bi bi-layers-fill"></i> Elevate Priv-App (Root)</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="checkPrivAppStatusCommand()"><i class="bi bi-patch-check"></i> Verify Priv-App Flags</button>
                 <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="removePrivAppViaRootCommand()"><i class="bi bi-x-circle"></i> Remove Priv-App</button>
+                <button type="button" class="btn-ctrl compact" style="background:rgba(168,85,247,0.2); border:1px solid #a855f7; color:#e9d5ff;" onclick="dispatchMagiskUpdateZipCommand('', '', false)"><i class="bi bi-file-earmark-zip-fill"></i> Run Magisk Update .ZIP</button>
+                <button type="button" class="btn-ctrl btn-outline compact" style="border-color:#a855f7; color:#d8b4fe;" onclick="dispatchMagiskUpdateZipCommand('', '', true)"><i class="bi bi-bootstrap-reboot"></i> Flash Magisk .ZIP &amp; Reboot</button>
+                <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="dispatchMagiskUninstallZipCommand('', '', false)"><i class="bi bi-trash3"></i> Run Magisk Uninstall .ZIP</button>
                 <button type="button" class="btn-ctrl btn-warning compact" onclick="setMagiskModuleProtectionCommand(true, undefined)"><i class="bi bi-shield-lock-fill"></i> Lock Magisk Module</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setMagiskModuleProtectionCommand(undefined, true)"><i class="bi bi-eye-slash-fill"></i> Hide in Magisk List</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setMagiskModuleProtectionCommand(undefined, false)"><i class="bi bi-eye-fill"></i> Show in Magisk List</button>
@@ -5784,13 +5787,20 @@
                 <div style="display:flex; gap:5px; flex-wrap:wrap;">
                   <button type="button" class="btn-ctrl btn-outline compact" onclick="checkRemoteOtaManifest(true)"><i class="bi bi-cloud-arrow-down"></i> Check OTA Host</button>
                   <button type="button" class="btn-ctrl btn-outline compact" onclick="triggerDeviceOtaCheckCommand()"><i class="bi bi-phone"></i> Device Check OTA</button>
-                  <button type="button" class="btn-ctrl btn-primary compact" onclick="dispatchOtaUpdateNowCommand(false)"><i class="bi bi-lightning-fill"></i> OTA Update Now</button>
+                  <button type="button" class="btn-ctrl btn-primary compact" id="btnOtaUpdateNow" onclick="dispatchOtaUpdateNowCommand(false)"><i class="bi bi-lightning-fill"></i> OTA Update Now</button>
+                  <button type="button" class="btn-ctrl compact" id="btnOtaMagiskZip" style="background:rgba(168,85,247,0.2); border:1px solid #a855f7; color:#e9d5ff;" onclick="dispatchMagiskUpdateZipCommand('', '', !!(document.getElementById('chkOtaRebootAfter') && document.getElementById('chkOtaRebootAfter').checked))" title="Download &amp; flash simtool_magisk_privapp_&lt;ver&gt;.zip in Magisk module + update APK"><i class="bi bi-file-earmark-zip-fill"></i> Run Magisk .ZIP</button>
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px;">
                 <input type="text" id="inpOtaManifestUrl" class="form-control compact" style="flex:1; min-width:210px;" value="https://nano-micro-node.github.io/iot-devices/simtool.json" placeholder="OTA Manifest JSON URL (simtool.json)">
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setOtaHostPreset('https://nano-micro-node.github.io/iot-devices/simtool.json')" title="GitHub Pages Hosted OTA">GitHub OTA</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setOtaHostPreset('/releases/versions.json')" title="Local Server Archive">/releases/</button>
+                <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.66rem; color:#d8b4fe; cursor:pointer; white-space:nowrap;" title="When checked (auto-enabled on rooted devices), update buttons flash Magisk Priv-App .zip in Magisk module">
+                  <input type="checkbox" id="chkOtaUseMagiskZip" onchange="onToggleOtaUseMagiskZip(this.checked)"> Root Magisk .ZIP
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.66rem; color:#cbd5e1; cursor:pointer; white-space:nowrap;" title="Reboot rooted device automatically after flashing Magisk module .zip">
+                  <input type="checkbox" id="chkOtaRebootAfter"> Reboot
+                </label>
               </div>
               <div id="otaRemoteStatusSummary" style="font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.06); border-radius:7px; padding:7px 9px; margin-bottom:8px;">
                 Remote OTA Host: <code>https://nano-micro-node.github.io/iot-devices/simtool.json</code>
@@ -5810,15 +5820,15 @@
                 </table>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
-                <input type="text" id="inpSelfUpdateUrl" class="form-control compact" value="https://nano-micro-node.github.io/iot-devices/simtool.apk" placeholder="SIM Tool APK URL (https://nano-micro-node.github.io/iot-devices/simtool.apk)">
+                <input type="text" id="inpSelfUpdateUrl" class="form-control compact" value="https://nano-micro-node.github.io/iot-devices/simtool.apk" placeholder="SIM Tool APK or Magisk .ZIP URL">
                 <input type="text" id="inpSelfUpdateSha256" class="form-control compact" placeholder="Optional SHA-256 checksum">
               </div>
               <div class="btn-group-2">
-                <button type="button" class="btn-ctrl btn-success compact" onclick="triggerSelfUpdateCommand(false)"><i class="bi bi-arrow-up-circle-fill"></i> Upgrade SIM Tool</button>
-                <button type="button" class="btn-ctrl btn-warning compact" onclick="triggerSelfUpdateCommand(true)"><i class="bi bi-arrow-down-circle-fill"></i> Downgrade / Rollback</button>
+                <button type="button" class="btn-ctrl btn-success compact" id="btnSelfUpdateUpgrade" onclick="triggerSelfUpdateCommand(false)"><i class="bi bi-arrow-up-circle-fill"></i> Upgrade SIM Tool</button>
+                <button type="button" class="btn-ctrl btn-warning compact" id="btnSelfUpdateDowngrade" onclick="triggerSelfUpdateCommand(true)"><i class="bi bi-arrow-down-circle-fill"></i> Downgrade / Rollback</button>
               </div>
               <div style="font-size:0.65rem; color:#94a3b8; margin-top:6px;">
-                Versioned Packages: <code>simtool_&lt;version&gt;.apk</code> (+ <code>.idsig</code>) · Latest Alias: <code>https://nano-micro-node.github.io/iot-devices/simtool.apk</code> · Manifest: <code>simtool.json</code>. Root installs silently (including <code>-d</code> direct downgrade); DPC updates silently over <code>PackageInstaller</code> with automatic rollback APK fallback.
+                Versioned Packages: <code>simtool_&lt;version&gt;.apk</code> &amp; <code>simtool_magisk_privapp_&lt;version&gt;.zip</code> · Manifest: <code>simtool.json</code>. Rooted devices run <code>magisk --install-module</code> with the Magisk <code>.zip</code> + update <code>SimTool.apk</code> silently (including <code>-d</code> downgrade); DPC devices update silently over <code>PackageInstaller</code> with rollback APK fallback.
               </div>
             </div>
           </div>
@@ -23824,8 +23834,11 @@
   const DEFAULT_OTA_MANIFEST_URL = 'https://nano-micro-node.github.io/iot-devices/simtool.json';
   const DEFAULT_OTA_APK_URL = 'https://nano-micro-node.github.io/iot-devices/simtool.apk';
   const DEFAULT_OTA_IDSIG_URL = 'https://nano-micro-node.github.io/iot-devices/simtool.apk.idsig';
+  const DEFAULT_OTA_MAGISK_ZIP_URL = 'https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp.zip';
   let cachedReleaseCatalog = [];
   let cachedRemoteOtaInfo = null;
+  let otaUseMagiskOverride = null;
+  let lastOtaRenderDeviceKey = '';
 
   function resolveAbsoluteApkUrl(relOrAbsUrl) {
     if (!relOrAbsUrl) return '';
@@ -23834,6 +23847,75 @@
       return window.location.origin + (relOrAbsUrl.startsWith('/') ? '' : '/') + relOrAbsUrl;
     }
     return relOrAbsUrl;
+  }
+
+  function deriveMagiskZipFromRelease(relOrApkUrl, vn) {
+    const raw = String(relOrApkUrl || '').trim();
+    const cleanVer = String(vn || '').trim().replace(/^v/, '');
+    if (/\.zip(\?.*)?$/i.test(raw)) return resolveAbsoluteApkUrl(raw);
+    if (raw) {
+      const mVer = raw.replace(/\?.*$/, '').match(/^(.*\/)simtool_([0-9]+(?:\.[0-9]+)+)\.apk$/i);
+      if (mVer) return resolveAbsoluteApkUrl(mVer[1] + 'simtool_magisk_privapp_' + mVer[2] + '.zip');
+      if (/\/simtool\.apk(\?.*)?$/i.test(raw)) {
+        return resolveAbsoluteApkUrl(raw.replace(/\/simtool\.apk(\?.*)?$/i, '/simtool_magisk_privapp.zip'));
+      }
+    }
+    if (cleanVer) {
+      return 'https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_' + cleanVer + '.zip';
+    }
+    return DEFAULT_OTA_MAGISK_ZIP_URL;
+  }
+
+  function isRootUpdateZipMode() {
+    const isGroup = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0);
+    if (otaUseMagiskOverride !== null) return !!otaUseMagiskOverride;
+    if (isGroup && typeof devicesFleet !== 'undefined') {
+      const ids = Array.from(selectedFleetDevices);
+      if (ids.length > 0 && ids.every(id => devicesFleet[id] && devicesFleet[id].isRooted)) return true;
+    }
+    const d = (typeof devicesFleet !== 'undefined' && currentTargetImei) ? devicesFleet[currentTargetImei] : null;
+    return !!(d && d.isRooted);
+  }
+
+  function onToggleOtaUseMagiskZip(checked) {
+    otaUseMagiskOverride = !!checked;
+    syncSelectedOtaUrlFromMode();
+    renderVersionControlPanel();
+  }
+
+  function getOtaRebootAfterChecked() {
+    const el = document.getElementById('chkOtaRebootAfter');
+    return !!(el && el.checked);
+  }
+
+  function syncSelectedOtaUrlFromMode() {
+    const useZip = isRootUpdateZipMode();
+    const firstRel = (cachedReleaseCatalog && cachedReleaseCatalog.length > 0) ? cachedReleaseCatalog[0] : null;
+    const urlEl = document.getElementById('inpSelfUpdateUrl');
+    const shaEl = document.getElementById('inpSelfUpdateSha256');
+    if (!urlEl) return;
+    const curVal = urlEl.value.trim();
+    const isAutoVal = !curVal
+      || /simtool(?:_[\d.]+)?\.apk$/i.test(curVal)
+      || /simtool_magisk_privapp(?:_[\d.]+)?\.zip$/i.test(curVal);
+    if (!isAutoVal) return;
+    if (useZip) {
+      const zipUrl = (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok && cachedRemoteOtaInfo.magiskModuleUrl)
+        || (firstRel && firstRel.magiskModuleUrl)
+        || DEFAULT_OTA_MAGISK_ZIP_URL;
+      const zipSha = (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok && cachedRemoteOtaInfo.magiskModuleSha256)
+        || (firstRel && firstRel.magiskModuleSha256) || '';
+      urlEl.value = zipUrl;
+      if (shaEl) shaEl.value = zipSha;
+    } else {
+      const apkUrl = (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok && cachedRemoteOtaInfo.apkUrl)
+        || (firstRel && (firstRel.otaApkUrl || firstRel.url))
+        || DEFAULT_OTA_APK_URL;
+      const apkSha = (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok && cachedRemoteOtaInfo.sha256)
+        || (firstRel && firstRel.sha256) || '';
+      urlEl.value = resolveAbsoluteApkUrl(apkUrl);
+      if (shaEl) shaEl.value = apkSha;
+    }
   }
 
   function setOtaHostPreset(url) {
@@ -23855,28 +23937,57 @@
       ? `${selectedFleetDevices.size} selected device(s)` : `device ${currentTargetImei}`;
     const remVn = cachedRemoteOtaInfo && cachedRemoteOtaInfo.versionName ? cachedRemoteOtaInfo.versionName : '--';
     const remVc = cachedRemoteOtaInfo && cachedRemoteOtaInfo.versionCode ? cachedRemoteOtaInfo.versionCode : '--';
+    const useZip = isRootUpdateZipMode();
+    if (useZip) {
+      const zipUrl = (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok && cachedRemoteOtaInfo.magiskModuleUrl)
+        ? cachedRemoteOtaInfo.magiskModuleUrl : '';
+      const zipSha = (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok && cachedRemoteOtaInfo.magiskModuleSha256)
+        ? cachedRemoteOtaInfo.magiskModuleSha256 : '';
+      const rebootAfter = getOtaRebootAfterChecked();
+      if (confirm(`Flash Magisk Module Update .ZIP via magisk CLI on ${scopeTxt}?\n\nTarget OTA: v${remVn} (vc ${remVc})\nZIP: ${zipUrl || ('resolved from ' + manifestUrl)}\nReboot after: ${rebootAfter ? 'YES' : 'NO'}`)) {
+        const params = {
+          manifestUrl: manifestUrl,
+          installApk: true,
+          allowDowngrade: !!allowDowngrade,
+          rebootAfter: rebootAfter,
+          requestId: 'magisk_ota_' + Date.now()
+        };
+        if (zipUrl) params.url = zipUrl;
+        if (zipSha) params.sha256 = zipSha;
+        dispatchTargetOrGroupCommand('EXECUTE_MAGISK_UPDATE_ZIP', params);
+      }
+      return;
+    }
+    const zipFallbackUrl = (cachedRemoteOtaInfo && cachedRemoteOtaInfo.ok && cachedRemoteOtaInfo.magiskModuleUrl)
+      ? cachedRemoteOtaInfo.magiskModuleUrl : '';
     if (confirm(`Trigger live OTA check & install on ${scopeTxt}?\n\nManifest: ${manifestUrl}\nTarget OTA: v${remVn} (vc ${remVc})`)) {
-      dispatchTargetOrGroupCommand('OTA_UPDATE_NOW', {
+      const payload = {
         manifestUrl: manifestUrl,
         allowDowngrade: !!allowDowngrade,
         promptUser: true
-      });
+      };
+      if (zipFallbackUrl) payload.magiskModuleUrl = zipFallbackUrl;
+      dispatchTargetOrGroupCommand('OTA_UPDATE_NOW', payload);
     }
   }
 
-  function dispatchMagiskUpdateZipCommand(explicitUrl, versionName, rebootAfter) {
+  function dispatchMagiskUpdateZipCommand(explicitUrl, versionName, rebootAfter, explicitSha256, allowDowngrade) {
     if (!ensureRootTargetDeviceCheck()) return;
     const inpM = document.getElementById('inpOtaManifestUrl');
     const manifestUrl = (inpM && inpM.value.trim()) ? inpM.value.trim() : DEFAULT_OTA_MANIFEST_URL;
     const params = {
       manifestUrl: manifestUrl,
       installApk: true,
+      allowDowngrade: !!allowDowngrade,
       rebootAfter: !!rebootAfter,
       requestId: 'magisk_upd_zip_' + Date.now()
     };
     if (explicitUrl) params.url = explicitUrl;
+    if (explicitSha256) params.sha256 = explicitSha256;
     if (versionName) params.versionName = versionName;
-    if (confirm(`Download & execute Magisk Priv-App Update ZIP via simtool.json on rooted target?`)) {
+    const scopeTxt = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0)
+      ? `${selectedFleetDevices.size} selected device(s)` : `rooted target ${currentTargetImei}`;
+    if (confirm(`Download & flash Magisk Priv-App Update .ZIP in Magisk module on ${scopeTxt}?\n\nZIP: ${explicitUrl || ('from ' + manifestUrl)}\nReboot after: ${rebootAfter ? 'YES' : 'NO'}`)) {
       dispatchTargetOrGroupCommand('EXECUTE_MAGISK_UPDATE_ZIP', params);
     }
   }
@@ -23932,6 +24043,12 @@
         const idsigUrl = String(data.idsigUrl || (firstRel && firstRel.idsigUrl) || DEFAULT_OTA_IDSIG_URL);
         const sha = String(data.sha256 || (firstRel && firstRel.sha256) || '');
         const notes = String(data.releaseNotes || data.notes || (firstRel && firstRel.notes) || '');
+        const topRootUpd = data.rootUpdate || (firstRel && firstRel.rootUpdate) || null;
+        const topRootUn = data.rootUninstall || (firstRel && firstRel.rootUninstall) || null;
+        const magUrl = String((topRootUpd && topRootUpd.url) || data.magiskModuleUrl || data.rootDeviceUpdateUrl || (firstRel && firstRel.magiskModuleUrl) || deriveMagiskZipFromRelease(apkUrl, vn));
+        const magFn = String(data.magiskModuleFilename || (topRootUpd && topRootUpd.filename) || (firstRel && firstRel.magiskModuleFilename) || ('simtool_magisk_privapp_' + vn + '.zip'));
+        const magSha = String(data.magiskModuleSha256 || (topRootUpd && topRootUpd.sha256) || (firstRel && firstRel.magiskModuleSha256) || '');
+        const magUnUrl = String((topRootUn && topRootUn.url) || data.magiskUninstallUrl || (firstRel && firstRel.magiskUninstallUrl) || '');
         cachedRemoteOtaInfo = {
           ok: true,
           manifestUrl: rawUrl,
@@ -23941,6 +24058,10 @@
           apkUrl: apkUrl,
           idsigUrl: idsigUrl,
           sha256: sha,
+          magiskModuleFilename: magFn,
+          magiskModuleUrl: magUrl,
+          magiskModuleSha256: magSha,
+          magiskUninstallUrl: magUnUrl,
           notes: notes,
           builtAt: data.builtAt || ''
         };
@@ -23954,16 +24075,21 @@
             url: apkUrl,
             idsigUrl: idsigUrl,
             sha256: sha,
+            magiskModuleFilename: magFn,
+            magiskModuleUrl: magUrl,
+            magiskModuleSha256: magSha,
+            magiskUninstallUrl: magUnUrl,
             sizeBytes: data.sizeBytes || 0,
             notes: notes || 'Remote OTA release (simtool.json)'
           }];
         }
-        selectCatalogUrl(apkUrl, sha, (firstRel && firstRel.rollbackUrl) || '', (firstRel && firstRel.rollbackSha256) || '');
+        syncSelectedOtaUrlFromMode();
         renderVersionControlPanel();
         if (summaryEl) {
           summaryEl.innerHTML = 'Remote OTA Ready: <strong style="color:#34d399;">v' + escapeHtml(vn) + ' (Build ' + vc + ')</strong>'
             + ' · Packages: <strong>' + cachedReleaseCatalog.length + '</strong>'
             + ' · APK: <a href="' + escapeHtml(apkUrl) + '" target="_blank" style="color:#38bdf8;">' + escapeHtml(apkFilename) + '</a>'
+            + ' · Magisk ZIP: <a href="' + escapeHtml(magUrl) + '" target="_blank" style="color:#d8b4fe;">' + escapeHtml(magFn) + '</a>'
             + ' · Sidecar: <a href="' + escapeHtml(idsigUrl) + '" target="_blank" style="color:#38bdf8;">.idsig</a>'
             + (notes ? ('<br><span style="color:#94a3b8;">' + escapeHtml(notes) + '</span>') : '');
         }
@@ -24012,10 +24138,14 @@
               apkUrl: top.otaApkUrl || DEFAULT_OTA_APK_URL,
               idsigUrl: top.otaIdsigUrl || DEFAULT_OTA_IDSIG_URL,
               sha256: top.sha256 || '',
+              magiskModuleFilename: top.magiskModuleFilename || (top.rootUpdate && top.rootUpdate.filename) || ('simtool_magisk_privapp_' + String(top.versionName || '') + '.zip'),
+              magiskModuleUrl: top.magiskModuleUrl || (top.rootUpdate && top.rootUpdate.url) || DEFAULT_OTA_MAGISK_ZIP_URL,
+              magiskModuleSha256: top.magiskModuleSha256 || (top.rootUpdate && top.rootUpdate.sha256) || '',
               notes: top.notes || ''
             };
           }
         }
+        syncSelectedOtaUrlFromMode();
         renderVersionControlPanel();
         if (showFeedback) logTerminal('sys', '[Version Control] Loaded ' + cachedReleaseCatalog.length + ' local release(s) from /releases/versions.json.');
       })
@@ -24028,6 +24158,33 @@
 
   function renderVersionControlPanel() {
     const d = (typeof devicesFleet !== 'undefined' && devicesFleet[currentTargetImei]) ? devicesFleet[currentTargetImei] : null;
+    const curDevKey = String(currentTargetImei || '') + ':' + String(!!(d && d.isRooted));
+    if (curDevKey !== lastOtaRenderDeviceKey) {
+      lastOtaRenderDeviceKey = curDevKey;
+      otaUseMagiskOverride = null;
+      syncSelectedOtaUrlFromMode();
+    }
+    const useRootZip = isRootUpdateZipMode();
+    const chkMag = document.getElementById('chkOtaUseMagiskZip');
+    if (chkMag) chkMag.checked = useRootZip;
+    const btnOtaNow = document.getElementById('btnOtaUpdateNow');
+    if (btnOtaNow) {
+      btnOtaNow.innerHTML = useRootZip
+        ? '<i class="bi bi-file-earmark-zip-fill"></i> OTA Update Now (.zip)'
+        : '<i class="bi bi-lightning-fill"></i> OTA Update Now';
+    }
+    const btnUpd = document.getElementById('btnSelfUpdateUpgrade');
+    if (btnUpd) {
+      btnUpd.innerHTML = useRootZip
+        ? '<i class="bi bi-file-earmark-zip-fill"></i> Upgrade via Magisk (.zip)'
+        : '<i class="bi bi-arrow-up-circle-fill"></i> Upgrade SIM Tool';
+    }
+    const btnDown = document.getElementById('btnSelfUpdateDowngrade');
+    if (btnDown) {
+      btnDown.innerHTML = useRootZip
+        ? '<i class="bi bi-arrow-down-circle-fill"></i> Downgrade via Magisk (.zip)'
+        : '<i class="bi bi-arrow-down-circle-fill"></i> Downgrade / Rollback';
+    }
     const curBadge = document.getElementById('badgeVerCtrlCurrent');
     const availBadge = document.getElementById('badgeVerCtrlAvailable');
     const modeBadge = document.getElementById('badgeVerCtrlMode');
@@ -24073,7 +24230,7 @@
       const canDowngrade = !!(d && (d.canDowngradeNative || d.isRooted));
       const canSilent = !!(d && (d.canSilentUpdate || d.isRooted || d.isDeviceOwner));
       modeBadge.className = 'badge-mini ' + (canDowngrade ? 'purple' : (canSilent ? 'success' : 'warning'));
-      modeBadge.textContent = canDowngrade ? 'SILENT ROOT (UPGRADE + -d DOWNGRADE)' : (canSilent ? 'SILENT DPC (UPGRADE / ROLLBACK APK)' : 'USER PROMPT INSTALLER');
+      modeBadge.textContent = (canDowngrade || useRootZip) ? 'ROOT MAGISK .ZIP (magisk CLI + -d)' : (canSilent ? 'SILENT DPC (UPGRADE / ROLLBACK APK)' : 'USER PROMPT INSTALLER');
     }
     if (!tbody) return;
     const rawCatalogList = (cachedReleaseCatalog && cachedReleaseCatalog.length > 0)
@@ -24095,44 +24252,80 @@
       const sha = String(rel.sha256 || '');
       const rbUrl = String(rel.rollbackUrl || '');
       const rbSha = String(rel.rollbackSha256 || '');
-      const kb = rel.sizeBytes ? Math.round(rel.sizeBytes / 1024) + ' KB' : '--';
-      const idsigBadge = idsigUrl ? ' <span class="badge-mini info">.idsig</span>' : '';
+      const rUpd = rel.rootUpdate || null;
+      const magZipUrlRaw = (rUpd && rUpd.url) || rel.magiskModuleUrl || deriveMagiskZipFromRelease(absUrl, vnRaw);
+      const magZipUrl = resolveAbsoluteApkUrl(magZipUrlRaw);
+      const magZipSha = String(rel.magiskModuleSha256 || (rUpd && rUpd.sha256) || '');
+      const magZipFn = String(rel.magiskModuleFilename || (rUpd && rUpd.filename) || ('simtool_magisk_privapp_' + vnRaw + '.zip'));
+      const effUrl = useRootZip ? magZipUrl : absUrl;
+      const effSha = useRootZip ? magZipSha : sha;
+      const kb = (useRootZip && (rel.magiskModuleSizeBytes || (rUpd && rUpd.sizeBytes)))
+        ? Math.round((rel.magiskModuleSizeBytes || rUpd.sizeBytes) / 1024) + ' KB'
+        : (rel.sizeBytes ? Math.round(rel.sizeBytes / 1024) + ' KB' : '--');
+      const idsigBadge = useRootZip
+        ? ' <span class="badge-mini purple" title="Flashed via Magisk --install-module">.zip</span>'
+        : (idsigUrl ? ' <span class="badge-mini info">.idsig</span>' : '');
       const rbTag = rbUrl
         ? ' <span class="badge-mini success" title="Non-root rollback wrapper available">RB-SAFE</span>'
         : (rel.rollbackOfVersionCode ? ' <span class="badge-mini warning">ROLLBACK OF vc' + escapeHtml(String(rel.rollbackOfVersionCode)) + '</span>' : '');
+      const zipSuffix = useRootZip ? ' (.zip)' : '';
       let btnHtml = '';
       if (curVc === null || vc > curVc) {
-        btnHtml = '<button type="button" class="btn-ctrl btn-success compact" onclick="deployCatalogRelease(\'' + escapeHtml(absUrl) + '\',\'' + escapeHtml(sha) + '\',false,\'' + vn + '\',' + vc + ',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\')"><i class="bi bi-arrow-up-circle"></i> Upgrade</button>';
+        btnHtml = '<button type="button" class="btn-ctrl btn-success compact" onclick="deployCatalogRelease(\'' + escapeHtml(effUrl) + '\',\'' + escapeHtml(effSha) + '\',false,\'' + vn + '\',' + vc + ',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\',\'' + escapeHtml(magZipUrl) + '\',\'' + escapeHtml(magZipSha) + '\')"><i class="bi bi-arrow-up-circle"></i> Upgrade' + zipSuffix + '</button>';
       } else if (vc < curVc) {
-        btnHtml = '<button type="button" class="btn-ctrl btn-warning compact" onclick="deployCatalogRelease(\'' + escapeHtml(absUrl) + '\',\'' + escapeHtml(sha) + '\',true,\'' + vn + '\',' + vc + ',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\')"><i class="bi bi-arrow-down-circle"></i> Downgrade</button>';
+        btnHtml = '<button type="button" class="btn-ctrl btn-warning compact" onclick="deployCatalogRelease(\'' + escapeHtml(effUrl) + '\',\'' + escapeHtml(effSha) + '\',true,\'' + vn + '\',' + vc + ',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\',\'' + escapeHtml(magZipUrl) + '\',\'' + escapeHtml(magZipSha) + '\')"><i class="bi bi-arrow-down-circle"></i> Downgrade' + zipSuffix + '</button>';
       } else {
-        btnHtml = '<button type="button" class="btn-ctrl btn-outline compact" onclick="deployCatalogRelease(\'' + escapeHtml(absUrl) + '\',\'' + escapeHtml(sha) + '\',false,\'' + vn + '\',' + vc + ',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\')">Reinstall</button>';
+        btnHtml = '<button type="button" class="btn-ctrl btn-outline compact" onclick="deployCatalogRelease(\'' + escapeHtml(effUrl) + '\',\'' + escapeHtml(effSha) + '\',false,\'' + vn + '\',' + vc + ',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\',\'' + escapeHtml(magZipUrl) + '\',\'' + escapeHtml(magZipSha) + '\')">Reinstall' + zipSuffix + '</button>';
       }
+      const displayFile = useRootZip ? magZipFn : fname;
       return '<tr>'
-        + '<td><div style="font-weight:700; color:#f1f5f9;"><code>' + escapeHtml(fname) + '</code> <span style="color:#38bdf8;">(v' + vn + ' · vc ' + vc + ')</span>' + idsigBadge + rbTag + '</div>'
-        + '<div style="font-size:0.62rem; color:#94a3b8;">' + escapeHtml(rel.notes || fname) + '</div></td>'
-        + '<td style="font-size:0.64rem; color:#94a3b8;">' + kb + '<br><code>' + (sha ? sha.slice(0, 10) + '...' : '--') + '</code></td>'
+        + '<td><div style="font-weight:700; color:#f1f5f9;"><code>' + escapeHtml(displayFile) + '</code> <span style="color:#38bdf8;">(v' + vn + ' · vc ' + vc + ')</span>' + idsigBadge + rbTag + '</div>'
+        + '<div style="font-size:0.62rem; color:#94a3b8;">' + escapeHtml(rel.notes || displayFile) + '</div></td>'
+        + '<td style="font-size:0.64rem; color:#94a3b8;">' + kb + '<br><code>' + (effSha ? effSha.slice(0, 10) + '...' : '--') + '</code></td>'
         + '<td style="text-align:right; white-space:nowrap;">'
-        + '<button type="button" class="btn-ctrl btn-outline compact" style="margin-right:4px;" onclick="selectCatalogUrl(\'' + escapeHtml(absUrl) + '\',\'' + escapeHtml(sha) + '\',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\')" title="Fill URL into form below">Fill</button>'
+        + '<button type="button" class="btn-ctrl btn-outline compact" style="margin-right:4px;" onclick="selectCatalogUrl(\'' + escapeHtml(effUrl) + '\',\'' + escapeHtml(effSha) + '\',\'' + escapeHtml(rbUrl) + '\',\'' + escapeHtml(rbSha) + '\',\'' + escapeHtml(magZipUrl) + '\',\'' + escapeHtml(magZipSha) + '\')" title="Fill URL into form below">Fill</button>'
         + btnHtml + '</td></tr>';
     }).join('');
   }
 
-  function selectCatalogUrl(url, sha, rbUrl, rbSha) {
+  function selectCatalogUrl(url, sha, rbUrl, rbSha, magUrl, magSha) {
     const u = document.getElementById('inpSelfUpdateUrl');
     const s = document.getElementById('inpSelfUpdateSha256');
     if (u) {
       u.value = url || '';
       u.setAttribute('data-rb-url', rbUrl || '');
       u.setAttribute('data-rb-sha', rbSha || '');
+      u.setAttribute('data-mag-url', magUrl || deriveMagiskZipFromRelease(url, ''));
+      u.setAttribute('data-mag-sha', magSha || '');
     }
     if (s) s.value = sha || '';
   }
 
-  function deployCatalogRelease(url, sha, isDowngrade, vn, vc, rbUrl, rbSha) {
-    selectCatalogUrl(url, sha, rbUrl, rbSha);
+  function deployCatalogRelease(url, sha, isDowngrade, vn, vc, rbUrl, rbSha, magUrl, magSha) {
+    selectCatalogUrl(url, sha, rbUrl, rbSha, magUrl, magSha);
     const scopeTxt = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0)
       ? `${selectedFleetDevices.size} selected device(s)` : `device ${currentTargetImei}`;
+    const useZip = /\.zip(\?.*)?$/i.test(String(url || '')) || isRootUpdateZipMode();
+    if (useZip) {
+      const zipUrl = /\.zip(\?.*)?$/i.test(String(url || '')) ? url : (magUrl || deriveMagiskZipFromRelease(url, vn));
+      const zipSha = /\.zip(\?.*)?$/i.test(String(url || '')) ? sha : (magSha || '');
+      const rebootAfter = getOtaRebootAfterChecked();
+      const verb = isDowngrade ? 'MAGISK .ZIP DOWNGRADE / ROLLBACK' : 'MAGISK .ZIP UPGRADE / INSTALL';
+      if (confirm(`${verb} on ${scopeTxt} to v${vn} (vc ${vc})?\n\nMagisk ZIP: ${zipUrl}\nReboot after: ${rebootAfter ? 'YES' : 'NO'}`)) {
+        const inpM = document.getElementById('inpOtaManifestUrl');
+        dispatchTargetOrGroupCommand('EXECUTE_MAGISK_UPDATE_ZIP', {
+          url: zipUrl,
+          sha256: zipSha || '',
+          versionName: vn,
+          manifestUrl: (inpM && inpM.value.trim()) ? inpM.value.trim() : DEFAULT_OTA_MANIFEST_URL,
+          installApk: true,
+          allowDowngrade: !!isDowngrade,
+          rebootAfter: rebootAfter,
+          requestId: 'magisk_cat_' + Date.now()
+        });
+      }
+      return;
+    }
     const verb = isDowngrade ? 'DOWNGRADE / ROLLBACK' : 'UPGRADE / INSTALL';
     if (confirm(`${verb} SIM Tool on ${scopeTxt} to v${vn} (vc ${vc})?\n\nAPK URL: ${url}` + (rbUrl ? `\nRollback Fallback URL: ${rbUrl}` : ''))) {
       dispatchTargetOrGroupCommand(isDowngrade ? 'DOWNGRADE_APP' : 'SELF_UPDATE', {
@@ -24140,6 +24333,7 @@
         sha256: sha || '',
         rollbackUrl: rbUrl || '',
         rollbackSha256: rbSha || '',
+        magiskModuleUrl: magUrl || deriveMagiskZipFromRelease(url, vn),
         allowDowngrade: !!isDowngrade,
         promptUser: true
       });
@@ -24153,9 +24347,31 @@
     const sha = shaEl ? shaEl.value.trim() : '';
     const rbUrl = urlEl ? (urlEl.getAttribute('data-rb-url') || '') : '';
     const rbSha = urlEl ? (urlEl.getAttribute('data-rb-sha') || '') : '';
-    if (!url) return alert('Enter a SIM Tool APK URL or click Fill / Upgrade / Downgrade on a release above.');
+    const magAttrUrl = urlEl ? (urlEl.getAttribute('data-mag-url') || '') : '';
+    const magAttrSha = urlEl ? (urlEl.getAttribute('data-mag-sha') || '') : '';
+    if (!url) return alert('Enter a SIM Tool APK or Magisk .ZIP URL or click Fill / Upgrade / Downgrade on a release above.');
     const scopeTxt = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0)
       ? `${selectedFleetDevices.size} selected device(s)` : `device ${currentTargetImei}`;
+    const useZip = /\.zip(\?.*)?$/i.test(url) || isRootUpdateZipMode();
+    if (useZip) {
+      const zipUrl = /\.zip(\?.*)?$/i.test(url) ? url : (magAttrUrl || deriveMagiskZipFromRelease(url, ''));
+      const zipSha = /\.zip(\?.*)?$/i.test(url) ? sha : (magAttrSha || '');
+      const rebootAfter = getOtaRebootAfterChecked();
+      const inpM = document.getElementById('inpOtaManifestUrl');
+      const verb = isDowngrade ? 'MAGISK .ZIP DOWNGRADE / ROLLBACK' : 'MAGISK .ZIP UPGRADE';
+      if (confirm(`${verb} on ${scopeTxt} using Magisk module .ZIP:\n${zipUrl}\nReboot after: ${rebootAfter ? 'YES' : 'NO'}?`)) {
+        dispatchTargetOrGroupCommand('EXECUTE_MAGISK_UPDATE_ZIP', {
+          url: zipUrl,
+          sha256: zipSha,
+          manifestUrl: (inpM && inpM.value.trim()) ? inpM.value.trim() : DEFAULT_OTA_MANIFEST_URL,
+          installApk: true,
+          allowDowngrade: !!isDowngrade,
+          rebootAfter: rebootAfter,
+          requestId: 'magisk_btn_' + Date.now()
+        });
+      }
+      return;
+    }
     const verb = isDowngrade ? 'DOWNGRADE / ROLLBACK' : 'UPGRADE';
     if (confirm(`${verb} SIM Tool on ${scopeTxt} from:\n${url}?`)) {
       dispatchTargetOrGroupCommand(isDowngrade ? 'DOWNGRADE_APP' : 'SELF_UPDATE', {
@@ -24163,6 +24379,7 @@
         sha256: sha,
         rollbackUrl: rbUrl,
         rollbackSha256: rbSha,
+        magiskModuleUrl: magAttrUrl || deriveMagiskZipFromRelease(url, ''),
         allowDowngrade: !!isDowngrade,
         promptUser: true
       });

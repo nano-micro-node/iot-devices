@@ -15,11 +15,11 @@
   "magiskModuleUrl": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.13.zip",
   "latestMagiskAliasUrl": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp.zip",
   "rootDeviceUpdateUrl": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.13.zip",
-  "magiskModuleSha256": "6fa2881a0b22d29a7564ae2714d85e123f24658227db550803bba595b4c0fc02",
-  "magiskModuleSizeBytes": 2131209,
+  "magiskModuleSha256": "fa918917333ebffc247a088701ceb70e5896eac4c4fcd719ec9fc4773124f8f7",
+  "magiskModuleSizeBytes": 2136641,
   "magiskUninstallFilename": "simtool_magisk_uninstall_6.0.13.zip",
   "magiskUninstallUrl": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.13.zip",
-  "magiskUninstallSha256": "545b9fbd79dbbbd40d117656640e946c853f95e9231ac171162d51336af0fd5c",
+  "magiskUninstallSha256": "806396471c0a58e6a5d6339aa65707f65e33c0c9b8720de186d0208063268656",
   "magiskUninstallSizeBytes": 6172,
   "magiskUninstallAliasUrl": "https://nano-micro-node.github.io/iot-devices/admin_simtool_remove.zip",
   "rootUpdate": {
@@ -28,8 +28,8 @@
     "filename": "simtool_magisk_privapp_6.0.13.zip",
     "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.13.zip",
     "aliasUrl": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp.zip",
-    "sha256": "6fa2881a0b22d29a7564ae2714d85e123f24658227db550803bba595b4c0fc02",
-    "sizeBytes": 2131209
+    "sha256": "fa918917333ebffc247a088701ceb70e5896eac4c4fcd719ec9fc4773124f8f7",
+    "sizeBytes": 2136641
   },
   "rootUninstall": {
     "versionCode": 169,
@@ -37,18 +37,18 @@
     "filename": "simtool_magisk_uninstall_6.0.13.zip",
     "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.13.zip",
     "aliasUrl": "https://nano-micro-node.github.io/iot-devices/admin_simtool_remove.zip",
-    "sha256": "545b9fbd79dbbbd40d117656640e946c853f95e9231ac171162d51336af0fd5c",
+    "sha256": "806396471c0a58e6a5d6339aa65707f65e33c0c9b8720de186d0208063268656",
     "sizeBytes": 6172
   },
   "debugFilename": "simtool_debug_6.0.13.apk",
-  "debugSha256": "955e35e1e958c98d760e33c72d545663df6afb94b96f4f282ee7057de6a07ade",
-  "debugSizeBytes": 2608369,
-  "sha256": "b22e3fcd5d1c311644f314f58672874f2f4d7641a8df5723e999806bad207c8c",
-  "idsigSha256": "6bd5551dc40698c351487c854f55e73d01ac199cf5a3ab2329e7160abb0b86ab",
-  "sizeBytes": 2178289,
+  "debugSha256": "c0f3b5ed102e868184b053fe16070a98dd4065caee7b95ab221ee6288233d6ca",
+  "debugSizeBytes": 2612465,
+  "sha256": "2a19fb1042d5ca2c115fc1b7c858271ac329441df1d30361e02601c79728c941",
+  "idsigSha256": "921e746fc8ec871a9d4f55d793157cc07a11bc1566ed47ded9015ec13ce97526",
+  "sizeBytes": 2182385,
   "idsigSizeBytes": 26044,
-  "builtAt": "2026-12-12T09:44:32Z",
-  "releaseNotes": "Fix 1ms MQTT reconnect storm on immediate broker kicks (5s stability gate + queue backoff) and fix Android 14/15 JobScheduler keep-alive registration (#7104/#7105)",
+  "builtAt": "2026-12-12T11:45:13Z",
+  "releaseNotes": "Built via build_apk.sh",
   "allowDowngrade": true,
   "releases": [
     {
@@ -59,22 +59,22 @@
       "idsigUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.0.13.apk.idsig",
       "magiskModuleFilename": "simtool_magisk_privapp_6.0.13.zip",
       "magiskModuleUrl": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.13.zip",
-      "magiskModuleSha256": "6fa2881a0b22d29a7564ae2714d85e123f24658227db550803bba595b4c0fc02",
-      "magiskModuleSizeBytes": 2131209,
+      "magiskModuleSha256": "fa918917333ebffc247a088701ceb70e5896eac4c4fcd719ec9fc4773124f8f7",
+      "magiskModuleSizeBytes": 2136641,
       "magiskUninstallFilename": "simtool_magisk_uninstall_6.0.13.zip",
       "magiskUninstallUrl": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.13.zip",
-      "magiskUninstallSha256": "545b9fbd79dbbbd40d117656640e946c853f95e9231ac171162d51336af0fd5c",
+      "magiskUninstallSha256": "806396471c0a58e6a5d6339aa65707f65e33c0c9b8720de186d0208063268656",
       "magiskUninstallSizeBytes": 6172,
       "rootUpdate": {
         "filename": "simtool_magisk_privapp_6.0.13.zip",
         "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.13.zip",
-        "sha256": "6fa2881a0b22d29a7564ae2714d85e123f24658227db550803bba595b4c0fc02",
-        "sizeBytes": 2131209
+        "sha256": "fa918917333ebffc247a088701ceb70e5896eac4c4fcd719ec9fc4773124f8f7",
+        "sizeBytes": 2136641
       },
       "rootUninstall": {
         "filename": "simtool_magisk_uninstall_6.0.13.zip",
         "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.13.zip",
-        "sha256": "545b9fbd79dbbbd40d117656640e946c853f95e9231ac171162d51336af0fd5c",
+        "sha256": "806396471c0a58e6a5d6339aa65707f65e33c0c9b8720de186d0208063268656",
         "sizeBytes": 6172
       },
       "rollbackFilename": "",
@@ -82,10 +82,10 @@
       "rollbackIdsigUrl": "",
       "rollbackSha256": "",
       "rollbackVersionCode": null,
-      "sha256": "b22e3fcd5d1c311644f314f58672874f2f4d7641a8df5723e999806bad207c8c",
-      "sizeBytes": 2178289,
-      "builtAt": "2026-12-12T09:44:32Z",
-      "notes": "Fix 1ms MQTT reconnect storm on immediate broker kicks (5s stability gate + queue backoff) and fix Android 14/15 JobScheduler keep-alive registration (#7104/#7105)"
+      "sha256": "2a19fb1042d5ca2c115fc1b7c858271ac329441df1d30361e02601c79728c941",
+      "sizeBytes": 2182385,
+      "builtAt": "2026-12-12T11:45:13Z",
+      "notes": "Built via build_apk.sh"
     },
     {
       "versionCode": 168,
