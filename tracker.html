@@ -2001,9 +2001,24 @@
       border-color: rgba(251, 146, 60, 0.72);
       animation: mapWaveBreachAnim 1.55s ease-out infinite 0.25s;
     }
+    .exact-marker-root.wave-gps-off .exact-pulse-ring {
+      background: rgba(250, 204, 21, 0.35);
+    }
+    .exact-marker-root.wave-gps-off .wave-ring-outer {
+      border-color: rgba(250, 204, 21, 0.72);
+    }
+    .exact-marker-root.wave-gps-off .wave-ring-sweep {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
     .exact-marker-root.wave-disabled .wave-ring-outer,
     .exact-marker-root.wave-disabled .wave-ring-sweep,
-    .exact-marker-root.wave-disabled .exact-pulse-ring {
+    .exact-marker-root.wave-disabled .exact-pulse-ring,
+    .exact-marker-root.wave-offline .wave-ring-outer,
+    .exact-marker-root.wave-offline .wave-ring-sweep,
+    .exact-marker-root.wave-offline .exact-pulse-ring,
+    .exact-marker-root.is-offline .wave-ring-outer,
+    .exact-marker-root.is-offline .wave-ring-sweep,
+    .exact-marker-root.is-offline .exact-pulse-ring {
       display: none !important;
     }
     @keyframes mapWaveSweepAnim {
@@ -11009,13 +11024,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.0.11)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.0.12)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.0.11.apk" target="_blank" download="simtool_6.0.11.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_6.0.11.apk (v6.0.11 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.0.12.apk" target="_blank" download="simtool_6.0.12.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_6.0.12.apk (v6.0.12 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -11026,11 +11041,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.11.zip" target="_blank" download="simtool_magisk_privapp_6.0.11.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.0.11.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.12.zip" target="_blank" download="simtool_magisk_privapp_6.0.12.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.0.12.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.11.zip" target="_blank" download="simtool_magisk_uninstall_6.0.11.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.0.11.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.12.zip" target="_blank" download="simtool_magisk_uninstall_6.0.12.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.0.12.zip
             </a>
           </div>
         </div>
@@ -11621,6 +11636,10 @@
               devicesFleet[dId] = Object.assign({ imei: dId, deviceId: dId, status: 'OFFLINE', battery: '--', carrier: 'Cellular' }, snap);
             } else if ((snap.lastSeenTime || 0) > (devicesFleet[dId].lastSeenTime || 0)) {
               devicesFleet[dId] = Object.assign({}, devicesFleet[dId], snap);
+            }
+            const snapAgeMs = Date.now() - (devicesFleet[dId].lastSeenTime || 0);
+            if (!(snapAgeMs < FLEET_OFFLINE_TIMEOUT_MS && devicesFleet[dId].status !== 'DISCONNECTED' && devicesFleet[dId].status !== 'OFFLINE')) {
+              devicesFleet[dId].status = 'OFFLINE';
             }
             if (row.tagName && !deviceTags[dId]) {
               deviceTags[dId] = row.tagName;
@@ -13371,6 +13390,8 @@
 
   function resolveDeviceWaveState(dev) {
     if (!dev || typeof dev !== 'object') return 'offline';
+    const isOnlineNow = (typeof isDeviceOnline === 'function') ? isDeviceOnline(dev) : false;
+    if (!isOnlineNow) return 'offline';
     const gf = (dev.geofence && typeof dev.geofence === 'object') ? dev.geofence : {};
     const gfStatus = String(dev.geofenceStatus || gf.status || gf.state || '').toUpperCase();
     const isBreach = !!(
@@ -13384,31 +13405,32 @@
       gfStatus === 'BREACH'
     );
     if (isBreach) return 'breach';
-    return (typeof isDeviceOnline === 'function' && isDeviceOnline(dev)) ? 'online' : 'offline';
+    if (dev.hasGpsFix === false || dev.gpsEnabled === false) return 'gps-off';
+    return 'online';
   }
 
   function applyWaveToMarkerIconOptions(dev, icon) {
     if (!icon || !icon.options || typeof icon.options.html !== 'string') return icon;
     const waveState = resolveDeviceWaveState(dev);
     let html = icon.options.html;
-    if (mapWaveEnabled) {
+    html = html.replace(/\s*wave-disabled/g, '')
+               .replace(/\s*wave-offline/g, '')
+               .replace(/\s*wave-breach/g, '')
+               .replace(/\s*wave-gps-off/g, '');
+    if (mapWaveEnabled && waveState !== 'offline') {
+      const extraCls = waveState === 'breach'
+        ? 'exact-marker-root wave-breach'
+        : (waveState === 'gps-off' ? 'exact-marker-root wave-gps-off' : 'exact-marker-root');
+      html = html.replace('exact-marker-root', extraCls);
       if (!html.includes('wave-ring-outer')) {
-        html = html.replace(
-          'exact-marker-root',
-          waveState === 'breach' ? 'exact-marker-root wave-breach' : 'exact-marker-root'
-        );
         html = html.replace(
           '<div class="exact-pulse-ring"></div>',
           '<div class="exact-pulse-ring"></div><div class="wave-ring-outer"></div><div class="wave-ring-sweep"></div>'
         );
-      } else if (waveState === 'breach' && !html.includes('wave-breach')) {
-        html = html.replace('exact-marker-root', 'exact-marker-root wave-breach');
       }
-      html = html.replace(/\s*wave-disabled/g, '');
     } else {
-      if (!html.includes('wave-disabled')) {
-        html = html.replace('exact-marker-root', 'exact-marker-root wave-disabled');
-      }
+      const offCls = !mapWaveEnabled ? 'exact-marker-root wave-disabled' : 'exact-marker-root wave-offline';
+      html = html.replace('exact-marker-root', offCls);
     }
     icon.options.html = html;
     return icon;
@@ -13615,17 +13637,27 @@
       const p = projectPt(pt.lat, pt.lon);
       const wState = resolveDeviceWaveState(pt.dev);
       const isSelected = pt.devId === currentTargetImei;
-      const baseColor = wState === 'breach' ? '#f87171' : (wState === 'online' ? '#10b981' : '#64748b');
+      const baseColor = wState === 'breach'
+        ? '#f87171'
+        : (wState === 'gps-off' ? '#facc15' : (wState === 'online' ? '#10b981' : '#ef4444'));
 
-      if (mapWaveEnabled) {
+      if (mapWaveEnabled && wState !== 'offline') {
         const t = wState === 'breach' ? breachT : pulseT;
         const waveR = 10 + t * (wState === 'breach' ? 42 : 28);
         ctx.beginPath();
         ctx.arc(p.x, p.y, waveR, 0, Math.PI * 2);
         ctx.strokeStyle = wState === 'breach'
           ? `rgba(248, 113, 113, ${(1 - t) * 0.92})`
-          : (wState === 'online' ? `rgba(16, 185, 129, ${(1 - t) * 0.78})` : `rgba(148, 163, 184, ${(1 - t) * 0.45})`);
+          : (wState === 'gps-off'
+            ? `rgba(250, 204, 21, ${(1 - t) * 0.80})`
+            : `rgba(16, 185, 129, ${(1 - t) * 0.78})`);
         ctx.lineWidth = wState === 'breach' ? 2.4 : 1.6;
+        ctx.stroke();
+      } else if (wState === 'offline') {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.52)';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
       }
 
@@ -14956,7 +14988,7 @@
       const isSelected = (id === currentTargetImei);
       const isChecked = selectedFleetDevices.has(id);
       const isRecentlyUpdated = (now - (d.lastLocationTime || 0)) < FLEET_RECENT_UPDATE_MS;
-      const dotColor = isOnline ? '#34d399' : '#ef4444';
+      const dotColor = !isOnline ? '#ef4444' : ((d.hasGpsFix === false || d.gpsEnabled === false) ? '#facc15' : '#34d399');
 
       const appMode = d.appMode || (d.features && d.features.appMode) || (d.isRooted ? 'ROOT_FULL' : 'COMMON');
       const appModePill = appMode === 'POWER_SAVING'
@@ -16321,8 +16353,8 @@
         });
       });
 
-      mqttWsClient.on('message', (topic, payload) => {
-        handleIncomingMqttMessage(topic, payload.toString());
+      mqttWsClient.on('message', (topic, payload, packet) => {
+        handleIncomingMqttMessage(topic, payload.toString(), Boolean(packet && packet.retain));
       });
 
       mqttWsClient.on('error', (err) => {
@@ -17133,11 +17165,11 @@
   // ==========================================
   // 6. INBOUND MULTI-PROTOCOL MESSAGE ROUTER (FLEET)
   // ==========================================
-  function handleIncomingMqttMessage(topic, messageStr) {
-    handleIncomingTransportPacket('MQTT', topic, messageStr, '');
+  function handleIncomingMqttMessage(topic, messageStr, isRetained = false) {
+    handleIncomingTransportPacket('MQTT', topic, messageStr, '', isRetained);
   }
 
-  function handleIncomingTransportPacket(sourceProtocol, topic, messageStr, msgId) {
+  function handleIncomingTransportPacket(sourceProtocol, topic, messageStr, msgId, isRetained = false) {
     const protoTag = SimToolTransportHub.normalizeProtocolId(sourceProtocol || 'MQTT');
     const authUser = getAuthenticatedUsername();
     if (!isUserAuthenticated() || !authUser || !isTopicOwnedByCurrentUser(topic)) {
@@ -17223,22 +17255,35 @@
       }
     }
 
+    const pktTsNum = Number(data.timestamp);
+    const hasPktTs = Number.isFinite(pktTsNum) && pktTsNum > 0;
+    const isStaleRetained = Boolean(isRetained && hasPktTs && (Date.now() - pktTsNum) >= FLEET_OFFLINE_TIMEOUT_MS);
+    const effectiveTs = isStaleRetained ? pktTsNum : Date.now();
+    const isStatusOfflinePkt = topic.endsWith('/status') && (data.status === 'DISCONNECTED' || data.status === 'OFFLINE');
+
     if (!devicesFleet[devId]) {
       devicesFleet[devId] = {
         imei: devId,
         deviceId: devId,
         username: authUser,
-        status: 'CONNECTED',
+        status: isStatusOfflinePkt ? (data.status || 'DISCONNECTED') : (isStaleRetained ? 'OFFLINE' : 'CONNECTED'),
         battery: '--',
         carrier: 'Cellular',
-        lastSeenTime: Date.now()
+        lastSeenTime: isStatusOfflinePkt ? (hasPktTs ? pktTsNum : 0) : effectiveTs
       };
       logTerminal('sys', `[USER ASSET] (${authUser}) Discovered device ID: ${devId} via ${protoTag}`);
       updateFleetSummary();
     }
     const dev = devicesFleet[devId];
     dev.username = authUser;
-    dev.lastSeenTime = Date.now();
+    if (!isStatusOfflinePkt) {
+      dev.lastSeenTime = isStaleRetained ? Math.max(dev.lastSeenTime || 0, effectiveTs) : Date.now();
+      if (!isStaleRetained) {
+        dev.lastLivePacketTs = Date.now();
+      }
+    }
+    data._isStaleRetained = isStaleRetained;
+    data._effectiveTs = effectiveTs;
     if (!dev.seenProtocols || typeof dev.seenProtocols !== 'object') dev.seenProtocols = {};
     dev.seenProtocols[protoTag] = Date.now();
 
@@ -17430,8 +17475,17 @@
     }
     const dev = devicesFleet[imei];
     ensureDeviceChannels(dev);
-    dev.lastSeenTime = Date.now();
-    dev.status = 'CONNECTED';
+    const pktTsU = Number(data.timestamp);
+    const effectiveTsU = Number.isFinite(Number(data._effectiveTs))
+      ? Number(data._effectiveTs)
+      : (Number.isFinite(pktTsU) && pktTsU > 0 && data._isStaleRetained ? pktTsU : Date.now());
+    if (data._isStaleRetained) {
+      dev.lastSeenTime = Math.max(dev.lastSeenTime || 0, effectiveTsU);
+      dev.status = (Date.now() - dev.lastSeenTime < FLEET_OFFLINE_TIMEOUT_MS) ? 'CONNECTED' : 'OFFLINE';
+    } else {
+      dev.lastSeenTime = Date.now();
+      dev.status = 'CONNECTED';
+    }
 
     // Battery
     if (data.battery !== undefined && data.battery >= 0) {
@@ -17700,7 +17754,21 @@
     const hasFix = (data.hasGpsFix !== false && (data.lat !== undefined || data.latitude !== undefined));
     if (data.gps_status) dev.gps_status = data.gps_status;
     if (data.gps && typeof data.gps === 'object') dev.gps = data.gps;
+    if (data.gpsEnabled !== undefined) dev.gpsEnabled = !!data.gpsEnabled;
+    else if (hasFix) dev.gpsEnabled = true;
     dev.hasGpsFix = hasFix;
+    if (Number.isFinite(Number(data.lastActiveLat)) && Number.isFinite(Number(data.lastActiveLon))) {
+      const laLat = Number(data.lastActiveLat);
+      const laLon = Number(data.lastActiveLon);
+      if (Math.abs(laLat) <= 90 && Math.abs(laLon) <= 180 && !(laLat === 0 && laLon === 0 && !data.allowZeroCoords)) {
+        dev.lastActiveLat = laLat;
+        dev.lastActiveLon = laLon;
+        if (!Number.isFinite(dev.lat) || !Number.isFinite(dev.lon)) {
+          dev.lat = laLat;
+          dev.lon = laLon;
+        }
+      }
+    }
     const gpsReason = data.gps_status || (data.gps && data.gps.statusReason) || '';
     const isOnDemandIv = Number((data.intervalSeconds !== undefined ? data.intervalSeconds : dev.intervalSeconds) || 0) === 0;
     const noFixTag = isOnDemandIv
@@ -17714,7 +17782,7 @@
             : ' | 🛰️ Acquiring GPS Fix')));
     logTerminal('sys', `[${isOnReq ? 'ON-REQ SNAPSHOT' : 'LIVE TELEMETRY'}] [${imei}] Trigger: ${trig} | Battery: ${dev.battery} | Net: ${dev.networkState || dev.carrier || 'Cellular'}${hasFix ? ` | 📍 Fix: ${data.lat}, ${data.lon}` : noFixTag}`);
 
-    if (data.lat !== undefined || data.latitude !== undefined) {
+    if (data.lat !== undefined || data.latitude !== undefined || hasFix === false) {
       handleLocationTelemetry(imei, data, topic);
     }
 
@@ -17761,9 +17829,26 @@
       };
     }
     const status = data.status || 'UNKNOWN';
-    devicesFleet[imei].status = status;
-    devicesFleet[imei].lastSeenTime = Date.now();
-    const isOnline = (status === 'CONNECTED');
+    if (status === 'DISCONNECTED' || status === 'OFFLINE') {
+      const pktTs = Number(data.timestamp);
+      const hasPktTs = Number.isFinite(pktTs) && pktTs > 0;
+      const liveTs = Number(devicesFleet[imei].lastLivePacketTs) || 0;
+      const isStaleOffline = Boolean(data._isStaleRetained || (hasPktTs && liveTs > 0 && (pktTs + 5000) < liveTs));
+      if (isStaleOffline && isDeviceOnline(devicesFleet[imei])) {
+        return;
+      }
+      devicesFleet[imei].status = status;
+    } else if (data._isStaleRetained) {
+      const effTs = Number(data._effectiveTs) || Number(data.timestamp) || 0;
+      if (effTs > (devicesFleet[imei].lastSeenTime || 0)) {
+        devicesFleet[imei].lastSeenTime = effTs;
+      }
+      devicesFleet[imei].status = isDeviceOnline(devicesFleet[imei]) ? status : 'OFFLINE';
+    } else {
+      devicesFleet[imei].status = status;
+      devicesFleet[imei].lastSeenTime = Date.now();
+    }
+    const isOnline = (status === 'CONNECTED' || status === 'ONLINE') && !data._isStaleRetained;
     logTerminal(
       isOnline ? 'sys' : 'alert',
       `[LWT STATUS] [Device: ${imei}] ${status} ${isOnline ? '🟢' : '🔴 (Last Will Disconnect)'}`
@@ -19454,8 +19539,17 @@
         lastLocationTime: 0
       };
     }
-    devicesFleet[imei].lastSeenTime = Date.now();
-    devicesFleet[imei].status = 'CONNECTED';
+    const pktTsL = Number(data.timestamp);
+    const effTsL = Number.isFinite(Number(data._effectiveTs))
+      ? Number(data._effectiveTs)
+      : (Number.isFinite(pktTsL) && pktTsL > 0 && data._isStaleRetained ? pktTsL : Date.now());
+    if (data._isStaleRetained) {
+      devicesFleet[imei].lastSeenTime = Math.max(devicesFleet[imei].lastSeenTime || 0, effTsL);
+      devicesFleet[imei].status = (Date.now() - devicesFleet[imei].lastSeenTime < FLEET_OFFLINE_TIMEOUT_MS) ? 'CONNECTED' : 'OFFLINE';
+    } else {
+      devicesFleet[imei].lastSeenTime = Date.now();
+      devicesFleet[imei].status = 'CONNECTED';
+    }
 
     if (data.batteryLevel !== undefined && data.batteryLevel >= 0) {
       devicesFleet[imei].battery = data.batteryLevel + '%';
@@ -19473,6 +19567,19 @@
     }
 
     if (data.hasGpsFix === false) {
+      if (Number.isFinite(Number(data.lastActiveLat)) && Number.isFinite(Number(data.lastActiveLon))) {
+        const laLat = Number(data.lastActiveLat);
+        const laLon = Number(data.lastActiveLon);
+        if (Math.abs(laLat) <= 90 && Math.abs(laLon) <= 180 && !(laLat === 0 && laLon === 0 && !data.allowZeroCoords)) {
+          devicesFleet[imei].lastActiveLat = laLat;
+          devicesFleet[imei].lastActiveLon = laLon;
+          if (!Number.isFinite(devicesFleet[imei].lat) || !Number.isFinite(devicesFleet[imei].lon)) {
+            devicesFleet[imei].lat = laLat;
+            devicesFleet[imei].lon = laLon;
+          }
+        }
+      }
+      updateFleetMarker(imei, false);
       updateFleetSummary();
       return;
     }
@@ -20890,7 +20997,7 @@
     targets.forEach(id => {
       const tagName = getDeviceTagName(id);
       const isOnline = devicesFleet[id] ? isDeviceOnline(devicesFleet[id]) : false;
-      const dotColor = isOnline ? '#34d399' : '#ef4444';
+      const dotColor = !isOnline ? '#ef4444' : ((d.hasGpsFix === false || d.gpsEnabled === false) ? '#facc15' : '#34d399');
       const label = tagName ? `🏷️ ${escapeHtml(tagName)} (${id})` : id;
       html += `
         <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:3px 8px; font-size:0.7rem; color:#e2e8f0;">
@@ -21358,12 +21465,13 @@
     const isMoving = isOnline && speedVal >= 1.5;
     const isRecentlyUpdated = isOnline && (isJustUpdated || (d.lastLocationTime && (Date.now() - d.lastLocationTime < FLEET_RECENT_UPDATE_MS)));
 
+    const isGpsOffOnline = isOnline && (d.hasGpsFix === false || d.gpsEnabled === false);
     const pinW = isOnline ? (isSelected ? 36 : 32) : (isSelected ? 30 : 26);
     const pinH = isOnline ? (isSelected ? 44 : 40) : (isSelected ? 36 : 32);
-    const pinColor = isSelected ? '#0ea5e9' : (isOnline ? '#10b981' : '#ef4444');
-    const pinDark = isSelected ? '#0369a1' : (isOnline ? '#047857' : '#991b1b');
+    const pinColor = isSelected ? '#0ea5e9' : (!isOnline ? '#ef4444' : (isGpsOffOnline ? '#eab308' : '#10b981'));
+    const pinDark = isSelected ? '#0369a1' : (!isOnline ? '#991b1b' : (isGpsOffOnline ? '#a16207' : '#047857'));
     const pinStroke = isSelected ? '#e0f2fe' : '#ffffff';
-    const gradId = `pinGrad_${String(devId).replace(/[^a-zA-Z0-9_-]/g, '_')}_${isOnline ? 'on' : 'off'}_${isSelected ? 'sel' : 'n'}`;
+    const gradId = `pinGrad_${String(devId).replace(/[^a-zA-Z0-9_-]/g, '_')}_${isOnline ? (isGpsOffOnline ? 'gpsoff' : 'on') : 'off'}_${isSelected ? 'sel' : 'n'}`;
 
     const rootClasses = [
       'exact-marker-root',
@@ -29467,6 +29575,7 @@
         else strokeColor = inside ? '#10b981' : '#38bdf8';
       }
 
+      const animateGfWave = Boolean(mapWaveEnabled && enabled && dev && isDeviceOnline(dev));
       try {
         const circle = L.circle([zLat, zLon], {
           radius: rad,
@@ -29475,12 +29584,12 @@
           fillOpacity: enabled ? (inside ? 0.16 : 0.08) : 0.03,
           weight: enabled ? 2.2 : 1.2,
           dashArray: inside ? null : '6, 5',
-          className: (mapWaveEnabled && enabled) ? 'gf-wave-ring' : ''
+          className: animateGfWave ? 'gf-wave-ring' : ''
         });
         if (circle && typeof circle.addTo === 'function') {
           circle.addTo(geofenceMapLayer);
         }
-        if (mapWaveEnabled && enabled) {
+        if (animateGfWave) {
           const outerWave = L.circle([zLat, zLon], {
             radius: Math.round(rad * 1.18),
             color: strokeColor,
