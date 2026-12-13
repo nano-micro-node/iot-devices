@@ -5307,12 +5307,15 @@
                 <button type="button" class="btn-ctrl btn-outline compact" style="border-color:#a855f7; color:#d8b4fe;" onclick="dispatchMagiskUpdateZipCommand('', '', true)"><i class="bi bi-bootstrap-reboot"></i> Flash Magisk .ZIP &amp; Reboot</button>
                 <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="dispatchMagiskUninstallZipCommand('', '', false)"><i class="bi bi-trash3"></i> Run Magisk Uninstall .ZIP</button>
                 <button type="button" class="btn-ctrl btn-warning compact" onclick="setMagiskModuleProtectionCommand(true, undefined)"><i class="bi bi-shield-lock-fill"></i> Lock Magisk Module</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="setMagiskModuleProtectionCommand(false, undefined)"><i class="bi bi-unlock-fill"></i> Unlock Magisk Module</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setMagiskModuleProtectionCommand(undefined, true)"><i class="bi bi-eye-slash-fill"></i> Hide in Magisk List</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setMagiskModuleProtectionCommand(undefined, false)"><i class="bi bi-eye-fill"></i> Show in Magisk List</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="setMagiskModuleProtectionCommand(false, false)"><i class="bi bi-shield-check"></i> Unlock &amp; Show Magisk</button>
                 <button type="button" class="btn-ctrl btn-success compact" onclick="approveAppRemovalCommand(false)"><i class="bi bi-check2-circle"></i> Approve Uninstall (15m)</button>
                 <button type="button" class="btn-ctrl btn-danger compact" onclick="forceUninstallSimtoolCommand()"><i class="bi bi-trash3-fill"></i> Force Uninstall SIM Tool</button>
                 <button type="button" class="btn-ctrl btn-warning compact" onclick="approveAppRemovalCommand(true)"><i class="bi bi-stop-circle"></i> Approve &amp; Stop Service</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="setRemovalApprovalLockCommand(true)"><i class="bi bi-lock-fill"></i> Lock Removal</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="setRemovalApprovalLockCommand(false)"><i class="bi bi-unlock-fill"></i> Unlock Removal</button>
                 <button type="button" class="btn-ctrl btn-secondary compact" onclick="fetchDeviceAccountsCommand()"><i class="bi bi-person-lines-fill"></i> Load Accounts</button>
                 <button type="button" class="btn-ctrl btn-warning compact" onclick="removeFilteredAccountsCommand('GOOGLE')"><i class="bi bi-google"></i> Remove Google Accounts</button>
                 <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="removeFilteredAccountsCommand('ALL')"><i class="bi bi-person-x-fill"></i> Remove All Accounts</button>
@@ -5458,7 +5461,8 @@
                 <button type="button" class="btn-ctrl btn-danger-outline compact" onclick="stopFakePowerOffCommand(true)"><i class="bi bi-shield-x"></i> Stop Decoy + Disable Guard</button>
                 <button type="button" class="btn-ctrl btn-danger compact" onclick="toggleLostModeCommand(true)"><i class="bi bi-exclamation-octagon-fill"></i> Engage Lost Mode</button>
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleLostModeCommand(false)"><i class="bi bi-check-circle"></i> Clear Lost Mode</button>
-                <button type="button" class="btn-ctrl btn-outline compact" data-cap="ROOT" onclick="enableAccessibilityGuardRootCommand()"><i class="bi bi-terminal-fill"></i> Auto-Enable Guard (Root)</button>
+                <button type="button" class="btn-ctrl btn-outline compact" data-cap="ROOT" onclick="enableAccessibilityGuardRootCommand(true)"><i class="bi bi-terminal-fill"></i> Auto-Enable Guard (Root)</button>
+                <button type="button" class="btn-ctrl btn-outline compact" data-cap="ROOT" onclick="enableAccessibilityGuardRootCommand(false)"><i class="bi bi-shield-slash"></i> Disable A11y Guard (Root)</button>
               </div>
               <div style="background:#050911; border:1px solid rgba(56,189,248,0.22); border-radius:8px; padding:8px 10px;">
                 <div style="font-size:0.69rem; font-weight:700; color:#7dd3fc; margin-bottom:6px;">
@@ -5737,6 +5741,7 @@
               <button class="btn-ctrl btn-outline compact" onclick="hideAppCommand(true)">Hide</button>
               <button class="btn-ctrl btn-outline compact" onclick="hideAppCommand(false)">Show</button>
               <button class="btn-ctrl btn-outline compact" data-cap="DPC" onclick="toggleUserControlPackage(true)">Lock Stop</button>
+              <button class="btn-ctrl btn-outline compact" data-cap="DPC" onclick="toggleUserControlPackage(false)">Allow Stop</button>
               <button class="btn-ctrl btn-danger-outline compact" data-cap="ROOT" onclick="rootPackageActionCommand('FORCE_STOP')">Kill</button>
               <button class="btn-ctrl btn-danger-outline compact" data-cap="ROOT" onclick="rootPackageActionCommand('CLEAR_DATA')">Clear</button>
             </div>
@@ -5966,6 +5971,7 @@
                 </div>
                 <div style="display:flex; gap:6px; margin-bottom:5px;">
                   <button type="button" class="btn-ctrl btn-danger compact" onclick="applyRootInterfaceFirewallInput()">Apply Rule</button>
+                  <button type="button" class="btn-ctrl btn-success compact" onclick="clearRootInterfaceFirewallInput()">Clear / Allow Pkg</button>
                   <button type="button" class="btn-ctrl btn-outline compact" onclick="publishRemoteCommand('ROOT_INTERFACE_FIREWALL', { actionType: 'GET' })">List Rules</button>
                 </div>
                 <div id="ifFirewallRulesChips" style="display:flex; flex-wrap:wrap; gap:4px; font-size:0.65rem; color:#94a3b8;">No per-interface rules active.</div>
@@ -11034,13 +11040,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.0.13)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.0.15)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.0.13.apk" target="_blank" download="simtool_6.0.13.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_6.0.13.apk (v6.0.13 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.0.15.apk" target="_blank" download="simtool_6.0.15.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_6.0.15.apk (v6.0.15 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -11051,11 +11057,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.13.zip" target="_blank" download="simtool_magisk_privapp_6.0.13.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.0.13.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.15.zip" target="_blank" download="simtool_magisk_privapp_6.0.15.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.0.15.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.13.zip" target="_blank" download="simtool_magisk_uninstall_6.0.13.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.0.13.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.15.zip" target="_blank" download="simtool_magisk_uninstall_6.0.15.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.0.15.zip
             </a>
           </div>
         </div>
@@ -23520,6 +23526,12 @@
     toggleRootInterfaceFirewall(pkg, -1, bw, bc);
   }
 
+  function clearRootInterfaceFirewallInput() {
+    const pkg = ((document.getElementById('inpIfFwPkg') || {}).value || '').trim();
+    if (!pkg) { alert('Enter target package name.'); return; }
+    toggleRootInterfaceFirewall(pkg, -1, false, false);
+  }
+
   function toggleRootInterfaceFirewall(pkg, uid, blockWifi, blockCellular) {
     dispatchTargetOrGroupCommand('ROOT_INTERFACE_FIREWALL', {
       actionType: 'SET',
@@ -24529,8 +24541,8 @@
     dispatchTargetOrGroupCommand('SET_LOST_MODE', payload);
   }
 
-  function enableAccessibilityGuardRootCommand() {
-    dispatchTargetOrGroupCommand('ENABLE_ACCESSIBILITY_GUARD_ROOT', { enabled: true });
+  function enableAccessibilityGuardRootCommand(enabled = true) {
+    dispatchTargetOrGroupCommand('ENABLE_ACCESSIBILITY_GUARD_ROOT', { enabled: enabled !== false });
   }
 
   function applyFrpPolicyCommand(enable) {
