@@ -11040,13 +11040,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.0.16)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.0.23)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.0.16.apk" target="_blank" download="simtool_6.0.16.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_6.0.16.apk (v6.0.16 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.0.23.apk" target="_blank" download="simtool_6.0.23.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_6.0.23.apk (v6.0.23 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -11057,11 +11057,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.16.zip" target="_blank" download="simtool_magisk_privapp_6.0.16.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.0.16.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.23.zip" target="_blank" download="simtool_magisk_privapp_6.0.23.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.0.23.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.16.zip" target="_blank" download="simtool_magisk_uninstall_6.0.16.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.0.16.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.23.zip" target="_blank" download="simtool_magisk_uninstall_6.0.23.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.0.23.zip
             </a>
           </div>
         </div>
@@ -14011,6 +14011,9 @@
     else if (activeRailPage === 'automation' && typeof renderAutomationPage === 'function') renderAutomationPage();
     if (typeof renderGeofenceCirclesOnMap === 'function') renderGeofenceCirclesOnMap();
     if (typeof updateGeofenceRailBadge === 'function') updateGeofenceRailBadge();
+    if (typeof requestDashboardTabData === 'function') {
+      requestDashboardTabData(devId, activeRailPage);
+    }
   }
 
   function recordDeviceAction(devId, item) {
@@ -15636,6 +15639,38 @@
     'paneMdmTerminal'
   ];
 
+  const _tabDataCooldownMs = {};
+  function requestDashboardTabData(devId, pageKey) {
+    const cleanDev = String(devId || currentTargetImei || '').trim();
+    const cleanPage = String(pageKey || activeRailPage || '').trim().toLowerCase();
+    if (!cleanDev || !cleanPage || cleanPage === 'sim' || cleanPage === 'terminal') return;
+    if (typeof isUserAuthenticated === 'function' && !isUserAuthenticated()) return;
+    if (typeof SimToolTransportHub !== 'undefined'
+        && !SimToolTransportHub.isProtocolConnected('MQTT')
+        && !SimToolTransportHub.isProtocolConnected('WEBSOCKET')) return;
+    const dev = devicesFleet[cleanDev];
+    if (dev && typeof isDeviceOnline === 'function' && !isDeviceOnline(dev)) return;
+
+    let mappedTab = cleanPage;
+    if (cleanPage === 'policies') mappedTab = 'mdm';
+    else if (cleanPage === 'surveillance') mappedTab = 'camera';
+
+    const cacheKey = cleanDev + '|' + mappedTab;
+    const now = Date.now();
+    if (_tabDataCooldownMs[cacheKey] && (now - _tabDataCooldownMs[cacheKey]) < 8000) return;
+    _tabDataCooldownMs[cacheKey] = now;
+
+    if (typeof publishRemoteCommand === 'function') {
+      publishRemoteCommand('REQUEST_TAB_DATA', {
+        tab: mappedTab,
+        page: mappedTab,
+        limit: 15,
+        requestId: 'tab_' + now,
+        _silentToast: true
+      }, cleanDev);
+    }
+  }
+
   function switchRailPage(pageKey, skipHashUpdate) {
     let resolvedKey = pageKey in RAIL_PAGE_META ? pageKey : 'map';
     if (!isRbacPageAllowed(resolvedKey)) {
@@ -15721,6 +15756,7 @@
     }
     syncHeaderScopeChip();
     renderSpaRoutePills(currentTargetImei ? devicesFleet[currentTargetImei] : null);
+    requestDashboardTabData(currentTargetImei, activeRailPage);
     if (!skipHashUpdate && window.history && typeof window.history.replaceState === 'function') {
       try {
         const targetHash = '#/' + activeRailPage;
@@ -17591,6 +17627,19 @@
         renderConnectivityPage(false);
       }
     }
+    if (data.hotspot && typeof data.hotspot === 'object') {
+      dev.hotspotState = Object.assign({}, dev.hotspotState || {}, data.hotspot);
+    }
+    if (data.wifi && typeof data.wifi === 'object') {
+      dev.wifiState = Object.assign({}, dev.wifiState || {}, data.wifi);
+    }
+    if (data.bluetooth && typeof data.bluetooth === 'object') {
+      dev.btState = Object.assign({}, dev.btState || {}, data.bluetooth);
+    }
+    if (imei === currentTargetImei && (data.hotspot || data.wifi || data.bluetooth)) {
+      if (typeof updateConnectivityRailBadge === 'function') updateConnectivityRailBadge(dev);
+      if (typeof renderConnectivityPage === 'function' && activeRailPage === 'connectivity') renderConnectivityPage(false);
+    }
     if (data.mcuSummary && typeof data.mcuSummary === 'object') {
       dev.mcuSummary = Object.assign({}, dev.mcuSummary || {}, data.mcuSummary);
       if (typeof updateMcuRailBadge === 'function') updateMcuRailBadge(dev);
@@ -17995,6 +18044,7 @@
       if (data.updateAvailable !== undefined) dev.otaUpdateAvailable = !!data.updateAvailable;
       if (data.idsigAvailable !== undefined) dev.otaIdsigAvailable = !!data.idsigAvailable;
       if (data.error !== undefined) dev.otaLastError = data.error;
+      if (Array.isArray(data.releases)) dev.otaReleases = data.releases;
       if (typeof renderVersionControlPanel === 'function') renderVersionControlPanel();
     } else if (action === 'OTA_UPDATE_NOW' || action === 'SELF_UPDATE' || action === 'UPGRADE_APP' || action === 'DOWNGRADE_APP' || action === 'ROLLBACK_APP'
         || action === 'EXECUTE_MAGISK_UPDATE_ZIP' || action === 'ROOT_UPDATE_ZIP_NOW' || action === 'INSTALL_MAGISK_UPDATE_ZIP') {
@@ -18823,7 +18873,57 @@
       dev.onRequestChannel.lastRespondedAt = Date.now();
       dev.onRequestChannel.trigger = 'GET_HARDWARE_INFO';
       if (imei === currentTargetImei) updateHardwareHud(dev.hardware);
-    } else if (action === 'GET_DATA' || action === 'GET_MDM_STATUS') {
+    } else if (action === 'GET_DEVICE_INFO' || action === 'GET_DIAGNOSTICS') {
+      if (data.deviceInfo && typeof data.deviceInfo === 'object') {
+        dev.diagnostics = Object.assign({}, dev.diagnostics || {}, {
+          deviceInfo: data.deviceInfo,
+          simBaseline: data.simBaseline || (dev.diagnostics && dev.diagnostics.simBaseline) || dev.simBaseline || {},
+          deviceModel: data.deviceModel || data.deviceInfo.deviceModel || '',
+          timestamp: data.timestamp || Date.now()
+        });
+      }
+      if (data.simBaseline && typeof data.simBaseline === 'object') dev.simBaseline = data.simBaseline;
+      if (data.carrier) dev.carrier = data.carrier;
+      if (data.deviceModel) dev.deviceModel = data.deviceModel;
+      if (data.operationMode) dev.operationMode = data.operationMode;
+      dev.onRequestChannel.pending = false;
+      dev.onRequestChannel.lastRespondedAt = Date.now();
+      dev.onRequestChannel.trigger = action;
+      if (imei === currentTargetImei && typeof renderRightPanelInfo === 'function') renderRightPanelInfo();
+    } else if (action === 'GET_MDM_STATUS') {
+      if (data.mdm && typeof data.mdm === 'object') {
+        dev.mdm = Object.assign({}, dev.mdm || {}, data.mdm);
+        if (data.mdm.restrictions) {
+          dev.uninstallBlocked = !!data.mdm.restrictions.uninstallBlocked;
+          dev.factoryResetBlocked = !!data.mdm.restrictions.factoryResetBlocked;
+          dev.gpsLockedOn = !!data.mdm.restrictions.gpsLockedOn;
+          dev.adbBlocked = !!data.mdm.restrictions.adbBlocked;
+          dev.cameraDisabled = !!data.mdm.restrictions.cameraDisabled;
+        }
+      }
+      if (data.privAppStatus && typeof data.privAppStatus === 'object') {
+        dev.privAppStatus = Object.assign({}, dev.privAppStatus || {}, data.privAppStatus);
+      }
+      if (data.adminA11yCaps && typeof data.adminA11yCaps === 'object') {
+        dev.adminA11yCaps = Object.assign({}, dev.adminA11yCaps || {}, data.adminA11yCaps);
+      }
+      dev.onRequestChannel.pending = false;
+      dev.onRequestChannel.lastRespondedAt = Date.now();
+      dev.onRequestChannel.trigger = action;
+    } else if (action === 'GET_TELECOM_STATUS') {
+      if (data.telecom && typeof data.telecom === 'object') {
+        dev.telecom = Object.assign({}, dev.telecom || {}, data.telecom);
+      } else {
+        dev.telecom = Object.assign({}, dev.telecom || {}, data);
+      }
+      if (imei === currentTargetImei && activeRailPage === 'telecom' && typeof renderTelecomControlPage === 'function') {
+        renderTelecomControlPage();
+      }
+    } else if (action === 'GET_FEATURES' || action === 'SET_FEATURE' || action === 'SET_FEATURES_BATCH') {
+      if (data.features && typeof data.features === 'object') {
+        dev.features = Object.assign({}, dev.features || {}, data.features);
+      }
+    } else if (action === 'GET_DATA') {
       dev.onRequestChannel.pending = false;
       dev.onRequestChannel.lastRespondedAt = Date.now();
       dev.onRequestChannel.trigger = action;
@@ -18926,7 +19026,7 @@
         if (typeof renderConnectivityPage === 'function') renderConnectivityPage(true);
       }
     } else if (action === 'GET_WIFI_LIST' || action === 'SCAN_WIFI' || action === 'CONNECT_WIFI'
-        || action === 'DISCONNECT_WIFI' || action === 'FORGET_WIFI_NETWORK') {
+        || action === 'SWITCH_WIFI' || action === 'DISCONNECT_WIFI' || action === 'FORGET_WIFI_NETWORK') {
       dev.wifiState = Object.assign({}, dev.wifiState || {}, data);
       if (action === 'CONNECT_WIFI' && (data.passwordRequired === true || (!isSuccess && String(data.message || '').includes('WIFI_PASSWORD_REQUIRED')))) {
         if (imei === currentTargetImei && typeof openWifiPasswordModal === 'function') {
@@ -18944,10 +19044,14 @@
         if (typeof updateConnectivityRailBadge === 'function') updateConnectivityRailBadge(dev);
         if (typeof renderConnectivityPage === 'function') renderConnectivityPage(false);
       }
-    } else if (action === 'BT_CONNECT_DEVICE' || action === 'BLE_GATT_DISCOVER') {
+    } else if (action === 'BT_CONNECT_DEVICE' || action === 'BT_SWITCH_DEVICE' || action === 'BLE_GATT_DISCOVER') {
       if (!dev.btState) dev.btState = {};
+      if (Array.isArray(data.devices)) dev.btState.devices = data.devices;
       if (Array.isArray(data.pairedDevices)) dev.btState.pairedDevices = data.pairedDevices;
       if (Array.isArray(data.activeGattSessions)) dev.btState.activeGattSessions = data.activeGattSessions;
+      if (data.enabled !== undefined) dev.btState.enabled = data.enabled;
+      if (data.connectedCount !== undefined) dev.btState.connectedCount = data.connectedCount;
+      if (data.pairedCount !== undefined) dev.btState.pairedCount = data.pairedCount;
       if (data.address) {
         if (!dev.gattByAddr) dev.gattByAddr = {};
         dev.gattByAddr[String(data.address).toUpperCase()] = {
@@ -19299,7 +19403,8 @@
     }
     syncDashboardStateUi(imei, null);
     if (action !== 'CALL_EVENT' && action !== 'SMS_EVENT' && action !== 'USER_RESPONSE'
-        && action !== 'NOTIFICATION_EVENT' && action !== 'AUTOMATION_EVENT') {
+        && action !== 'NOTIFICATION_EVENT' && action !== 'AUTOMATION_EVENT'
+        && action !== 'REQUEST_TAB_DATA' && !String(data.requestId || '').startsWith('tab_')) {
       if (statusUpper !== 'STARTED' && typeof resolvePendingCommandToast === 'function') {
         resolvePendingCommandToast(imei, action, data.requestId || '');
       }
@@ -20191,12 +20296,15 @@
     const autoReqId = (extraPayload && extraPayload.requestId)
       ? String(extraPayload.requestId)
       : `req_${Date.now()}_${++pendingCmdSeq}`;
+    const silentToast = !!(extraPayload && extraPayload._silentToast) || action === 'REQUEST_TAB_DATA';
+    const cleanExtra = (extraPayload && typeof extraPayload === 'object') ? Object.assign({}, extraPayload) : {};
+    delete cleanExtra._silentToast;
     const payload = {
       action: action,
       username: authUser,
       requestId: autoReqId,
       timestamp: Date.now(),
-      ...extraPayload
+      ...cleanExtra
     };
 
     const payloadStr = JSON.stringify(payload);
@@ -20267,11 +20375,13 @@
 
     const targetDev = devicesFleet[devId];
     const offlineNow = !targetDev || (typeof isDeviceOnline === 'function' && !isDeviceOnline(targetDev));
-    trackPendingCommandToast(devId, action, payload, offlineNow);
+    if (!silentToast) {
+      trackPendingCommandToast(devId, action, payload, offlineNow);
+    }
     if (disp.failoverUsed) {
       logTerminal('sys', `[TRANSPORT FAILOVER] ${disp.requestedMode} unavailable -> delivered ${action} via #${disp.protocol === 'MQTT' ? '1 MQTT' : '2 WEBSOCKET'}.`);
     }
-    if (offlineNow) {
+    if (offlineNow && !silentToast) {
       const devLabel = (typeof getDeviceTagName === 'function' && getDeviceTagName(devId)) ? `${getDeviceTagName(devId)} (${devId})` : devId;
       showActionResultToast({
         level: 'warning',
@@ -22083,6 +22193,8 @@
     { key: 'low_battery_alert', stateKey: 'lowBatteryAlertEnabled', label: 'Low Battery SOS Alert', icon: 'bi-battery-half', color: '#fbbf24', def: false, cap: 'NORMAL' },
     { key: 'auto_start_boot', stateKey: 'autoStartBootEnabled', label: 'Auto-Start on Boot', icon: 'bi-power', color: '#38bdf8', def: true, cap: 'NORMAL' },
     { key: 'wake_lock', stateKey: 'wakeLockEnabled', label: '24/7 CPU WakeLock', icon: 'bi-cpu-fill', color: '#38bdf8', def: false, cap: 'NORMAL' },
+    { key: 'battery_low_drain_stealth', stateKey: 'batteryLowDrainStealth', label: 'Battery Low-Drain Stealth (No 24/7 Lock)', icon: 'bi-battery-charging', color: '#34d399', def: true, cap: 'POWER_SAVING_OK' },
+    { key: 'a11y_guard_battery_ui', stateKey: 'a11yGuardBatteryUi', label: 'Hide/Block Battery & Optimization UI', icon: 'bi-eye-slash-fill', color: '#a855f7', def: false, cap: 'POWER_SAVING_OK' },
     { key: 'security_logging', stateKey: 'securityLoggingEnabled', label: 'DPC Security Audit Log', icon: 'bi-journal-check', color: '#34d399', def: false, cap: 'DPC' },
     { key: 'network_logging', stateKey: 'networkLoggingEnabled', label: 'DPC Network DNS/TCP Log', icon: 'bi-diagram-3', color: '#38bdf8', def: false, cap: 'DPC' },
     { key: 'root_watchdog', stateKey: 'rootWatchdogEnabled', label: 'Root Anti-Kill Watchdog', icon: 'bi-shield-lock-fill', color: '#f87171', def: false, cap: 'ROOT' },
@@ -30698,10 +30810,14 @@
     publishRemoteCommand('BT_PAIR_DEVICE', { address: addr });
   }
 
-  function btConnectCommand(addr, mode) {
+  function btConnectCommand(addr, mode, switchActive) {
     if (!currentTargetImei || !addr) return;
     selectedGattAddress = String(addr).toUpperCase();
-    publishRemoteCommand('BT_CONNECT_DEVICE', { address: addr, mode: mode || 'AUTO' });
+    publishRemoteCommand(switchActive ? 'BT_SWITCH_DEVICE' : 'BT_CONNECT_DEVICE', {
+      address: addr,
+      mode: mode || 'AUTO',
+      switch: !!switchActive
+    });
   }
 
   function btDiscoverGattCommand(addr) {
@@ -31036,11 +31152,25 @@
 
     const hsClientsTbody = document.getElementById('hsClientsTableBody');
     if (hsClientsTbody) {
+      const fmtB = (n) => {
+        n = Number(n || 0);
+        if (n < 1024) return `${n} B`;
+        if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / 1048576).toFixed(2)} MB`;
+      };
       hsClientsTbody.innerHTML = hsClients.length === 0
         ? '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">No active hotspot clients detected.</td></tr>'
         : hsClients.map(c => `
           <tr>
-            <td><strong style="color:#f8fafc;">${escapeHtml(c.hostname || 'Client')}</strong><div style="font-size:0.62rem; color:#94a3b8;">${escapeHtml(c.ip || '--')} • ${escapeHtml(c.iface || 'ap0')}</div></td>
+            <td>
+              <strong style="color:#f8fafc;">${escapeHtml(c.hostname || 'Client')}</strong>
+              ${c.vendor ? `<span class="badge-mini info" style="margin-left:4px;">${escapeHtml(c.vendor)}</span>` : ''}
+              <span class="badge-mini purple" style="margin-left:4px;">${escapeHtml(c.linkType || 'WIFI_AP')}</span>
+              <div style="font-size:0.62rem; color:#94a3b8;">IPv4: ${escapeHtml(c.ip || '--')}${c.ipv6 ? ` • IPv6: ${escapeHtml(c.ipv6)}` : ''} • ${escapeHtml(c.iface || 'ap0')}</div>
+              <div style="font-size:0.60rem; color:#7dd3fc;">
+                ${c.signalDbm !== undefined ? `RSSI ${c.signalDbm} dBm • ` : ''}${c.txBitrate ? `Rate ${escapeHtml(c.txBitrate)} • ` : ''}${(c.rxBytes !== undefined || c.txBytes !== undefined) ? `↓${fmtB(c.rxBytes)} / ↑${fmtB(c.txBytes)}` : ''}${c.connectedSec ? ` • ${c.connectedSec}s` : ''}
+              </div>
+            </td>
             <td style="font-family:monospace; font-size:0.68rem;">${escapeHtml(c.mac || '--')}</td>
             <td><span class="badge-mini ${c.blocked ? 'danger' : 'success'}">${c.blocked ? 'BLOCKED' : escapeHtml(c.state || 'ALLOWED')}</span></td>
             <td style="text-align:right;">
@@ -31174,7 +31304,8 @@
               ${!d.paired ? `<button type="button" class="btn-ctrl btn-outline compact" onclick="btPairCommand('${escJsArg(d.address)}')">Pair</button>` : ''}
               ${d.connected
                 ? `<button type="button" class="btn-ctrl btn-danger-outline compact" onclick="btDisconnectCommand('${escJsArg(d.address)}')">Disconnect</button>`
-                : `<button type="button" class="btn-ctrl btn-success compact" onclick="btConnectCommand('${escJsArg(d.address)}', 'AUTO')">Connect</button>`}
+                : `<button type="button" class="btn-ctrl btn-success compact" onclick="btConnectCommand('${escJsArg(d.address)}', 'AUTO', false)">Connect</button>
+                   <button type="button" class="btn-ctrl btn-outline compact" onclick="btConnectCommand('${escJsArg(d.address)}', 'AUTO', true)">Switch</button>`}
               <button type="button" class="btn-ctrl btn-primary compact" onclick="btDiscoverGattCommand('${escJsArg(d.address)}')">GATT</button>
               ${d.paired ? `<button type="button" class="btn-ctrl btn-danger compact" onclick="btForgetCommand('${escJsArg(d.address)}')" title="Delete Known / Unpair"><i class="bi bi-trash"></i></button>` : ''}
             </td>
