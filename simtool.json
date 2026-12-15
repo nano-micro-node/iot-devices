@@ -1,18 +1,18 @@
 {
   "package": "com.simtool",
   "appName": "SIM Tool",
-  "versionName": "6.1.3",
-  "versionCode": 188,
-  "builtAt": "2026-12-15T11:37:41Z",
+  "versionName": "6.1.4",
+  "versionCode": 189,
+  "builtAt": "2026-12-15T13:18:47Z",
   "minSdk": 21,
   "targetSdk": 33,
-  "description": "Release v6.1.3: Right sidebar All Important Controls single card, 10-15s Bluetooth Classic+BLE scan with mobile result display, and minimal latest-release OTA update UI & manifest",
-  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.1.3.apk",
-  "sha256": "25107cb4a5eaaf3c51fd588bcd8651b2f0ca05c70f5b7950f1bdbd0599bf6205",
+  "description": "Release v6.1.4: Direct silent SET_NATIVE_POWER_OFF_PASSWORD ON/OFF without OS Settings UI redirect, verified multi-key OEM writes, and minimal simtool.json manifest",
+  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.1.4.apk",
+  "sha256": "cc96593726714012093497c7e042a66a1a53481802be9e078b8d3bc8ae65d3ae",
   "sizeBytes": 2292977,
   "rootUpdate": {
-    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.3.zip",
-    "sha256": "c8aa3a4c2f806c37760b1401673ee75af2ba3797321c10cbe6cf375323f86c1e",
-    "sizeBytes": 2244899
+    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.4.zip",
+    "sha256": "0ac72c3a6b6f2724620bbc219f4c99bab41ae9f511bd1815eaa75e223ec20232",
+    "sizeBytes": 2246832
   }
 }
