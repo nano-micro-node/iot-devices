@@ -3334,12 +3334,20 @@
 
     /* Responsive Drawers & Android WebView */
     @media (max-width: 1280px) {
+      :root {
+        --right-sidebar-width: 85vw;
+      }
       .right-control-sidebar {
         position: fixed;
         top: var(--header-height);
         right: 0;
         bottom: 0;
-        transform: translateX(100%);
+        width: 85vw;
+        min-width: 85vw;
+        max-width: 85vw;
+        border-radius: 18px 0 0 18px;
+        overflow: hidden;
+        transform: translateX(105%);
         transition: transform 0.22s ease;
         z-index: 1200;
         box-shadow: -8px 0 28px rgba(0, 0, 0, 0.65);
@@ -3348,8 +3356,8 @@
         transform: translateX(0);
       }
       .command-shell.right-collapsed .right-control-sidebar {
-        width: var(--right-sidebar-width);
-        min-width: var(--right-sidebar-width);
+        width: 85vw;
+        min-width: 85vw;
       }
     }
 
@@ -3357,8 +3365,13 @@
       .left-device-sidebar {
         position: fixed;
         top: var(--header-height);
-        left: var(--rail-width);
+        left: 0;
         bottom: 0;
+        width: 85vw;
+        min-width: 85vw;
+        max-width: 85vw;
+        border-radius: 0 18px 18px 0;
+        overflow: hidden;
         transform: translateX(-120%);
         transition: transform 0.22s ease;
         z-index: 1200;
@@ -3368,8 +3381,8 @@
         transform: translateX(0);
       }
       .command-shell.left-collapsed .left-device-sidebar {
-        width: var(--left-sidebar-width);
-        min-width: var(--left-sidebar-width);
+        width: 85vw;
+        min-width: 85vw;
       }
     }
 
@@ -3724,7 +3737,7 @@
     @media (min-width: 993px) and (max-width: 1280px) {
       :root {
         --left-sidebar-width: 276px;
-        --right-sidebar-width: 340px;
+        --right-sidebar-width: 85vw;
       }
       .center-stage {
         padding: 12px 14px;
@@ -3743,8 +3756,8 @@
 
     @media (max-width: 992px) {
       :root {
-        --left-sidebar-width: min(300px, 82vw);
-        --right-sidebar-width: min(350px, 86vw);
+        --left-sidebar-width: 85vw;
+        --right-sidebar-width: 85vw;
       }
       .command-shell {
         height: auto;
@@ -3792,8 +3805,8 @@
     @media (max-width: 680px) {
       :root {
         --header-height: 50px;
-        --left-sidebar-width: min(86vw, 310px);
-        --right-sidebar-width: min(92vw, 360px);
+        --left-sidebar-width: 85vw;
+        --right-sidebar-width: 85vw;
       }
       header {
         min-height: var(--header-height);
@@ -3907,15 +3920,21 @@
         top: var(--header-height);
         left: 0;
         bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-        width: var(--left-sidebar-width);
-        min-width: 0;
+        width: 85vw;
+        min-width: 85vw;
+        max-width: 85vw;
+        border-radius: 0 18px 18px 0;
+        overflow: hidden;
       }
       .right-control-sidebar {
         top: var(--header-height);
         right: 0;
         bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-        width: var(--right-sidebar-width);
-        min-width: 0;
+        width: 85vw;
+        min-width: 85vw;
+        max-width: 85vw;
+        border-radius: 18px 0 0 18px;
+        overflow: hidden;
       }
       .sidebar-panel-header {
         padding: 9px 12px;
@@ -4741,8 +4760,9 @@
               <button type="button" class="spa-mode-btn" id="btnTopUiNormal" onclick="setDeviceUserUiRole(false)"><i class="bi bi-person-fill"></i> Normal User</button>
               <button type="button" class="spa-mode-btn" id="btnTopUiAdvanced" onclick="setDeviceUserUiRole(true)"><i class="bi bi-layout-wtf"></i> Advanced User (5-Tab)</button>
             </div>
-            <div class="spa-mode-pills" id="spaRbacRoleBar" title="Switch SIM Tool RBAC Workspace (Company Admin / Manager / Coordinator / Host Device)">
-              <button type="button" class="spa-mode-btn active-common" id="btnRbacRoleAdmin" onclick="setDashboardRbacRole('COMPANY_ADMIN', true)">Admin</button>
+            <div class="spa-mode-pills" id="spaRbacRoleBar" title="Switch SIM Tool RBAC Workspace (Platform Admin / Company Admin / Manager / Coordinator)">
+              <button type="button" class="spa-mode-btn" id="btnRbacRolePlatAdmin" onclick="setDashboardRbacRole('ADMINISTRATOR', true)">Platform Admin</button>
+              <button type="button" class="spa-mode-btn active-common" id="btnRbacRoleAdmin" onclick="setDashboardRbacRole('COMPANY_ADMIN', true)">Company Admin</button>
               <button type="button" class="spa-mode-btn" id="btnRbacRoleManager" onclick="setDashboardRbacRole('MANAGER', true)">Manager</button>
               <button type="button" class="spa-mode-btn" id="btnRbacRoleCoord" onclick="setDashboardRbacRole('COORDINATOR', true)">Coordinator</button>
               <button type="button" class="spa-mode-btn" id="btnRbacRoleHost" style="display:none;" data-client-portal-removed="1" onclick="setDashboardRbacRole('CLIENT_DEVICE_HOST', true)">Host Device</button>
@@ -4945,8 +4965,8 @@
          ============================================================ -->
     <div id="viewControl" class="tab-view-content" style="display:none;">
 
-      <!-- Target Device Bar & Status Cluster -->
-      <div class="control-header-card">
+      <!-- Target Device Bar & Status Cluster (Shown on Device Info tab only) -->
+      <div class="control-header-card rail-info-header-card">
         <div class="control-device-row">
           <div class="target-input-group">
             <label class="form-label" style="margin:0; font-size:0.75rem; color:var(--text-muted);">
@@ -5074,27 +5094,29 @@
 
         <!-- Card 3: 🛡️ Enterprise MDM & Root Superuser Suite (7-Tab Dual-Mode Console) -->
         <div class="control-card mdm-suite-card">
-          <div class="card-header-line">
-            <div class="card-title">
-              <i class="bi bi-shield-shaded" style="color:#34d399"></i> Dual-Mode Enterprise MDM &amp; Root Superuser Control Center
+          <div class="rail-mdm-status-hdr">
+            <div class="card-header-line">
+              <div class="card-title">
+                <i class="bi bi-shield-shaded" style="color:#34d399"></i> Dual-Mode Enterprise MDM &amp; Root Superuser Control Center
+              </div>
+              <span class="badge-mini success" id="badgeMdmOpMode">DEVICE OWNER</span>
             </div>
-            <span class="badge-mini success" id="badgeMdmOpMode">DEVICE OWNER</span>
-          </div>
-          <p class="card-desc" style="margin-bottom:8px;">
-            <strong>Rooted (<code style="color:#d8b4fe;">su</code>):</strong> Direct OS restrictions (<code>pm set-user-restriction</code>), ColorOS Reset UI block, Radios, Firewall, Silent Downgrade APK &amp; Shell (DPM not required). &nbsp;|&nbsp;
-            <strong>Non-Root DPM &amp; MDM:</strong> Device Owner APIs (<code>DISALLOW_*</code>, FRP, Logs, Screenshots, OTA, VPN). &nbsp;|&nbsp;
-            <strong>Admin:</strong> Lock, Wipe, Camera, Keyguard &amp; Timeout. &nbsp;|&nbsp;
-            <strong>Basic:</strong> GPS, Geofence, Alerts, Comms, Sensors &amp; Overlay Lock.
-          </p>
+            <p class="card-desc" style="margin-bottom:8px;">
+              <strong>Rooted (<code style="color:#d8b4fe;">su</code>):</strong> Direct OS restrictions (<code>pm set-user-restriction</code>), ColorOS Reset UI block, Radios, Firewall, Silent Downgrade APK &amp; Shell (DPM not required). &nbsp;|&nbsp;
+              <strong>Non-Root DPM &amp; MDM:</strong> Device Owner APIs (<code>DISALLOW_*</code>, FRP, Logs, Screenshots, OTA, VPN). &nbsp;|&nbsp;
+              <strong>Admin:</strong> Lock, Wipe, Camera, Keyguard &amp; Timeout. &nbsp;|&nbsp;
+              <strong>Basic:</strong> GPS, Geofence, Alerts, Comms, Sensors &amp; Overlay Lock.
+            </p>
 
-          <!-- Top Status Summary Badges -->
-          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; font-size:0.68rem;">
-            <span class="badge-mini success" id="badgeMdmUninstall"><i class="bi bi-shield-lock"></i> Uninstall: BLOCKED</span>
-            <span class="badge-mini success" id="badgeMdmReset"><i class="bi bi-shield-x"></i> Reset: BLOCKED</span>
-            <span class="badge-mini success" id="badgeMdmGps"><i class="bi bi-geo-alt-fill"></i> GPS: LOCKED ON</span>
-            <span class="badge-mini warning" id="badgeMdmRootStatus"><i class="bi bi-cpu"></i> Root: PROBING</span>
-            <span class="badge-mini info" id="badgeMdmModeTag"><i class="bi bi-diagram-3-fill"></i> Mode: AUTO</span>
-            <span class="badge-mini purple" id="badgeMdmSdkTag"><i class="bi bi-android2"></i> Android SDK: --</span>
+            <!-- Top Status Summary Badges -->
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; font-size:0.68rem;">
+              <span class="badge-mini success" id="badgeMdmUninstall"><i class="bi bi-shield-lock"></i> Uninstall: BLOCKED</span>
+              <span class="badge-mini success" id="badgeMdmReset"><i class="bi bi-shield-x"></i> Reset: BLOCKED</span>
+              <span class="badge-mini success" id="badgeMdmGps"><i class="bi bi-geo-alt-fill"></i> GPS: LOCKED ON</span>
+              <span class="badge-mini warning" id="badgeMdmRootStatus"><i class="bi bi-cpu"></i> Root: PROBING</span>
+              <span class="badge-mini info" id="badgeMdmModeTag"><i class="bi bi-diagram-3-fill"></i> Mode: AUTO</span>
+              <span class="badge-mini purple" id="badgeMdmSdkTag"><i class="bi bi-android2"></i> Android SDK: --</span>
+            </div>
           </div>
 
           <!-- ==========================================
@@ -10056,6 +10078,9 @@
       </div>
 
       <div class="right-sidebar-body" id="rightControlSidebarBody">
+        <!-- SINGLE CARD: ALL IMPORTANT DEVICE CONTROLS (Admin / Manager / Coordinator Tiered) -->
+        <div id="rightImportantControlsSingleCard" class="telemetry-channel-card" style="margin-bottom:10px; border:1px solid rgba(168,85,247,0.45); border-top:2px solid #a855f7; display:flex; flex-direction:column; gap:6px;"></div>
+
         <!-- TAB 1: DUAL CHANNEL TELEMETRY (LIVE STREAM vs DATA ON REQUEST) -->
         <div id="rightPaneTelemetry" style="display:flex; flex-direction:column; gap:10px;">
           <!-- Saved Device History Quick Preview (IndexedDB) -->
@@ -11095,13 +11120,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.1.1)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.1.3)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.1.1.apk" target="_blank" download="simtool_6.1.1.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_6.1.1.apk (v6.1.1 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.1.3.apk" target="_blank" download="simtool_6.1.3.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_6.1.3.apk (v6.1.3 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -11112,11 +11137,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.1.zip" target="_blank" download="simtool_magisk_privapp_6.1.1.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.1.1.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.3.zip" target="_blank" download="simtool_magisk_privapp_6.1.3.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.1.3.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.1.1.zip" target="_blank" download="simtool_magisk_uninstall_6.1.1.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.1.1.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.1.3.zip" target="_blank" download="simtool_magisk_uninstall_6.1.3.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.1.3.zip
             </a>
           </div>
         </div>
@@ -13476,8 +13501,18 @@
       gfStatus === 'BREACH'
     );
     if (isBreach) return 'breach';
-    if (dev.hasGpsFix === false || dev.gpsEnabled === false) return 'gps-off';
+    if (isFleetGpsOff(dev)) return 'gps-off';
     return 'online';
+  }
+
+  function isGpsStatusDisabled(reason) {
+    const r = String(reason || '').trim().toUpperCase();
+    return r === 'LOCATION_DISABLED' || r === 'LOCATION_PERMISSION_DENIED' || r === 'GPS_OFF' || r === 'OFF' || r === 'DISABLED';
+  }
+
+  function isFleetGpsOff(d) {
+    if (!d) return false;
+    return d.hasGpsFix === false || d.gpsEnabled === false || isGpsStatusDisabled(d.gps_status || (d.gps && d.gps.statusReason));
   }
 
   function applyWaveToMarkerIconOptions(dev, icon) {
@@ -15065,7 +15100,7 @@
       const isSelected = (id === currentTargetImei);
       const isChecked = selectedFleetDevices.has(id);
       const isRecentlyUpdated = (now - (d.lastLocationTime || 0)) < FLEET_RECENT_UPDATE_MS;
-      const dotColor = !isOnline ? '#ef4444' : ((d.hasGpsFix === false || d.gpsEnabled === false) ? '#facc15' : '#34d399');
+      const dotColor = !isOnline ? '#ef4444' : (isFleetGpsOff(d) ? '#facc15' : '#34d399');
 
       const appMode = d.appMode || (d.features && d.features.appMode) || (d.isRooted ? 'ROOT_FULL' : 'COMMON');
       const appModePill = appMode === 'POWER_SAVING'
@@ -15772,6 +15807,12 @@
       document.querySelectorAll('.mdm-suite-card').forEach(el => {
         el.classList.toggle('rail-page-hidden', !hasMdmPanes);
       });
+      document.querySelectorAll('.rail-info-header-card').forEach(el => {
+        el.classList.toggle('rail-page-hidden', resolvedKey !== 'info');
+      });
+      document.querySelectorAll('.rail-mdm-status-hdr').forEach(el => {
+        el.classList.toggle('rail-page-hidden', resolvedKey !== 'policies');
+      });
       document.querySelectorAll('.rail-feat-card').forEach(el => {
         el.classList.toggle('rail-page-hidden', !meta.showFeatCards);
       });
@@ -16165,7 +16206,128 @@
     `;
   }
 
+  const RIGHT_IMPORTANT_CONTROLS_CATALOG = [
+    // ADMIN tier (visible to Admin alongside Manager + Coordinator)
+    { tier: 'ADMIN', label: 'Reboot', action: 'REBOOT_DEVICE', params: {}, cls: 'btn-danger' },
+    { tier: 'ADMIN', label: 'Fake Pwr OFF', action: 'START_FAKE_POWER_OFF', params: {}, cls: 'btn-warning' },
+    { tier: 'ADMIN', label: 'Exit Fake', action: 'STOP_FAKE_POWER_OFF', params: {}, cls: 'btn-outline' },
+    { tier: 'ADMIN', label: 'Stealth Hide', action: 'COMPLETE_HIDE', params: {}, cls: 'btn-secondary' },
+    { tier: 'ADMIN', label: 'Unhide App', action: 'COMPLETE_UNHIDE', params: {}, cls: 'btn-outline' },
+    { tier: 'ADMIN', label: 'Take Photo', action: 'CAPTURE_CAMERA_PHOTO', params: {}, cls: 'btn-primary' },
+    { tier: 'ADMIN', label: 'Screenshot', action: 'ROOT_SCREENSHOT', params: {}, cls: 'btn-primary' },
+    { tier: 'ADMIN', label: 'Mic 10s', action: 'CAPTURE_MIC_AUDIO', params: { duration: 10 }, cls: 'btn-primary' },
+    { tier: 'ADMIN', label: 'Sync SQLite', action: 'SYNC_DEVICE_FULL_SNAPSHOT', params: { historyLimit: 50 }, cls: 'btn-success' },
+    { tier: 'ADMIN', label: 'DB Schema', action: 'QUERY_DEVICE_DB', params: { table: 'SCHEMA' }, cls: 'btn-outline' },
+    { tier: 'ADMIN', label: 'OTA Check', action: 'CHECK_OTA_UPDATE', params: {}, cls: 'btn-outline' },
+    { tier: 'ADMIN', label: 'Lock All', action: 'SET_ALL_SETTINGS_LOCK', params: { locked: true }, cls: 'btn-warning' },
+    { tier: 'ADMIN', label: 'Unlock All', action: 'SET_ALL_SETTINGS_LOCK', params: { locked: false }, cls: 'btn-outline' },
+
+    // MANAGER tier (shown together with Coordinator for Admin & Manager)
+    { tier: 'MANAGER', label: 'Wi-Fi ON', action: 'SET_DEVICE_SETTING', params: { setting: 'WIFI', enabled: true }, cls: 'btn-success' },
+    { tier: 'MANAGER', label: 'Wi-Fi OFF', action: 'SET_DEVICE_SETTING', params: { setting: 'WIFI', enabled: false }, cls: 'btn-danger' },
+    { tier: 'MANAGER', label: 'Hotspot ON', action: 'SET_HOTSPOT_STATE', params: { enabled: true }, cls: 'btn-success' },
+    { tier: 'MANAGER', label: 'Hotspot OFF', action: 'SET_HOTSPOT_STATE', params: { enabled: false }, cls: 'btn-danger' },
+    { tier: 'MANAGER', label: 'BT ON', action: 'SET_DEVICE_SETTING', params: { setting: 'BLUETOOTH', enabled: true }, cls: 'btn-primary' },
+    { tier: 'MANAGER', label: 'BT OFF', action: 'SET_DEVICE_SETTING', params: { setting: 'BLUETOOTH', enabled: false }, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'Torch ON', action: 'SET_DEVICE_SETTING', params: { setting: 'TORCH', enabled: true }, cls: 'btn-warning' },
+    { tier: 'MANAGER', label: 'Torch OFF', action: 'SET_DEVICE_SETTING', params: { setting: 'TORCH', enabled: false }, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'Pwr Guard ON', action: 'ENABLE_POWER_GUARD', params: {}, cls: 'btn-secondary' },
+    { tier: 'MANAGER', label: 'Pwr Guard OFF', action: 'DISABLE_POWER_GUARD', params: {}, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'Block Uninst', action: 'BLOCK_UNINSTALL', params: {}, cls: 'btn-success' },
+    { tier: 'MANAGER', label: 'Allow Uninst', action: 'UNBLOCK_UNINSTALL', params: {}, cls: 'btn-danger' },
+    { tier: 'MANAGER', label: 'Block Reset', action: 'BLOCK_FACTORY_RESET', params: {}, cls: 'btn-success' },
+    { tier: 'MANAGER', label: 'Allow Reset', action: 'UNBLOCK_FACTORY_RESET', params: {}, cls: 'btn-danger' },
+    { tier: 'MANAGER', label: 'Cam Off', action: 'SET_CAMERA_DISABLED', params: { disabled: true }, cls: 'btn-warning' },
+    { tier: 'MANAGER', label: 'Cam On', action: 'SET_CAMERA_DISABLED', params: { disabled: false }, cls: 'btn-success' },
+    { tier: 'MANAGER', label: 'Audit Log', action: 'GET_ACTION_AUDIT', params: {}, cls: 'btn-outline' },
+
+    // COORDINATOR tier (visible to Coordinator, Manager, and Admin)
+    { tier: 'COORDINATOR', label: 'Get Data', action: 'GET_DATA', params: {}, cls: 'btn-success' },
+    { tier: 'COORDINATOR', label: 'Force GPS', action: 'FORCE_FIX', params: {}, cls: 'btn-primary' },
+    { tier: 'COORDINATOR', label: 'GPS Lock ON', action: 'LOCK_GPS_ON', params: {}, cls: 'btn-success' },
+    { tier: 'COORDINATOR', label: 'Unlock GPS', action: 'UNLOCK_GPS', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Ping', action: 'PING', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Live 30s', action: 'SET_INTERVAL', params: { seconds: 30 }, cls: 'btn-success' },
+    { tier: 'COORDINATOR', label: 'Sleep 0s', action: 'SET_INTERVAL', params: { seconds: 0 }, cls: 'btn-warning' },
+    { tier: 'COORDINATOR', label: 'Alarm ON', action: 'ALARM_ON', params: { duration: 30 }, cls: 'btn-danger' },
+    { tier: 'COORDINATOR', label: 'Stop Alarm', action: 'ALARM_OFF', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Lost Mode', action: 'SET_LOST_MODE', params: { enabled: true }, cls: 'btn-danger' },
+    { tier: 'COORDINATOR', label: 'Restore Norm', action: 'RESTORE_NORMAL', params: {}, cls: 'btn-success' },
+    { tier: 'COORDINATOR', label: 'Lock Dev', action: 'LOCK_DEVICE', params: {}, cls: 'btn-secondary' },
+    { tier: 'COORDINATOR', label: 'Unlock Dev', action: 'CLEAR_REMOTE_LOCK', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Geofence', action: 'CHECK_GEOFENCE_NOW', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Diagnostics', action: 'GET_DIAGNOSTICS', params: {}, cls: 'btn-outline' }
+  ];
+
+  function getVisibleImportantControlTiers(roleCode) {
+    const rank = getRbacRolePolicy(roleCode).rank;
+    if (rank >= 60) return ['ADMIN', 'MANAGER', 'COORDINATOR'];
+    if (rank >= 40) return ['MANAGER', 'COORDINATOR'];
+    if (rank >= 20) return ['COORDINATOR'];
+    return [];
+  }
+
+  function triggerRightImportantControl(idx) {
+    const spec = RIGHT_IMPORTANT_CONTROLS_CATALOG[idx];
+    if (!spec) return;
+    if (!currentTargetImei) {
+      alert('Select a device first.');
+      return;
+    }
+    publishRemoteCommand(spec.action, Object.assign({}, spec.params || {}), currentTargetImei);
+  }
+
+  function renderRightImportantControlsCard() {
+    const card = document.getElementById('rightImportantControlsSingleCard');
+    if (!card) return;
+    const roleCode = typeof activeDashboardRbacRole !== 'undefined' ? activeDashboardRbacRole : 'COMPANY_ADMIN';
+    const tiers = getVisibleImportantControlTiers(roleCode);
+    if (tiers.length === 0) {
+      card.style.display = 'none';
+      card.innerHTML = '';
+      return;
+    }
+    card.style.display = 'flex';
+    const tierHeader = {
+      ADMIN: { title: 'Admin Controls', color: '#c084fc' },
+      MANAGER: { title: 'Manager Controls', color: '#38bdf8' },
+      COORDINATOR: { title: 'Coordinator Controls', color: '#34d399' }
+    };
+    const scopeLbl = tiers.join(' + ');
+    const targetTag = (typeof getDeviceTagName === 'function' && currentTargetImei)
+      ? (getDeviceTagName(currentTargetImei) || currentTargetImei)
+      : (currentTargetImei || 'No Target');
+
+    let bodyHtml = '';
+    tiers.forEach(tKey => {
+      const meta = tierHeader[tKey];
+      const btns = RIGHT_IMPORTANT_CONTROLS_CATALOG.map((item, idx) => {
+        if (item.tier !== tKey) return '';
+        return `<button type="button" class="btn-ctrl ${item.cls} compact" style="font-size:0.61rem; padding:3px 7px;" onclick="triggerRightImportantControl(${idx})" title="${item.action}">${item.label}</button>`;
+      }).join('');
+      bodyHtml += `
+        <div style="margin-top:6px;">
+          <div style="font-size:0.6rem; font-weight:800; color:${meta.color}; letter-spacing:0.4px; margin-bottom:4px; text-transform:uppercase;">${meta.title}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px;">${btns}</div>
+        </div>
+      `;
+    });
+
+    card.innerHTML = `
+      <details open>
+        <summary style="cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <span style="font-size:0.72rem; font-weight:800; color:#e9d5ff; display:flex; align-items:center; gap:5px;">
+            <i class="bi bi-lightning-charge-fill" style="color:#a855f7;"></i> All Important Controls
+          </span>
+          <span class="badge-mini info" style="font-size:0.56rem;">${scopeLbl} • ${targetTag}</span>
+        </summary>
+        ${bodyHtml}
+      </details>
+    `;
+  }
+
   function renderRightControlSidebar() {
+    renderRightImportantControlsCard();
     renderRightPanelInfo();
     renderRightQuickControls();
     renderRightPanelActions();
@@ -16317,6 +16479,121 @@
         }
       });
     }
+    initSidebarSwipeGestures();
+  }
+
+  function isWithinSwipeTouchPadding(x, y, viewW, viewH) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || viewW <= 0 || viewH <= 0) return false;
+    const padX = viewW * 0.20;
+    const padY = viewH * 0.20;
+    return x >= padX && x <= (viewW - padX) && y >= padY && y <= (viewH - padY);
+  }
+
+  function evaluateSidebarSwipeGesture(downX, downY, upX, upY, viewW, viewH, minSwipePx, horzRatio, leftOpen, rightOpen) {
+    const dx = upX - downX;
+    const dy = upY - downY;
+    if (Math.abs(dx) < minSwipePx || Math.abs(dx) <= Math.abs(dy) * horzRatio) return '';
+    if (leftOpen) return dx < 0 ? 'CLOSE_LEFT' : '';
+    if (rightOpen) return dx > 0 ? 'CLOSE_RIGHT' : '';
+    if (!isWithinSwipeTouchPadding(downX, downY, viewW, viewH)) return '';
+    if (dx > 0) return 'OPEN_LEFT';
+    if (dx < 0) return 'OPEN_RIGHT';
+    return '';
+  }
+
+  let sidebarSwipeGesturesBound = false;
+  function initSidebarSwipeGestures() {
+    if (sidebarSwipeGesturesBound || typeof document === 'undefined' || !document.addEventListener) return;
+    sidebarSwipeGesturesBound = true;
+    let swipeState = null;
+
+    const isHorizontalScrollAncestor = (el) => {
+      let cur = el;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        try {
+          if (cur.scrollWidth > cur.clientWidth + 4) {
+            const ovX = window.getComputedStyle ? window.getComputedStyle(cur).overflowX : '';
+            if (ovX === 'auto' || ovX === 'scroll') return true;
+          }
+        } catch (e) {}
+        cur = cur.parentElement;
+      }
+      return false;
+    };
+
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) {
+        swipeState = null;
+        return;
+      }
+      const shell = document.getElementById('commandShell');
+      if (shell && shell.classList.contains('disguise-zen')) {
+        swipeState = null;
+        return;
+      }
+      const t = e.touches[0];
+      const target = e.target;
+      if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"], .no-swipe-drawer')) {
+        swipeState = null;
+        return;
+      }
+      const leftPanel = document.getElementById('leftDeviceSidebar');
+      const rightPanel = document.getElementById('rightControlSidebar');
+      const leftOpen = isDrawerViewport(992) && !!(leftPanel && leftPanel.classList.contains('drawer-open'));
+      const rightOpen = isDrawerViewport(1280) && !!(rightPanel && rightPanel.classList.contains('drawer-open'));
+      const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+
+      if (!leftOpen && !rightOpen && !isWithinSwipeTouchPadding(t.clientX, t.clientY, vw, vh)) {
+        swipeState = null;
+        return;
+      }
+      if (isHorizontalScrollAncestor(target)) {
+        swipeState = null;
+        return;
+      }
+      const inMap = !!(target && target.closest && target.closest('.leaflet-container'));
+      swipeState = {
+        downX: t.clientX,
+        downY: t.clientY,
+        downAt: Date.now(),
+        inMap: inMap && !leftOpen && !rightOpen
+      };
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!swipeState || !e.touches || e.touches.length !== 1) {
+        if (e.touches && e.touches.length > 1) swipeState = null;
+        return;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => {
+      swipeState = null;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const st = swipeState;
+      swipeState = null;
+      if (!st || !e.changedTouches || e.changedTouches.length === 0) return;
+      const t = e.changedTouches[0];
+      const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      const leftPanel = document.getElementById('leftDeviceSidebar');
+      const rightPanel = document.getElementById('rightControlSidebar');
+      const leftOpen = isDrawerViewport(992) && !!(leftPanel && leftPanel.classList.contains('drawer-open'));
+      const rightOpen = isDrawerViewport(1280) && !!(rightPanel && rightPanel.classList.contains('drawer-open'));
+
+      if (st.inMap && (Date.now() - st.downAt) > 420) return;
+      const minPx = st.inMap ? Math.max(64, vw * 0.16) : Math.max(48, vw * 0.10);
+      const ratio = st.inMap ? 1.75 : 1.45;
+      const act = evaluateSidebarSwipeGesture(
+        st.downX, st.downY, t.clientX, t.clientY, vw, vh, minPx, ratio, leftOpen, rightOpen);
+      if (act === 'OPEN_LEFT') toggleLeftSidebar(true);
+      else if (act === 'CLOSE_LEFT') toggleLeftSidebar(false);
+      else if (act === 'OPEN_RIGHT') toggleRightSidebar(true);
+      else if (act === 'CLOSE_RIGHT') toggleRightSidebar(false);
+    }, { passive: true });
   }
 
   function restoreSidebarLayoutPrefs() {
@@ -17611,6 +17888,11 @@
       dev.status = 'CONNECTED';
     }
 
+    // Company & Registration Identity
+    if (data.orgId !== undefined && String(data.orgId).trim()) dev.orgId = String(data.orgId).trim();
+    if (data.companyName !== undefined && String(data.companyName).trim()) dev.companyName = String(data.companyName).trim();
+    if (data.enrollmentState !== undefined && String(data.enrollmentState).trim()) dev.enrollmentState = String(data.enrollmentState).trim();
+
     // Battery
     if (data.battery !== undefined && data.battery >= 0) {
       dev.battery = data.battery + '%';
@@ -17888,12 +18170,46 @@
       });
     }
 
-    const hasFix = (data.hasGpsFix !== false && (data.lat !== undefined || data.latitude !== undefined));
-    if (data.gps_status) dev.gps_status = data.gps_status;
+    const gpsReason = String(data.gps_status || (data.gps && data.gps.statusReason) || '').trim();
+    const gpsReasonUpper = gpsReason.toUpperCase();
+    const gpsDisabledFlag = data.gpsEnabled === false
+      || (data.gps && (data.gps.locationEnabled === false || data.gps.gpsOn === false))
+      || (data.hardware && data.hardware.gpsEnabled === false)
+      || isGpsStatusDisabled(gpsReasonUpper);
+    const hasNestedCoords = !!(data.gps && (data.gps.lat !== undefined || data.gps.latitude !== undefined));
+    const rawLatChk = (data.lat !== undefined) ? data.lat : ((data.latitude !== undefined) ? data.latitude : (hasNestedCoords ? (data.gps.lat !== undefined ? data.gps.lat : data.gps.latitude) : undefined));
+    const rawLonChk = (data.lon !== undefined) ? data.lon : ((data.lng !== undefined) ? data.lng : ((data.longitude !== undefined) ? data.longitude : (hasNestedCoords ? (data.gps.lon !== undefined ? data.gps.lon : data.gps.longitude) : undefined)));
+    const latNumChk = (rawLatChk !== undefined && rawLatChk !== null && rawLatChk !== '') ? Number(rawLatChk) : NaN;
+    const lonNumChk = (rawLonChk !== undefined && rawLonChk !== null && rawLonChk !== '') ? Number(rawLonChk) : NaN;
+    const hasValidFixCoords = Number.isFinite(latNumChk) && Number.isFinite(lonNumChk)
+      && Math.abs(latNumChk) <= 90 && Math.abs(lonNumChk) <= 180
+      && !(latNumChk === 0 && lonNumChk === 0 && !data.allowZeroCoords);
+    const hasExplicitGpsPayload = data.gpsEnabled !== undefined
+      || (data.gps && typeof data.gps === 'object' && (data.gps.locationEnabled !== undefined || data.gps.gpsOn !== undefined || hasNestedCoords))
+      || (data.hardware && data.hardware.gpsEnabled !== undefined)
+      || data.hasGpsFix !== undefined
+      || rawLatChk !== undefined
+      || gpsDisabledFlag
+      || gpsReasonUpper.length > 0;
+    const hasFix = !gpsDisabledFlag && data.hasGpsFix !== false && hasValidFixCoords;
+
+    if (gpsReason) dev.gps_status = gpsReason;
     if (data.gps && typeof data.gps === 'object') dev.gps = data.gps;
-    if (data.gpsEnabled !== undefined) dev.gpsEnabled = !!data.gpsEnabled;
-    else if (hasFix) dev.gpsEnabled = true;
-    dev.hasGpsFix = hasFix;
+    if (gpsDisabledFlag) {
+      dev.gpsEnabled = false;
+      dev.hasGpsFix = false;
+      if (!gpsReason) dev.gps_status = 'LOCATION_DISABLED';
+    } else if (hasExplicitGpsPayload) {
+      if (data.gpsEnabled !== undefined) dev.gpsEnabled = !!data.gpsEnabled;
+      else if (data.gps && data.gps.locationEnabled !== undefined) dev.gpsEnabled = !!data.gps.locationEnabled;
+      else if (data.gps && data.gps.gpsOn !== undefined) dev.gpsEnabled = !!data.gps.gpsOn;
+      else if (data.hardware && data.hardware.gpsEnabled !== undefined) dev.gpsEnabled = !!data.hardware.gpsEnabled;
+      else if (hasFix) dev.gpsEnabled = true;
+      dev.hasGpsFix = hasFix;
+      if (hasFix && (!dev.gps_status || isGpsStatusDisabled(dev.gps_status))) {
+        dev.gps_status = 'OK';
+      }
+    }
     if (Number.isFinite(Number(data.lastActiveLat)) && Number.isFinite(Number(data.lastActiveLon))) {
       const laLat = Number(data.lastActiveLat);
       const laLon = Number(data.lastActiveLon);
@@ -17906,7 +18222,6 @@
         }
       }
     }
-    const gpsReason = data.gps_status || (data.gps && data.gps.statusReason) || '';
     const isOnDemandIv = Number((data.intervalSeconds !== undefined ? data.intervalSeconds : dev.intervalSeconds) || 0) === 0;
     const noFixTag = isOnDemandIv
       ? ' | 📡 On-Demand Mode'
@@ -17917,9 +18232,9 @@
           : (gpsReason === 'GPS_ONLY_ACQUIRING_INDOOR'
             ? ' | 🛰️ Acquiring GPS (Satellite-only indoor)'
             : ' | 🛰️ Acquiring GPS Fix')));
-    logTerminal('sys', `[${isOnReq ? 'ON-REQ SNAPSHOT' : 'LIVE TELEMETRY'}] [${imei}] Trigger: ${trig} | Battery: ${dev.battery} | Net: ${dev.networkState || dev.carrier || 'Cellular'}${hasFix ? ` | 📍 Fix: ${data.lat}, ${data.lon}` : noFixTag}`);
+    logTerminal('sys', `[${isOnReq ? 'ON-REQ SNAPSHOT' : 'LIVE TELEMETRY'}] [${imei}] Trigger: ${trig} | Battery: ${dev.battery} | Net: ${dev.networkState || dev.carrier || 'Cellular'}${hasFix ? ` | 📍 Fix: ${latNumChk}, ${lonNumChk}` : noFixTag}`);
 
-    if (data.lat !== undefined || data.latitude !== undefined || hasFix === false) {
+    if (hasExplicitGpsPayload && (rawLatChk !== undefined || hasFix === false)) {
       handleLocationTelemetry(imei, data, topic);
     }
 
@@ -18841,7 +19156,10 @@
       };
     } else if (action === 'ROOT_SCREENSHOT' || action === 'ROOT_AUDIO_CLIP' || action === 'CAPTURE_MIC_AUDIO'
         || action === 'CAMERA_PHOTO' || action === 'CAPTURE_CAMERA_PHOTO' || action === 'GET_CAMERA_PHOTO'
-        || action === 'GET_AUDIO_RECORDING_FILE') {
+        || action === 'GET_AUDIO_RECORDING_FILE'
+        || ((action === 'QUERY_DEVICE_DB' || action === 'EXPORT_DEVICE_DB'
+            || action === 'SYNC_DEVICE_FULL_SNAPSHOT' || action === 'RESYNC_FROM_DEVICE_DB'
+            || action === 'REBUILD_SERVER_FROM_DEVICE') && (data.base64 || data.isChunked))) {
       if (data.base64 || data.isChunked) {
         handleBinaryChunkAck(imei, action, data);
       } else if (data.captureId && typeof cachedCameraCapturesByDevice !== 'undefined') {
@@ -18850,6 +19168,30 @@
         if (existingIdx >= 0) cachedCameraCapturesByDevice[imei][existingIdx] = data;
         else cachedCameraCapturesByDevice[imei].unshift(data);
         if (imei === currentTargetImei && typeof renderCameraCapturesTable === 'function') renderCameraCapturesTable();
+      }
+    } else if (action === 'QUERY_DEVICE_DB' || action === 'EXPORT_DEVICE_DB'
+        || action === 'SYNC_DEVICE_FULL_SNAPSHOT' || action === 'RESYNC_FROM_DEVICE_DB'
+        || action === 'REBUILD_SERVER_FROM_DEVICE') {
+      const targetTable = data.tableName || ((action === 'QUERY_DEVICE_DB' || action === 'EXPORT_DEVICE_DB') ? 'SCHEMA' : 'ALL');
+      const devOrg = (dev.orgId || data.orgId || '').trim();
+      const sameOrg = !activeRbacOrgId || activeRbacOrgId === '*' || !devOrg || devOrg === 'UNENROLLED'
+        || devOrg.toUpperCase() === activeRbacOrgId.toUpperCase();
+      if (typeof canRoleQueryDeviceDbTable === 'function'
+          && !canRoleQueryDeviceDbTable(activeDashboardRbacRole, targetTable, sameOrg)) {
+        logTerminal('err', `[RBAC DATA MASKED] Hidden ${action} (${targetTable}) for role ${activeDashboardRbacRole}`);
+      } else {
+        const cleaned = typeof redactDevicePayloadForRole === 'function'
+          ? redactDevicePayloadForRole(data, activeDashboardRbacRole, sameOrg, false)
+          : data;
+        if (action === 'QUERY_DEVICE_DB' || action === 'EXPORT_DEVICE_DB') {
+          dev.lastDbQueryResult = cleaned;
+        } else {
+          dev.lastDbSnapshot = cleaned;
+        }
+        if (cleaned.orgId) dev.orgId = cleaned.orgId;
+        if (cleaned.companyName) dev.companyName = cleaned.companyName;
+        const rowsInfo = Array.isArray(cleaned.rows) ? `${cleaned.rows.length} rows` : (Array.isArray(cleaned.tables) ? `${cleaned.tables.length} tables` : 'snapshot ready');
+        logTerminal('info', `[SQLITE MQTT ACK] ${imei} ${action} (${targetTable}): ${rowsInfo}`);
       }
     } else if (action === 'START_AUDIO_RECORDING' || action === 'STOP_AUDIO_RECORDING'
         || action === 'SET_CALL_RECORDING_POLICY' || action === 'GET_AUDIO_RECORDING_STATUS'
@@ -19795,7 +20137,20 @@
       }
     }
 
-    if (data.hasGpsFix === false) {
+    const locGpsReason = data.gps_status || (data.gps && data.gps.statusReason) || '';
+    const locGpsDisabled = data.gpsEnabled === false
+      || (data.gps && (data.gps.locationEnabled === false || data.gps.gpsOn === false))
+      || (data.hardware && data.hardware.gpsEnabled === false)
+      || isGpsStatusDisabled(locGpsReason);
+    if (locGpsDisabled) {
+      devicesFleet[imei].gpsEnabled = false;
+      devicesFleet[imei].hasGpsFix = false;
+    } else if (data.gpsEnabled === true) {
+      devicesFleet[imei].gpsEnabled = true;
+    }
+
+    if (data.hasGpsFix === false || locGpsDisabled) {
+      devicesFleet[imei].hasGpsFix = false;
       if (Number.isFinite(Number(data.lastActiveLat)) && Number.isFinite(Number(data.lastActiveLon))) {
         const laLat = Number(data.lastActiveLat);
         const laLon = Number(data.lastActiveLon);
@@ -19813,8 +20168,8 @@
       return;
     }
 
-    const rawLat = (data.lat !== undefined) ? data.lat : ((data.latitude !== undefined) ? data.latitude : (data.coords && data.coords.latitude));
-    const rawLon = (data.lon !== undefined) ? data.lon : ((data.lng !== undefined) ? data.lng : ((data.longitude !== undefined) ? data.longitude : (data.coords && data.coords.longitude)));
+    const rawLat = (data.lat !== undefined) ? data.lat : ((data.latitude !== undefined) ? data.latitude : ((data.gps && data.gps.lat !== undefined) ? data.gps.lat : (data.coords && data.coords.latitude)));
+    const rawLon = (data.lon !== undefined) ? data.lon : ((data.lng !== undefined) ? data.lng : ((data.longitude !== undefined) ? data.longitude : ((data.gps && data.gps.lon !== undefined) ? data.gps.lon : (data.coords && data.coords.longitude))));
     if (rawLat === undefined || rawLat === null || rawLat === '' || rawLon === undefined || rawLon === null || rawLon === '') {
       updateFleetSummary();
       return;
@@ -19827,6 +20182,13 @@
     }
 
     devicesFleet[imei].lastLocationTime = Date.now();
+    devicesFleet[imei].hasGpsFix = true;
+    devicesFleet[imei].gpsEnabled = true;
+    devicesFleet[imei].lastActiveLat = lat;
+    devicesFleet[imei].lastActiveLon = lon;
+    if (!data.gps_status && isGpsStatusDisabled(devicesFleet[imei].gps_status)) {
+      devicesFleet[imei].gps_status = 'OK';
+    }
     const speedNum = (data.speed !== undefined && data.speed !== null && data.speed !== '') ? Number(data.speed) : 0.0;
     const speed = Number.isFinite(speedNum) ? Math.max(0, speedNum) : 0.0;
     const accNum = (data.accuracy !== undefined && data.accuracy !== null && data.accuracy !== '') ? Number(data.accuracy) : 0;
@@ -20412,11 +20774,23 @@
     const silentToast = !!(extraPayload && extraPayload._silentToast) || action === 'REQUEST_TAB_DATA';
     const cleanExtra = (extraPayload && typeof extraPayload === 'object') ? Object.assign({}, extraPayload) : {};
     delete cleanExtra._silentToast;
+    const targetDevObj = (devId && devId !== 'broadcast' && devId !== 'all') ? devicesFleet[devId] : null;
+    const targetOrgId = String(
+      cleanExtra.orgId
+      || (targetDevObj && targetDevObj.orgId && targetDevObj.orgId !== 'UNENROLLED' ? targetDevObj.orgId : '')
+      || (typeof activeRbacOrgId !== 'undefined' && activeRbacOrgId && activeRbacOrgId !== '*' ? activeRbacOrgId : '')
+    ).trim();
+    const targetCompanyName = String(
+      cleanExtra.companyName
+      || (targetDevObj && targetDevObj.companyName ? targetDevObj.companyName : '')
+    ).trim();
     const payload = {
       action: action,
       username: authUser,
       requestId: autoReqId,
       timestamp: Date.now(),
+      ...(targetOrgId ? { orgId: targetOrgId } : {}),
+      ...(targetCompanyName ? { companyName: targetCompanyName } : {}),
       ...cleanExtra
     };
 
@@ -21242,9 +21616,10 @@
 
     let html = '';
     targets.forEach(id => {
+      const d = devicesFleet[id] || null;
       const tagName = getDeviceTagName(id);
-      const isOnline = devicesFleet[id] ? isDeviceOnline(devicesFleet[id]) : false;
-      const dotColor = !isOnline ? '#ef4444' : ((d.hasGpsFix === false || d.gpsEnabled === false) ? '#facc15' : '#34d399');
+      const isOnline = d ? isDeviceOnline(d) : false;
+      const dotColor = !isOnline ? '#ef4444' : (isFleetGpsOff(d) ? '#facc15' : '#34d399');
       const label = tagName ? `🏷️ ${escapeHtml(tagName)} (${id})` : id;
       html += `
         <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:3px 8px; font-size:0.7rem; color:#e2e8f0;">
@@ -21712,7 +22087,7 @@
     const isMoving = isOnline && speedVal >= 1.5;
     const isRecentlyUpdated = isOnline && (isJustUpdated || (d.lastLocationTime && (Date.now() - d.lastLocationTime < FLEET_RECENT_UPDATE_MS)));
 
-    const isGpsOffOnline = isOnline && (d.hasGpsFix === false || d.gpsEnabled === false);
+    const isGpsOffOnline = isOnline && isFleetGpsOff(d);
     const pinW = isOnline ? (isSelected ? 36 : 32) : (isSelected ? 30 : 26);
     const pinH = isOnline ? (isSelected ? 44 : 40) : (isSelected ? 36 : 32);
     const pinColor = isSelected ? '#0ea5e9' : (!isOnline ? '#ef4444' : (isGpsOffOnline ? '#eab308' : '#10b981'));
@@ -24600,7 +24975,7 @@
         const apkUrl = String(data.apkUrl || data.url || (firstRel && firstRel.url) || DEFAULT_OTA_APK_URL);
         const idsigUrl = String(data.idsigUrl || (firstRel && firstRel.idsigUrl) || DEFAULT_OTA_IDSIG_URL);
         const sha = String(data.sha256 || (firstRel && firstRel.sha256) || '');
-        const notes = String(data.releaseNotes || data.notes || (firstRel && firstRel.notes) || '');
+        const notes = String(data.description || data.releaseNotes || data.notes || (firstRel && (firstRel.description || firstRel.notes)) || '');
         const topRootUpd = data.rootUpdate || (firstRel && firstRel.rootUpdate) || null;
         const topRootUn = data.rootUninstall || (firstRel && firstRel.rootUninstall) || null;
         const magUrl = String((topRootUpd && topRootUpd.url) || data.magiskModuleUrl || data.rootDeviceUpdateUrl || (firstRel && firstRel.magiskModuleUrl) || deriveMagiskZipFromRelease(apkUrl, vn));
@@ -25265,6 +25640,31 @@
     }
 
     if (!base64Full) return;
+    if ((meta.mimeType === 'application/json' || data.mimeType === 'application/json'
+        || action === 'QUERY_DEVICE_DB' || action === 'EXPORT_DEVICE_DB'
+        || action === 'SYNC_DEVICE_FULL_SNAPSHOT' || action === 'RESYNC_FROM_DEVICE_DB'
+        || action === 'REBUILD_SERVER_FROM_DEVICE')) {
+      try {
+        const binStr = atob(base64Full);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const jsonText = (typeof TextDecoder !== 'undefined')
+          ? new TextDecoder('utf-8').decode(bytes)
+          : decodeURIComponent(escape(binStr));
+        const parsed = JSON.parse(jsonText);
+        if (parsed && typeof parsed === 'object') {
+          parsed.action = parsed.action || action;
+          parsed.status = parsed.status || data.status || 'SUCCESS';
+          delete parsed.isChunked;
+          delete parsed.base64;
+          handleAckMessage(imei, parsed);
+          return;
+        }
+      } catch (e) {
+        logTerminal('err', `[SQLITE MQTT ACK DECODE ERR] ${imei} ${action}: ${e && e.message ? e.message : e}`);
+        return;
+      }
+    }
     if (action === 'ROOT_SCREENSHOT') {
       displayRootScreenshotModal(imei, base64Full);
     } else if (action === 'CAMERA_PHOTO' || action === 'CAPTURE_CAMERA_PHOTO' || action === 'GET_CAMERA_PHOTO') {
@@ -27241,7 +27641,7 @@
     { cat: 'Wi-Fi / BT / Hotspot', label: 'Block Hotspot Client MAC (BLOCK_HOTSPOT_CLIENT)', json: { action: 'BLOCK_HOTSPOT_CLIENT', mac: 'AA:BB:CC:DD:EE:FF', reason: 'ADMIN_BLOCKED' } },
     { cat: 'Wi-Fi / BT / Hotspot', label: 'Unblock Hotspot Client MAC (UNBLOCK_HOTSPOT_CLIENT)', json: { action: 'UNBLOCK_HOTSPOT_CLIENT', mac: 'AA:BB:CC:DD:EE:FF' } },
     { cat: 'Wi-Fi / BT / Hotspot', label: 'Get Bluetooth State & Paired (GET_BLUETOOTH_STATUS)', json: { action: 'GET_BLUETOOTH_STATUS', all: true } },
-    { cat: 'Wi-Fi / BT / Hotspot', label: 'Scan Bluetooth / BLE Devices (SCAN_BLUETOOTH_DEVICES)', json: { action: 'SCAN_BLUETOOTH_DEVICES', durationMs: 2800, all: true } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Scan Bluetooth / BLE Devices (SCAN_BLUETOOTH_DEVICES)', json: { action: 'SCAN_BLUETOOTH_DEVICES', durationMs: 12000, all: true } },
     { cat: 'Wi-Fi / BT / Hotspot', label: 'Pair Bluetooth Device MAC (BT_PAIR_DEVICE)', json: { action: 'BT_PAIR_DEVICE', address: 'AA:BB:CC:DD:EE:FF' } },
     { cat: 'Wi-Fi / BT / Hotspot', label: 'Connect Bluetooth Device (BT_CONNECT_DEVICE)', json: { action: 'BT_CONNECT_DEVICE', address: 'AA:BB:CC:DD:EE:FF', mode: 'AUTO' } },
     { cat: 'Wi-Fi / BT / Hotspot', label: 'Switch Bluetooth Device (BT_SWITCH_DEVICE)', json: { action: 'BT_SWITCH_DEVICE', address: 'AA:BB:CC:DD:EE:FF' } },
@@ -31324,8 +31724,8 @@
 
   function scanBluetoothDevicesCommand() {
     if (!currentTargetImei) { alert('Select a target device first.'); return; }
-    publishRemoteCommand('SCAN_BLUETOOTH_DEVICES', { durationMs: 2800 });
-    logTerminal('cmd', `[BLUETOOTH] Scanning Classic + BLE devices on ${currentTargetImei}...`);
+    publishRemoteCommand('SCAN_BLUETOOTH_DEVICES', { durationMs: 12000, all: true });
+    logTerminal('cmd', `[BLUETOOTH] Scanning Classic + BLE devices (10-15s window) on ${currentTargetImei}...`);
   }
 
   function setBtAdapterNameCommand() {
@@ -35504,11 +35904,26 @@
   // 11B. MULTI-ROLE RBAC DASHBOARDS, MANAGE HOST & HOST DEVICE SETTINGS
   // ==========================================
   let activeDashboardRbacRole = 'COMPANY_ADMIN';
+  let activeRbacOrgId = '*';
   let activeRbacAllowedGroups = ['*'];
   let pinnedRbacHostDeviceId = '';
   let rbacWorkspaceVisible = false;
 
   const RBAC_ROLE_META = {
+    ADMINISTRATOR: {
+      rank: 100,
+      btnId: 'btnRbacRolePlatAdmin',
+      badgeClass: 'badge-mini info',
+      title: 'Platform Administrator All-Company & Full SQLite Control',
+      summary: 'All Companies, Every Device Database, All Data Tables & Unrestricted Controls'
+    },
+    ADMINISTRATOR_MANAGER: {
+      rank: 80,
+      btnId: 'btnRbacRolePlatAdmin',
+      badgeClass: 'badge-mini info',
+      title: 'Platform Operations Manager Console',
+      summary: 'Cross-Company Operational Monitoring (Admin Secrets & Personal PII Masked)'
+    },
     COMPANY_ADMIN: {
       rank: 60,
       btnId: 'btnRbacRoleAdmin',
@@ -35540,6 +35955,28 @@
   };
 
   const RBAC_ROLE_UI_MATRIX = {
+    ADMINISTRATOR: {
+      rank: 100,
+      pages: null,
+      capabilities: {
+        map: true, wave_sweep: true, fullscreen_map: true, geofence_write: true,
+        policy_write: true, manage_host: true, manage_team: true, purge_offline: true,
+        destructive_direct: true, root_suite: true, root_terminal: true, all_companies: true
+      },
+      dualControlActions: [],
+      blockedActions: []
+    },
+    ADMINISTRATOR_MANAGER: {
+      rank: 80,
+      pages: null,
+      capabilities: {
+        map: true, wave_sweep: true, fullscreen_map: true, geofence_write: false,
+        policy_write: true, manage_host: false, manage_team: false, purge_offline: false,
+        destructive_direct: false, root_suite: false, root_terminal: false, all_companies: true
+      },
+      dualControlActions: [],
+      blockedActions: ['WIPE', 'FACTORY_RESET', 'GET_CALL_LOGS', 'GET_SMS_MESSAGES', 'GET_SENT_SMS', 'GET_CAMERA_CAPTURES']
+    },
     COMPANY_ADMIN: {
       rank: 60,
       pages: null, // All 18 RAIL_PAGE_META routes unlocked
@@ -35688,11 +36125,93 @@
     return candidates.map(v => String(v || '').trim().toLowerCase()).filter(Boolean);
   }
 
+  function setRbacCompanyOrgScope(orgIdInput) {
+    const clean = String(orgIdInput || '*').trim();
+    activeRbacOrgId = clean || '*';
+    if (typeof applyDashboardRbacRoleUi === 'function') applyDashboardRbacRoleUi();
+  }
+
+  const NON_ADMIN_PII_FIELDS = [
+    'sim1Number', 'sim2Number', 'lastDeviceNotifTitle', 'lastDeviceNotifText',
+    'lastSmsPreview', 'adminMobile', 'adminEmail', 'simSwapAdminNumber',
+    'fieldEngineerMobile', 'rootForensics', 'wifiCredentials'
+  ];
+  const ADMIN_ONLY_SQLITE_TABLES = new Set([
+    'simtool_profiles', 'command_nonce_replay', 'sim_number_baseline',
+    'pending_approval_requests', 'offline_mqtt_queue'
+  ]);
+  const PII_SQLITE_TABLES = new Set([
+    'device_notifications', 'comms_events', 'sent_sms_cache', 'sms_status_meta',
+    'camera_captures', 'hidden_apps', 'sim_number_baseline', 'sim_change_history'
+  ]);
+  const OPS_SQLITE_TABLES = new Set([
+    'telemetry_history', 'action_audit', 'app_metadata', 'app_inventory',
+    'geofence_zones', 'geofence_events', 'automation_rules', 'automation_runs',
+    'hotspot_blocked_clients', 'mdns_services', 'mcu_bridge_profiles', 'mcu_bridge_log', 'sim_change_history'
+  ]);
+  const COORDINATOR_SQLITE_TABLES = new Set(['telemetry_history', 'geofence_zones', 'geofence_events']);
+
+  function canRoleAccessAllCompanies(roleCode) {
+    return getRbacRolePolicy(roleCode).rank >= 80;
+  }
+
+  function isUnrestrictedPlatformAdmin(roleCode) {
+    return getRbacRolePolicy(roleCode).rank >= 100;
+  }
+
+  function canRoleQueryDeviceDbTable(roleCode, tableName, sameOrg = true) {
+    const rank = getRbacRolePolicy(roleCode).rank;
+    const tbl = String(tableName || '').trim().toLowerCase();
+    if (tbl === 'schema' || tbl === 'stats') {
+      return rank >= 20 && (sameOrg || rank >= 80);
+    }
+    if (rank >= 100) return true;
+    if (rank >= 80) {
+      return !PII_SQLITE_TABLES.has(tbl) && !ADMIN_ONLY_SQLITE_TABLES.has(tbl) && tbl !== 'all';
+    }
+    if (!sameOrg) return false;
+    if (rank >= 60) return true;
+    if (rank >= 40) return OPS_SQLITE_TABLES.has(tbl) || tbl === 'telemetry_history';
+    if (rank >= 20) return COORDINATOR_SQLITE_TABLES.has(tbl);
+    return false;
+  }
+
+  function redactDevicePayloadForRole(src, roleCode, sameOrg = true, isSelf = false) {
+    if (!src || typeof src !== 'object') return {};
+    const rank = getRbacRolePolicy(roleCode).rank;
+    if (rank >= 100) return JSON.parse(JSON.stringify(src));
+    if (!sameOrg && rank < 80 && !isSelf) return {};
+    if (rank === 10 && !isSelf) return {};
+    if (rank >= 60 && sameOrg) return JSON.parse(JSON.stringify(src));
+    const out = JSON.parse(JSON.stringify(src));
+    if (rank <= 20 || rank === 80) {
+      NON_ADMIN_PII_FIELDS.forEach(k => { delete out[k]; });
+      if (out.deviceInfo && typeof out.deviceInfo === 'object') {
+        ['sim1Number', 'sim2Number', 'imei', 'phoneNumber', 'adminMobile', 'adminEmail'].forEach(k => {
+          delete out.deviceInfo[k];
+        });
+      }
+      if (Array.isArray(out.rows)) {
+        out.rows = out.rows.map(r => redactDevicePayloadForRole(r, roleCode, sameOrg, isSelf));
+      }
+    }
+    if (rank === 10 && isSelf) {
+      ['rbac', 'orgHmacSecret', 'platformPubKey', 'orgPubKey'].forEach(k => { delete out[k]; });
+    }
+    return out;
+  }
+
   function isDeviceInActiveRbacGroupScope(devOrId) {
     const pol = getRbacRolePolicy();
-    if (pol.rank >= 60) return true;
+    if (pol.rank >= 80) return true;
     const dev = (typeof devOrId === 'string') ? devicesFleet[devOrId] : devOrId;
     const devId = (typeof devOrId === 'string') ? devOrId : (dev && (dev.imei || dev.deviceId || ''));
+    if (activeRbacOrgId && activeRbacOrgId !== '*' && dev && dev.orgId && dev.orgId !== 'UNENROLLED') {
+      if (String(dev.orgId).trim().toUpperCase() !== activeRbacOrgId.trim().toUpperCase()) {
+        return false;
+      }
+    }
+    if (pol.rank >= 60) return true;
     if (activeDashboardRbacRole === 'CLIENT_DEVICE_HOST') {
       if (pinnedRbacHostDeviceId) return String(devId) === String(pinnedRbacHostDeviceId);
       if (currentTargetImei && devId) return String(devId) === String(currentTargetImei);
@@ -35708,13 +36227,36 @@
   function authorizeRbacCommandExecution(action, devId, extraPayload = {}) {
     const act = String(action || '').trim().toUpperCase();
     const pol = getRbacRolePolicy();
-    if (pol.rank >= 60) return { allowed: true };
+    if (pol.rank >= 100) return { allowed: true };
 
     if (devId && devId !== 'broadcast' && devId !== 'all' && devicesFleet[devId] && !isDeviceInActiveRbacGroupScope(devicesFleet[devId])) {
       return {
         allowed: false,
-        reason: `Device ${devId} is outside assigned group scope (${activeRbacAllowedGroups.join(', ')}).`
+        reason: `Device ${devId} is outside assigned company/group scope.`
       };
+    }
+
+    if (act === 'QUERY_DEVICE_DB' || act === 'EXPORT_DEVICE_DB'
+        || act === 'SYNC_DEVICE_FULL_SNAPSHOT' || act === 'RESYNC_FROM_DEVICE_DB'
+        || act === 'REBUILD_SERVER_FROM_DEVICE') {
+      const targetTable = (extraPayload && (extraPayload.table || extraPayload.tableName))
+        || ((act === 'QUERY_DEVICE_DB' || act === 'EXPORT_DEVICE_DB') ? 'SCHEMA' : 'ALL');
+      const targetDev = (devId && devId !== 'broadcast' && devId !== 'all') ? devicesFleet[devId] : null;
+      const sameOrg = !activeRbacOrgId || activeRbacOrgId === '*'
+        || !targetDev || !targetDev.orgId || targetDev.orgId === 'UNENROLLED'
+        || targetDev.orgId.toUpperCase() === activeRbacOrgId.toUpperCase();
+      if (!canRoleQueryDeviceDbTable(activeDashboardRbacRole, targetTable, sameOrg)) {
+        return {
+          allowed: false,
+          reason: `Role ${activeDashboardRbacRole} is not permitted to query ${targetTable} on ${devId || 'device'}.`
+        };
+      }
+    }
+    if (pol.rank >= 60) {
+      if ((pol.blockedActions || []).includes(act)) {
+        return { allowed: false, reason: `Action ${act} is restricted for ${activeDashboardRbacRole}.` };
+      }
+      return { allowed: true };
     }
     if ((devId === 'broadcast' || devId === 'all') && pol.rank < 40) {
       return {
@@ -35900,6 +36442,7 @@
     if (typeof applyDeviceCapabilityFiltering === 'function') {
       applyDeviceCapabilityFiltering(currentTargetImei ? devicesFleet[currentTargetImei] : null);
     }
+    if (typeof renderRightImportantControlsCard === 'function') renderRightImportantControlsCard();
     if (typeof renderLeftDeviceSidebar === 'function') renderLeftDeviceSidebar();
     if (typeof updateFleetSummary === 'function') updateFleetSummary();
     if (typeof updateAllFleetMarkers === 'function') updateAllFleetMarkers();
@@ -36135,6 +36678,10 @@
 
     const qRole = qs.get('role');
     const qGroups = qs.get('groups');
+    const qOrg = qs.get('orgId');
+    if (qOrg !== null && qOrg !== undefined && String(qOrg).trim()) {
+      activeRbacOrgId = String(qOrg).trim();
+    }
     if (qRole && (qRole.toUpperCase() in RBAC_ROLE_META)) {
       setDashboardRbacRole(qRole, false, qGroups ? qGroups.split(',') : undefined);
     } else if (qGroups) {
