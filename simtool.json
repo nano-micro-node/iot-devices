@@ -1,18 +1,18 @@
 {
   "package": "com.simtool",
   "appName": "SIM Tool",
-  "versionName": "6.1.4",
-  "versionCode": 189,
-  "builtAt": "2026-12-15T13:18:47Z",
+  "versionName": "6.1.5",
+  "versionCode": 190,
+  "builtAt": "2026-12-15T14:24:00Z",
   "minSdk": 21,
   "targetSdk": 33,
-  "description": "Release v6.1.4: Direct silent SET_NATIVE_POWER_OFF_PASSWORD ON/OFF without OS Settings UI redirect, verified multi-key OEM writes, and minimal simtool.json manifest",
-  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.1.4.apk",
-  "sha256": "cc96593726714012093497c7e042a66a1a53481802be9e078b8d3bc8ae65d3ae",
-  "sizeBytes": 2292977,
+  "description": "Release v6.1.5: Fast multi-key Root + ContentResolver SET_NATIVE_POWER_OFF_PASSWORD ON/OFF, silent non-root PIN_GATE fallback without Settings UI redirect, and minimal simtool.json",
+  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.1.5.apk",
+  "sha256": "3c76f5c89cd256184e1fa11273dc691050d6b5afccfa3403aa95fc222e6249a8",
+  "sizeBytes": 2297073,
   "rootUpdate": {
-    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.4.zip",
-    "sha256": "0ac72c3a6b6f2724620bbc219f4c99bab41ae9f511bd1815eaa75e223ec20232",
+    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.5.zip",
+    "sha256": "31f19d5585eb85378a63ced8f6084706a49f58589b781910a05e405fdfd632ac",
     "sizeBytes": 2246832
   }
 }
