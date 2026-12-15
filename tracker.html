@@ -4366,6 +4366,36 @@
     .auto-panel-fullscreen #autoSimTraceOutput {
       max-height: 45vh !important;
     }
+    body.light-theme {
+      --bg-dark: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-panel: #e2e8f0;
+      --bg-header: #ffffff;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    body.light-theme .top-bar,
+    body.light-theme .nav-rail,
+    body.light-theme .control-card,
+    body.light-theme .panel-card,
+    body.light-theme .sidebar,
+    body.light-theme .right-sidebar {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.light-theme .form-control {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.light-theme .btn-outline {
+      color: #0f172a !important;
+      border-color: #94a3b8 !important;
+    }
   </style>
 </head>
 <body>
@@ -4399,6 +4429,11 @@
     </div>
 
     <div class="header-actions">
+      <!-- Dashboard Light / Dark Theme Setting Toggle -->
+      <button class="badge-broker" id="btnDashThemeToggle" onclick="toggleDashboardUiTheme()" style="cursor:pointer; border:1px solid rgba(168,85,247,0.4); background:rgba(168,85,247,0.12); color:#c084fc; display:flex; align-items:center; gap:5px; padding:4px 9px; border-radius:20px; font-weight:700; font-size:0.74rem;" title="Switch Dashboard Dark / Light Mode">
+        <i class="bi bi-moon-stars-fill" id="icoDashThemeToggle"></i> <span id="lblDashThemeToggle">Dark</span>
+      </button>
+
       <!-- MQTT Auth & User Topic Prefix Pill -->
       <button class="badge-broker" id="btnOpenMqttAuth" onclick="openMqttAuthModal(false)" style="cursor:pointer; border:1px solid rgba(56,189,248,0.35); background:rgba(56,189,248,0.1); color:#38bdf8; display:flex; align-items:center; gap:5px; padding:4px 9px; border-radius:20px; font-weight:600; font-size:0.75rem;" title="Click to switch MQTT User Account &amp; Topic Prefix">
         <i class="bi bi-person-badge-fill"></i> <span id="topAuthUserText">Login Required</span>
@@ -5914,11 +5949,11 @@
               <!-- Populated dynamically via ROOT_RADIO_DEFS with Live Status + Enable/Disable -->
             </div>
 
-            <div class="mdm-sub-heading"><i class="bi bi-brightness-high-fill"></i> Display, Audio &amp; Ringer Live Controls</div>
+            <div class="mdm-sub-heading"><i class="bi bi-brightness-high-fill"></i> Display, Brightness, DND, Theme &amp; Audio Live Controls</div>
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:8px; margin-bottom:10px;">
               <div class="control-row" style="margin:0;">
-                <label style="font-size:0.7rem; color:#94a3b8;">Brightness (<span id="lblBrightnessVal">--</span>):</label>
-                <input type="range" id="rngRootBrightness" min="5" max="255" value="150" style="flex:1;" oninput="document.getElementById('lblBrightnessVal').textContent=this.value">
+                <label style="font-size:0.7rem; color:#94a3b8;">Brightness (<span id="lblBrightnessVal">--%</span>):</label>
+                <input type="range" id="rngRootBrightness" min="1" max="100" value="60" style="flex:1;" oninput="document.getElementById('lblBrightnessVal').textContent=this.value+'%'">
                 <button class="btn-ctrl btn-secondary compact" onclick="setRootBrightness(false)">Set</button>
                 <button class="btn-ctrl btn-outline compact" id="btnBrightnessAuto" onclick="setRootBrightness(true)">Auto</button>
               </div>
@@ -5934,8 +5969,8 @@
               </div>
               <div class="control-row" style="margin:0;">
                 <label style="font-size:0.7rem; color:#94a3b8;">Rotation <span class="bin-status-pill unk" id="st_hw_rotationLocked">--</span>:</label>
-                <button type="button" class="bin-btn" id="btnEn_hw_rotationLocked" onclick="publishRemoteCommand('ROOT_DISPLAY_AUDIO', { subAction: 'ROTATION_LOCK', locked: true })">Lock Portrait</button>
-                <button type="button" class="bin-btn" id="btnDis_hw_rotationLocked" onclick="publishRemoteCommand('ROOT_DISPLAY_AUDIO', { subAction: 'ROTATION_LOCK', locked: false })">Auto-Rotate</button>
+                <button type="button" class="bin-btn" id="btnEn_hw_rotationLocked" onclick="dispatchTargetOrGroupCommand('ROOT_DISPLAY_AUDIO', { subAction: 'ROTATION_LOCK', locked: true })">Lock Portrait</button>
+                <button type="button" class="bin-btn" id="btnDis_hw_rotationLocked" onclick="dispatchTargetOrGroupCommand('ROOT_DISPLAY_AUDIO', { subAction: 'ROTATION_LOCK', locked: false })">Auto-Rotate</button>
               </div>
               <div class="control-row" style="margin:0;">
                 <label style="font-size:0.7rem; color:#94a3b8;">Ringer <span class="bin-status-pill unk" id="st_hw_ringerMode">--</span>:</label>
@@ -5944,9 +5979,31 @@
                 <button class="btn-ctrl btn-outline compact" id="btnRingerSilent" onclick="setRootRingerMode('SILENT')">Silent</button>
               </div>
               <div class="control-row" style="margin:0;">
+                <label style="font-size:0.7rem; color:#94a3b8;">Theme &amp; DND:</label>
+                <button class="btn-ctrl btn-secondary compact" onclick="dispatchTargetOrGroupCommand('SET_DARK_MODE', {})">Dark Mode</button>
+                <button class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_LIGHT_MODE', {})">Light Mode</button>
+                <button class="btn-ctrl btn-danger compact" onclick="dispatchTargetOrGroupCommand('SET_DND', { mode: 'PRIORITY', enabled: true })">DND ON</button>
+                <button class="btn-ctrl btn-success compact" onclick="dispatchTargetOrGroupCommand('SET_DND', { mode: 'OFF', enabled: false })">DND OFF</button>
+              </div>
+              <div class="control-row" style="margin:0;">
                 <label style="font-size:0.7rem; color:#94a3b8;">Media Vol (<span id="lblMediaVolVal">--%</span>):</label>
                 <input type="range" id="rngMediaVol" min="0" max="100" value="50" style="flex:1;" oninput="document.getElementById('lblMediaVolVal').textContent=this.value+'%'">
                 <button class="btn-ctrl btn-secondary compact" onclick="setStreamVolCommand(3, 'rngMediaVol')">Set</button>
+              </div>
+              <div class="control-row" style="margin:0;">
+                <label style="font-size:0.7rem; color:#94a3b8;">Ring Vol (<span id="lblRingVolVal">--%</span>):</label>
+                <input type="range" id="rngRingVol" min="0" max="100" value="70" style="flex:1;" oninput="document.getElementById('lblRingVolVal').textContent=this.value+'%'">
+                <button class="btn-ctrl btn-secondary compact" onclick="setStreamVolCommand(2, 'rngRingVol')">Set</button>
+              </div>
+              <div class="control-row" style="margin:0;">
+                <label style="font-size:0.7rem; color:#94a3b8;">Notif Vol (<span id="lblNotifVolVal">--%</span>):</label>
+                <input type="range" id="rngNotifVol" min="0" max="100" value="65" style="flex:1;" oninput="document.getElementById('lblNotifVolVal').textContent=this.value+'%'">
+                <button class="btn-ctrl btn-secondary compact" onclick="setStreamVolCommand(5, 'rngNotifVol')">Set</button>
+              </div>
+              <div class="control-row" style="margin:0;">
+                <label style="font-size:0.7rem; color:#94a3b8;">Alarm Vol (<span id="lblAlarmVolVal">--%</span>):</label>
+                <input type="range" id="rngAlarmVol" min="0" max="100" value="80" style="flex:1;" oninput="document.getElementById('lblAlarmVolVal').textContent=this.value+'%'">
+                <button class="btn-ctrl btn-secondary compact" onclick="setStreamVolCommand(4, 'rngAlarmVol')">Set</button>
               </div>
             </div>
 
@@ -7051,11 +7108,14 @@
                   </div>
                   <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;">
                     <button type="button" class="btn-ctrl btn-outline compact" onclick="sendTvRemoteKey('MEDIA_REWIND')" title="Rewind"><i class="bi bi-rewind-fill"></i></button>
+                    <button type="button" class="btn-ctrl btn-success compact" onclick="sendMediaTransportCommand('MEDIA_PLAY')" title="Start / Play"><i class="bi bi-play-fill"></i></button>
+                    <button type="button" class="btn-ctrl btn-warning compact" onclick="sendMediaTransportCommand('MEDIA_PAUSE')" title="Pause"><i class="bi bi-pause-fill"></i></button>
                     <button type="button" class="btn-ctrl btn-primary compact" onclick="sendTvRemoteKey('MEDIA_PLAY_PAUSE')" title="Play/Pause"><i class="bi bi-play-pause-fill"></i> Play/Pause</button>
-                    <button type="button" class="btn-ctrl btn-outline compact" onclick="sendTvRemoteKey('MEDIA_STOP')" title="Stop"><i class="bi bi-stop-fill"></i></button>
+                    <button type="button" class="btn-ctrl btn-danger compact" onclick="sendTvRemoteKey('MEDIA_STOP')" title="Stop"><i class="bi bi-stop-fill"></i></button>
                     <button type="button" class="btn-ctrl btn-outline compact" onclick="sendTvRemoteKey('MEDIA_FAST_FORWARD')" title="Fast Forward"><i class="bi bi-fast-forward-fill"></i></button>
                     <button type="button" class="btn-ctrl btn-outline compact" onclick="sendTvRemoteKey('MEDIA_PREVIOUS')" title="Previous"><i class="bi bi-skip-backward-fill"></i></button>
                     <button type="button" class="btn-ctrl btn-outline compact" onclick="sendTvRemoteKey('MEDIA_NEXT')" title="Next"><i class="bi bi-skip-forward-fill"></i></button>
+                    <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('GET_MEDIA_STATUS')" title="Media Status"><i class="bi bi-disc"></i></button>
                   </div>
                   <div style="display:flex; flex-wrap:wrap; gap:5px;" data-cap="ROOT">
                     <button type="button" class="btn-ctrl btn-outline compact" onclick="sendTvRemoteKey('TV_INPUT')">Input</button>
@@ -8828,6 +8888,95 @@
                 <span style="font-size:0.68rem; color:#94a3b8; min-width:95px;">Ring (<strong id="lblUniVolRing">70%</strong>)</span>
                 <input type="range" id="rngUniVolRing" min="0" max="100" value="70" style="flex:1;" oninput="document.getElementById('lblUniVolRing').textContent=this.value+'%'">
                 <button type="button" class="btn-ctrl btn-secondary compact" onclick="setUniversalStreamVolCommand('RING', 'rngUniVolRing')">Set</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:0.68rem; color:#94a3b8; min-width:95px;">Notification (<strong id="lblUniVolNotif">65%</strong>)</span>
+                <input type="range" id="rngUniVolNotif" min="0" max="100" value="65" style="flex:1;" oninput="document.getElementById('lblUniVolNotif').textContent=this.value+'%'">
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="setUniversalStreamVolCommand('NOTIFICATION', 'rngUniVolNotif')">Set</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:0.68rem; color:#94a3b8; min-width:95px;">Voice Call (<strong id="lblUniVolCall">70%</strong>)</span>
+                <input type="range" id="rngUniVolCall" min="0" max="100" value="70" style="flex:1;" oninput="document.getElementById('lblUniVolCall').textContent=this.value+'%'">
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="setUniversalStreamVolCommand('VOICE_CALL', 'rngUniVolCall')">Set</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('ADJUST_VOLUME', { stream: 'MUSIC', delta: -2 })">Vol -</button>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="dispatchTargetOrGroupCommand('ADJUST_VOLUME', { stream: 'MUSIC', delta: 2 })">Vol +</button>
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="dispatchTargetOrGroupCommand('SET_MASTER_VOLUME_MUTED', { muted: true })">Mute All</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="dispatchTargetOrGroupCommand('SET_MASTER_VOLUME_MUTED', { muted: false })">Unmute All</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_RINGER_MODE', { mode: 'NORMAL' })">Normal</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_RINGER_MODE', { mode: 'VIBRATE' })">Vibrate</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_RINGER_MODE', { mode: 'SILENT' })">Silent</button>
+                <button type="button" class="btn-ctrl btn-danger compact" onclick="dispatchTargetOrGroupCommand('SET_DND', { mode: 'PRIORITY', enabled: true })">DND ON</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="dispatchTargetOrGroupCommand('SET_DND', { mode: 'OFF', enabled: false })">DND OFF</button>
+              </div>
+            </div>
+
+            <!-- Brightness & Dark/Light Basic Display Bar -->
+            <div style="background:#070d14; border:1px solid rgba(245,158,11,0.22); border-radius:8px; padding:8px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                <span style="font-size:0.7rem; font-weight:700; color:#fbbf24;"><i class="bi bi-brightness-high-fill"></i> Brightness, Screen &amp; Dark/Light Mode</span>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('GET_DISPLAY_AUDIO_STATUS', {})">Sync State</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                <span style="font-size:0.68rem; color:#94a3b8; min-width:95px;">Brightness (<strong id="lblUniBrtPct">60%</strong>)</span>
+                <input type="range" id="rngUniBrightness" min="1" max="100" value="60" style="flex:1;" oninput="document.getElementById('lblUniBrtPct').textContent=this.value+'%'">
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="setUniversalBrightnessCommand(false)">Set</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="setUniversalBrightnessCommand(true)">Auto</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="dispatchTargetOrGroupCommand('SET_DARK_MODE', {})"><i class="bi bi-moon-stars-fill"></i> Dark Mode</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_LIGHT_MODE', {})"><i class="bi bi-sun-fill"></i> Light Mode</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_DEVICE_SETTING', { setting: 'AUTO_ROTATE', enabled: true })">Auto-Rotate</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_DEVICE_SETTING', { setting: 'AUTO_ROTATE', enabled: false })">Lock Portrait</button>
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="dispatchTargetOrGroupCommand('SET_DEVICE_SETTING', { setting: 'TORCH', enabled: true })">Torch ON</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SET_DEVICE_SETTING', { setting: 'TORCH', enabled: false })">Torch OFF</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="dispatchTargetOrGroupCommand('WAKE_SCREEN', {})">Wake</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('SLEEP_SCREEN', {})">Sleep</button>
+              </div>
+            </div>
+
+            <!-- Universal YouTube, Audio & Video Media Player Controller + Live Events -->
+            <div style="background:#070d14; border:1px solid rgba(99,102,241,0.32); border-radius:8px; padding:8px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+                <span style="font-size:0.72rem; font-weight:700; color:#a5b4fc;"><i class="bi bi-youtube" style="color:#ef4444;"></i> YouTube Bind &amp; Live Media Controller</span>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <button type="button" id="btnToggleMediaMonitor" class="btn-ctrl btn-outline compact" onclick="toggleMediaLiveMonitorFromUi()" title="Toggle Live Media Session & Playback Event Stream">
+                    <i class="bi bi-broadcast"></i> Enable Live Media
+                  </button>
+                  <span class="badge-mini info" id="lblMediaNowPlayingBadge">IDLE</span>
+                </div>
+              </div>
+              <div id="mediaNowPlayingSummary" style="font-size:0.66rem; color:#94a3b8; margin-bottom:6px;">No active media session queried yet. Click Refresh or Enable Live Media.</div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
+                <input type="text" id="inpMediaPlayUrl" class="form-control compact" style="flex:1; min-width:170px;" placeholder="YouTube URL (https://youtu.be/...), video ID, query, or mp3/mp4 URL...">
+                <button type="button" class="btn-ctrl btn-danger compact" onclick="playYoutubeFromUi()"><i class="bi bi-youtube"></i> Send &amp; Play YouTube</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="playMediaSourceFromUi('PLAY_AUDIO')"><i class="bi bi-music-note-beamed"></i> Play Audio</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="playMediaSourceFromUi('PLAY_VIDEO')"><i class="bi bi-film"></i> Play Video</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;">
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('GET_MEDIA_STATUS')"><i class="bi bi-arrow-repeat"></i> Refresh</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="sendMediaTransportCommand('MEDIA_PLAY')"><i class="bi bi-play-fill"></i> Start / Play</button>
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="sendMediaTransportCommand('MEDIA_PAUSE')"><i class="bi bi-pause-fill"></i> Pause</button>
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="sendMediaTransportCommand('MEDIA_PLAY_PAUSE')"><i class="bi bi-play-pause-fill"></i> Play/Pause</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_PREVIOUS')"><i class="bi bi-skip-backward-fill"></i> Prev</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_NEXT')"><i class="bi bi-skip-forward-fill"></i> Next</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_REWIND', { deltaSec: 10 })"><i class="bi bi-rewind-fill"></i> -10s</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_FAST_FORWARD', { deltaSec: 10 })"><i class="bi bi-fast-forward-fill"></i> +10s</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_BACK')"><i class="bi bi-arrow-left"></i> App Back</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_VOLUME_DOWN')"><i class="bi bi-volume-down-fill"></i> Vol -</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_VOLUME_UP')"><i class="bi bi-volume-up-fill"></i> Vol +</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="sendMediaTransportCommand('MEDIA_MUTE')"><i class="bi bi-volume-mute-fill"></i> Mute</button>
+                <button type="button" class="btn-ctrl btn-danger compact" onclick="sendMediaTransportCommand('STOP_MEDIA')"><i class="bi bi-stop-fill"></i> Stop Media</button>
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="sendMediaTransportCommand('CLOSE_APP')"><i class="bi bi-box-arrow-left"></i> Close App</button>
+                <button type="button" class="btn-ctrl btn-danger compact" onclick="sendMediaTransportCommand('STOP_APP')"><i class="bi bi-x-octagon-fill"></i> Stop App</button>
+              </div>
+              <div style="background:#040811; border:1px solid rgba(56,189,248,0.18); border-radius:6px; padding:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span style="font-size:0.64rem; font-weight:700; color:#7dd3fc;"><i class="bi bi-activity"></i> Live Media &amp; YouTube Status Events</span>
+                  <span class="badge-mini info" id="lblMediaEventsCount">0 events</span>
+                </div>
+                <div id="mediaLiveEventsBox" style="font-family:monospace; font-size:0.62rem; color:#cbd5e1; max-height:110px; overflow-y:auto; white-space:pre-wrap; line-height:1.35;">Enable Live Media or send a YouTube URL to view real-time status events.</div>
               </div>
             </div>
 
@@ -11120,13 +11269,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.1.5)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.2.6)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.1.5.apk" target="_blank" download="simtool_6.1.5.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_6.1.5.apk (v6.1.5 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.2.6.apk" target="_blank" download="simtool_6.2.6.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_6.2.6.apk (v6.2.6 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -11137,11 +11286,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.5.zip" target="_blank" download="simtool_magisk_privapp_6.1.5.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.1.5.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.2.6.zip" target="_blank" download="simtool_magisk_privapp_6.2.6.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.2.6.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.1.5.zip" target="_blank" download="simtool_magisk_uninstall_6.1.5.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.1.5.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.2.6.zip" target="_blank" download="simtool_magisk_uninstall_6.2.6.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.2.6.zip
             </a>
           </div>
         </div>
@@ -16221,6 +16370,9 @@
     { tier: 'ADMIN', label: 'OTA Check', action: 'CHECK_OTA_UPDATE', params: {}, cls: 'btn-outline' },
     { tier: 'ADMIN', label: 'Lock All', action: 'SET_ALL_SETTINGS_LOCK', params: { locked: true }, cls: 'btn-warning' },
     { tier: 'ADMIN', label: 'Unlock All', action: 'SET_ALL_SETTINGS_LOCK', params: { locked: false }, cls: 'btn-outline' },
+    { tier: 'ADMIN', label: 'PwrPwd ON', action: 'SET_NATIVE_POWER_OFF_PASSWORD', params: { enabled: true, allowUiOpen: false }, cls: 'btn-success' },
+    { tier: 'ADMIN', label: 'PwrPwd OFF', action: 'SET_NATIVE_POWER_OFF_PASSWORD', params: { enabled: false, allowUiOpen: false }, cls: 'btn-outline' },
+    { tier: 'ADMIN', label: 'OEM Profile', action: 'GET_OEM_DEVICE_PROFILE', params: {}, cls: 'btn-primary' },
 
     // MANAGER tier (shown together with Coordinator for Admin & Manager)
     { tier: 'MANAGER', label: 'Wi-Fi ON', action: 'SET_DEVICE_SETTING', params: { setting: 'WIFI', enabled: true }, cls: 'btn-success' },
@@ -16239,6 +16391,17 @@
     { tier: 'MANAGER', label: 'Allow Reset', action: 'UNBLOCK_FACTORY_RESET', params: {}, cls: 'btn-danger' },
     { tier: 'MANAGER', label: 'Cam Off', action: 'SET_CAMERA_DISABLED', params: { disabled: true }, cls: 'btn-warning' },
     { tier: 'MANAGER', label: 'Cam On', action: 'SET_CAMERA_DISABLED', params: { disabled: false }, cls: 'btn-success' },
+    { tier: 'MANAGER', label: 'OTG ON', action: 'SET_DEVICE_SETTING', params: { setting: 'USB_OTG', enabled: true }, cls: 'btn-success' },
+    { tier: 'MANAGER', label: 'OTG OFF', action: 'SET_DEVICE_SETTING', params: { setting: 'USB_OTG', enabled: false }, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'Refresh 60', action: 'SET_DEVICE_SETTING', params: { setting: 'REFRESH_RATE', hz: '60', enabled: false }, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'Refresh 120', action: 'SET_DEVICE_SETTING', params: { setting: 'REFRESH_RATE', hz: '120', enabled: true }, cls: 'btn-primary' },
+    { tier: 'MANAGER', label: 'Dark Mode', action: 'SET_DEVICE_SETTING', params: { setting: 'DARK_MODE', enabled: true }, cls: 'btn-secondary' },
+    { tier: 'MANAGER', label: 'Light Mode', action: 'SET_DEVICE_SETTING', params: { setting: 'DARK_MODE', enabled: false }, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'Bright 80%', action: 'SET_BRIGHTNESS', params: { percent: 80, auto: false }, cls: 'btn-warning' },
+    { tier: 'MANAGER', label: 'Bright 25%', action: 'SET_BRIGHTNESS', params: { percent: 25, auto: false }, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'Auto Bright', action: 'SET_BRIGHTNESS', params: { auto: true }, cls: 'btn-outline' },
+    { tier: 'MANAGER', label: 'DND ON', action: 'SET_DND', params: { mode: 'PRIORITY', enabled: true }, cls: 'btn-danger' },
+    { tier: 'MANAGER', label: 'DND OFF', action: 'SET_DND', params: { mode: 'OFF', enabled: false }, cls: 'btn-success' },
     { tier: 'MANAGER', label: 'Audit Log', action: 'GET_ACTION_AUDIT', params: {}, cls: 'btn-outline' },
 
     // COORDINATOR tier (visible to Coordinator, Manager, and Admin)
@@ -16247,6 +16410,18 @@
     { tier: 'COORDINATOR', label: 'GPS Lock ON', action: 'LOCK_GPS_ON', params: {}, cls: 'btn-success' },
     { tier: 'COORDINATOR', label: 'Unlock GPS', action: 'UNLOCK_GPS', params: {}, cls: 'btn-outline' },
     { tier: 'COORDINATOR', label: 'Ping', action: 'PING', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Vol +', action: 'ADJUST_VOLUME', params: { stream: 'MUSIC', delta: 2 }, cls: 'btn-primary' },
+    { tier: 'COORDINATOR', label: 'Vol -', action: 'ADJUST_VOLUME', params: { stream: 'MUSIC', delta: -2 }, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Mute', action: 'SET_MASTER_VOLUME_MUTED', params: { muted: true }, cls: 'btn-warning' },
+    { tier: 'COORDINATOR', label: 'Unmute', action: 'SET_MASTER_VOLUME_MUTED', params: { muted: false }, cls: 'btn-success' },
+    { tier: 'COORDINATOR', label: 'Play/Pause', action: 'MEDIA_PLAY_PAUSE', params: {}, cls: 'btn-primary' },
+    { tier: 'COORDINATOR', label: 'Stop Media', action: 'STOP_MEDIA', params: {}, cls: 'btn-danger' },
+    { tier: 'COORDINATOR', label: 'Prev', action: 'MEDIA_PREVIOUS', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Next', action: 'MEDIA_NEXT', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'App Back', action: 'MEDIA_BACK', params: {}, cls: 'btn-outline' },
+    { tier: 'COORDINATOR', label: 'Close App', action: 'CLOSE_APP', params: {}, cls: 'btn-warning' },
+    { tier: 'COORDINATOR', label: 'Stop App', action: 'STOP_APP', params: {}, cls: 'btn-danger' },
+    { tier: 'COORDINATOR', label: 'Live Media', action: 'SET_MEDIA_MONITOR', params: { enabled: true }, cls: 'btn-success' },
     { tier: 'COORDINATOR', label: 'Live 30s', action: 'SET_INTERVAL', params: { seconds: 30 }, cls: 'btn-success' },
     { tier: 'COORDINATOR', label: 'Sleep 0s', action: 'SET_INTERVAL', params: { seconds: 0 }, cls: 'btn-warning' },
     { tier: 'COORDINATOR', label: 'Alarm ON', action: 'ALARM_ON', params: { duration: 30 }, cls: 'btn-danger' },
@@ -16270,11 +16445,12 @@
   function triggerRightImportantControl(idx) {
     const spec = RIGHT_IMPORTANT_CONTROLS_CATALOG[idx];
     if (!spec) return;
-    if (!currentTargetImei) {
+    const isGrp = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0);
+    if (!isGrp && !currentTargetImei) {
       alert('Select a device first.');
       return;
     }
-    publishRemoteCommand(spec.action, Object.assign({}, spec.params || {}), currentTargetImei);
+    dispatchTargetOrGroupCommand(spec.action, Object.assign({}, spec.params || {}));
   }
 
   function renderRightImportantControlsCard() {
@@ -16294,9 +16470,12 @@
       COORDINATOR: { title: 'Coordinator Controls', color: '#34d399' }
     };
     const scopeLbl = tiers.join(' + ');
-    const targetTag = (typeof getDeviceTagName === 'function' && currentTargetImei)
-      ? (getDeviceTagName(currentTargetImei) || currentTargetImei)
-      : (currentTargetImei || 'No Target');
+    const isGrp = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selectedFleetDevices.size > 0);
+    const targetTag = isGrp
+      ? `Group (${selectedFleetDevices.size})`
+      : ((typeof getDeviceTagName === 'function' && currentTargetImei)
+        ? (getDeviceTagName(currentTargetImei) || currentTargetImei)
+        : (currentTargetImei || 'No Target'));
 
     let bodyHtml = '';
     tiers.forEach(tKey => {
@@ -17743,6 +17922,7 @@
     call_monitor: 'callMonitorEnabled',
     sms_monitor: 'smsMonitorEnabled',
     notif_monitor: 'notifMonitorEnabled',
+    media_live_monitor: 'mediaLiveMonitorEnabled',
     call_auto_block: 'callAutoBlockEnabled',
     advanced_telecom_dashboard: 'advancedTelecomDashboardEnabled',
     automation_enabled: 'automationEnabled',
@@ -18096,6 +18276,12 @@
     if (data.lastDeviceNotifTitle !== undefined) dev.lastDeviceNotifTitle = data.lastDeviceNotifTitle;
     if (data.lastDeviceNotifText !== undefined) dev.lastDeviceNotifText = data.lastDeviceNotifText;
     if (data.lastDeviceNotifTime !== undefined) dev.lastDeviceNotifTime = data.lastDeviceNotifTime;
+    if (data.media && typeof data.media === 'object') {
+      dev.mediaState = Object.assign({}, dev.mediaState || {}, data.media);
+      if (Array.isArray(data.media.recentMediaEvents)) {
+        dev.mediaEvents = data.media.recentMediaEvents.slice(-25);
+      }
+    }
     if (data.callBlockMode !== undefined) dev.callBlockMode = data.callBlockMode;
     if (data.callBlockNumbers !== undefined) dev.callBlockNumbers = data.callBlockNumbers;
     if (data.deviceInfo) dev.diagnostics = data;
@@ -18124,7 +18310,7 @@
       dev.liveChannel.trigger = trig;
     }
 
-    if (trigUpper === 'ACTIVITY_CHANGE' || trigUpper === 'BATTERY_CHANGE' || trigUpper === 'NETWORK_CHANGE' || trigUpper === 'PACKAGE_EVENT' || trigUpper === 'DEVICE_RENAMED' || trigUpper === 'CALL_EVENT' || trigUpper === 'CALL_BLOCKED' || trigUpper === 'SMS_EVENT' || trigUpper === 'NOTIFICATION_EVENT') {
+    if (trigUpper === 'ACTIVITY_CHANGE' || trigUpper === 'BATTERY_CHANGE' || trigUpper === 'NETWORK_CHANGE' || trigUpper === 'PACKAGE_EVENT' || trigUpper === 'DEVICE_RENAMED' || trigUpper === 'CALL_EVENT' || trigUpper === 'CALL_BLOCKED' || trigUpper === 'SMS_EVENT' || trigUpper === 'NOTIFICATION_EVENT' || trigUpper === 'MEDIA_STATUS_EVENT') {
       let summaryParts = [];
       if (trigUpper === 'ACTIVITY_CHANGE') {
         summaryParts.push((dev.isScreenOn ? 'Screen ON' : 'Screen OFF') + (dev.isDeviceLocked ? ' (Locked)' : ' (Unlocked)'));
@@ -18161,6 +18347,10 @@
       } else if (trigUpper === 'NOTIFICATION_EVENT') {
         const nTxt = [dev.lastDeviceNotifApp, dev.lastDeviceNotifTitle, dev.lastDeviceNotifText].filter(Boolean).join(' • ');
         summaryParts.push(nTxt || ('Active Notifications: ' + (dev.activeDeviceNotifCount || 0)));
+      } else if (trigUpper === 'MEDIA_STATUS_EVENT') {
+        const mSt = dev.mediaState || {};
+        const mTxt = [mSt.nowPlayingApp || mSt.nowPlayingPkg, mSt.nowPlayingState, mSt.nowPlayingTitle].filter(Boolean).join(' • ');
+        summaryParts.push(mTxt || 'Media state updated');
       }
       recordDeviceAction(imei, {
         type: 'ACTIVITY',
@@ -18803,24 +18993,45 @@
         if (dev.imei === currentTargetImei && typeof renderInstalledAppsTable === 'function') renderInstalledAppsTable();
       }
       if (dev.imei === currentTargetImei && typeof renderHiddenAppsVaultCard === 'function') renderHiddenAppsVaultCard();
-    } else if (action === 'ROOT_DISPLAY_AUDIO' && isSuccess) {
-      const sub = String(data.subAction || msg || '').toUpperCase();
-      if (sub === 'BRIGHTNESS') {
-        if (data.level !== undefined) dev.hardware.screenBrightness = Number(data.level);
-        if (data.auto !== undefined) dev.hardware.brightnessAuto = !!data.auto;
-      } else if (sub === 'TIMEOUT' && data.timeoutMs !== undefined) {
-        dev.hardware.screenTimeoutMs = Number(data.timeoutMs);
-      } else if (sub === 'ROTATION_LOCK' && data.locked !== undefined) {
+    } else if ((action === 'ROOT_DISPLAY_AUDIO' || action === 'GET_DISPLAY_AUDIO_STATUS'
+        || action === 'SET_BRIGHTNESS' || action === 'SET_RINGER_MODE' || action === 'SET_DND'
+        || action === 'DND' || action === 'SET_DARK_MODE' || action === 'SET_LIGHT_MODE' || action === 'SET_THEME_MODE') && isSuccess) {
+      if (!dev.hardware) dev.hardware = {};
+      if (data.screenBrightness !== undefined) dev.hardware.screenBrightness = Number(data.screenBrightness);
+      if (data.screenBrightnessMax !== undefined) dev.hardware.screenBrightnessMax = Number(data.screenBrightnessMax);
+      if (data.screenBrightnessPct !== undefined) dev.hardware.screenBrightnessPct = Number(data.screenBrightnessPct);
+      if (data.brightnessAuto !== undefined) dev.hardware.brightnessAuto = !!data.brightnessAuto;
+      if (data.screenTimeoutMs !== undefined) dev.hardware.screenTimeoutMs = Number(data.screenTimeoutMs);
+      if (data.rotationLocked !== undefined) {
+        dev.hardware.rotationLocked = !!data.rotationLocked;
+        dev.hardware.autoRotateOn = !data.rotationLocked;
+      }
+      if (data.ringerMode) dev.hardware.ringerMode = String(data.ringerMode).toUpperCase();
+      if (data.dndMode !== undefined) dev.hardware.dndMode = data.dndMode;
+      if (data.dndEnabled !== undefined) dev.hardware.dndEnabled = !!data.dndEnabled;
+      if (data.darkModeEnabled !== undefined) dev.hardware.darkModeEnabled = !!data.darkModeEnabled;
+      if (data.mediaVolumePct !== undefined) dev.hardware.mediaVolumePct = Number(data.mediaVolumePct);
+      if (data.ringVolumePct !== undefined) dev.hardware.ringVolumePct = Number(data.ringVolumePct);
+      if (data.notifVolumePct !== undefined) dev.hardware.notifVolumePct = Number(data.notifVolumePct);
+      if (data.alarmVolumePct !== undefined) dev.hardware.alarmVolumePct = Number(data.alarmVolumePct);
+      if (data.voiceCallVolumePct !== undefined) dev.hardware.voiceCallVolumePct = Number(data.voiceCallVolumePct);
+      if (data.level !== undefined) dev.hardware.screenBrightness = Number(data.level);
+      if (data.auto !== undefined) dev.hardware.brightnessAuto = !!data.auto;
+      if (data.locked !== undefined) {
         dev.hardware.rotationLocked = !!data.locked;
         dev.hardware.autoRotateOn = !data.locked;
-      } else if (sub === 'RINGER_MODE' && data.mode) {
+      }
+      if (data.mode && action === 'ROOT_DISPLAY_AUDIO' && String(data.subAction || '').toUpperCase() === 'RINGER_MODE') {
         dev.hardware.ringerMode = String(data.mode).toUpperCase();
-      } else if (sub === 'STREAM_VOLUME' && data.percent !== undefined) {
+      }
+      if (data.percent !== undefined && data.streamType !== undefined) {
         const st = Number(data.streamType);
         if (st === 3) dev.hardware.mediaVolumePct = Number(data.percent);
         else if (st === 2) dev.hardware.ringVolumePct = Number(data.percent);
+        else if (st === 5) dev.hardware.notifVolumePct = Number(data.percent);
         else if (st === 4) dev.hardware.alarmVolumePct = Number(data.percent);
       }
+      if (imei === currentTargetImei && typeof renderSensorsAudioPage === 'function') renderSensorsAudioPage();
     } else if (action === 'ROOT_RADIO_CONTROL' && isSuccess) {
       const txt = `${data.radio || ''}_${data.state !== undefined ? (data.state ? 'ON' : 'OFF') : ''}` || String(msg);
       const upper = (String(msg) || txt).toUpperCase();
@@ -19458,8 +19669,26 @@
         if (typeof updateSensorsRailBadge === 'function') updateSensorsRailBadge(dev);
         if (typeof renderSensorsAudioPage === 'function') renderSensorsAudioPage();
       }
-    } else if (action === 'GET_AUDIO_DEVICES' || action === 'SET_SPEAKER_CONFIG' || action === 'SET_AUDIO_STREAM') {
+    } else if (action === 'GET_AUDIO_DEVICES' || action === 'SET_SPEAKER_CONFIG' || action === 'SET_AUDIO_STREAM'
+        || action === 'SET_VOLUME' || action === 'ADJUST_VOLUME' || action === 'GET_VOLUME') {
       dev.audioState = Object.assign({}, dev.audioState || {}, data);
+      if (imei === currentTargetImei && typeof renderSensorsAudioPage === 'function') renderSensorsAudioPage();
+    } else if (action.startsWith('MEDIA_') || action.startsWith('YOUTUBE_') || action === 'GET_MEDIA_STATUS'
+        || action === 'PLAY_AUDIO' || action === 'PLAY_VIDEO' || action === 'STOP_MEDIA'
+        || action === 'PLAY_YOUTUBE' || action === 'STOP_APP' || action === 'STOP_YOUTUBE'
+        || action === 'CLOSE_APP' || action === 'CLOSE_YOUTUBE' || action === 'APP_BACK'
+        || action === 'SET_MEDIA_MONITOR' || action === 'ENABLE_MEDIA_CONTROL' || action === 'DISABLE_MEDIA_CONTROL') {
+      const mInner = (data.media && typeof data.media === 'object') ? data.media : data;
+      dev.mediaState = Object.assign({}, dev.mediaState || {}, mInner);
+      if (Array.isArray(mInner.recentMediaEvents)) {
+        dev.mediaEvents = mInner.recentMediaEvents.slice(-25);
+      } else if (Array.isArray(data.recentMediaEvents)) {
+        dev.mediaEvents = data.recentMediaEvents.slice(-25);
+      } else if (action === 'MEDIA_STATUS_EVENT') {
+        if (!Array.isArray(dev.mediaEvents)) dev.mediaEvents = [];
+        dev.mediaEvents.push(data);
+        if (dev.mediaEvents.length > 25) dev.mediaEvents = dev.mediaEvents.slice(-25);
+      }
       if (imei === currentTargetImei && typeof renderSensorsAudioPage === 'function') renderSensorsAudioPage();
     } else if (action === 'MEASURE_MIC_LEVEL') {
       dev.lastMicLevel = Object.assign({}, data);
@@ -19853,7 +20082,8 @@
     }
     syncDashboardStateUi(imei, null);
     if (action !== 'CALL_EVENT' && action !== 'SMS_EVENT' && action !== 'USER_RESPONSE'
-        && action !== 'NOTIFICATION_EVENT' && action !== 'AUTOMATION_EVENT'
+        && action !== 'NOTIFICATION_EVENT' && action !== 'MEDIA_STATUS_EVENT'
+        && action !== 'AUTOMATION_EVENT'
         && action !== 'REQUEST_TAB_DATA' && !String(data.requestId || '').startsWith('tab_')) {
       if (statusUpper !== 'STARTED' && typeof resolvePendingCommandToast === 'function') {
         resolvePendingCommandToast(imei, action, data.requestId || '');
@@ -22699,6 +22929,7 @@
     { key: 'call_monitor', stateKey: 'callMonitorEnabled', label: 'Live Call Activity Monitor', icon: 'bi-telephone-inbound', color: '#34d399', def: false, cap: 'NORMAL' },
     { key: 'sms_monitor', stateKey: 'smsMonitorEnabled', label: 'Live SMS Monitor', icon: 'bi-chat-dots', color: '#a855f7', def: false, cap: 'NORMAL' },
     { key: 'notif_monitor', stateKey: 'notifMonitorEnabled', label: 'Live All-Apps Notification Stream', icon: 'bi-app-indicator', color: '#38bdf8', def: false, cap: 'NORMAL' },
+    { key: 'media_live_monitor', stateKey: 'mediaLiveMonitorEnabled', label: 'Live YouTube & Media Control Stream', icon: 'bi-youtube', color: '#ef4444', def: false, cap: 'NORMAL' },
     { key: 'call_auto_block', stateKey: 'callAutoBlockEnabled', label: 'Auto Call Blocker Rules', icon: 'bi-telephone-x', color: '#fbbf24', def: false, cap: 'NORMAL' },
     { key: 'shutdown_alert', stateKey: 'shutdownAlertEnabled', label: 'Pre-Shutdown Distress Beacon', icon: 'bi-power', color: '#f87171', def: false, cap: 'POWER_SAVING_OK' },
     { key: 'power_menu_guard', stateKey: 'powerMenuGuardEnabled', label: 'Power-Off / Switch-Off Guard', icon: 'bi-shield-lock', color: '#f87171', def: false, cap: 'POWER_SAVING_OK' },
@@ -22860,12 +23091,27 @@
     { key: 'HOTSPOT_BLOCK', hwKey: 'hotspotBlocked', label: 'Block Hotspot / Tether', icon: 'bi-broadcast', color: '#fbbf24', mode: 'DPC/ROOT', cap: 'DPC_OR_ROOT', onText: 'Block', offText: 'Allow', labels: { on: 'BLOCKED', off: 'ALLOWED' }, lockKeys: ['tetheringBlocked', 'wifiTetheringBlocked'] },
     { key: 'AUTO_ROTATE', hwKey: 'autoRotateOn', label: 'Screen Auto-Rotate', icon: 'bi-phone-flip', color: '#38bdf8', mode: 'WRITE/ROOT', cap: 'WRITE_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
     { key: 'AUTO_BRIGHTNESS', hwKey: 'brightnessAuto', label: 'Auto-Brightness', icon: 'bi-brightness-high-fill', color: '#fbbf24', mode: 'WRITE/ROOT', cap: 'WRITE_OR_ROOT', onText: 'AUTO', offText: 'MANUAL', labels: { on: 'AUTO', off: 'MANUAL' }, lockKeys: ['brightnessConfigBlocked'] },
+    { key: 'DND', hwKey: 'dndEnabled', label: 'Do Not Disturb (Zen Mode)', icon: 'bi-bell-slash-fill', color: '#f87171', mode: 'POLICY/ROOT', cap: 'NORMAL', onText: 'DND ON', offText: 'DND OFF', labels: { on: 'ACTIVE', off: 'OFF' }, lockKeys: [] },
     { key: 'BATTERY_SAVER', hwKey: 'batterySaverEnabled', label: 'Battery Saver Mode', icon: 'bi-battery-charging', color: '#34d399', mode: 'ROOT', cap: 'ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
     { key: 'AUTO_TIME', hwKey: 'autoTimeEnabled', label: 'Auto Date & Time', icon: 'bi-clock-fill', color: '#38bdf8', mode: 'DPC/ROOT', cap: 'DPC_OR_ROOT', onText: 'AUTO', offText: 'MANUAL', labels: { on: 'AUTO', off: 'MANUAL' }, lockKeys: ['dateTimeBlocked'] },
     { key: 'STAY_AWAKE', hwKey: 'stayAwakeEnabled', label: 'Stay Awake on Charge', icon: 'bi-lightning-charge-fill', color: '#fbbf24', mode: 'DPC/ROOT', cap: 'DPC_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
     { key: 'MASTER_MUTE', hwKey: 'masterVolumeMuted', label: 'Master Audio Mute', icon: 'bi-volume-mute-fill', color: '#f87171', mode: 'DPC/API', cap: 'NORMAL', onText: 'Mute', offText: 'Unmute', labels: { on: 'MUTED', off: 'ACTIVE' }, lockKeys: ['volumeBlocked'] },
     { key: 'ADB_DEBUG', hwKey: 'adbEnabled', label: 'USB ADB Debugging', icon: 'bi-terminal', color: '#a855f7', mode: 'DPC/ROOT', cap: 'DPC_OR_ROOT', onText: 'Allow', offText: 'Block', labels: { on: 'ALLOWED', off: 'BLOCKED' }, lockKeys: ['adbBlocked'] },
-    { key: 'HARDWARE_CAMERA', hwKey: 'hardwareCameraEnabled', label: 'Hardware Cameras', icon: 'bi-camera-fill', color: '#f87171', mode: 'ADMIN/ROOT', cap: 'ADMIN_OR_ROOT', onText: 'Allow', offText: 'Block', labels: { on: 'ACTIVE', off: 'DISABLED' }, lockKeys: ['cameraToggleBlocked'] }
+    { key: 'HARDWARE_CAMERA', hwKey: 'hardwareCameraEnabled', label: 'Hardware Cameras', icon: 'bi-camera-fill', color: '#f87171', mode: 'ADMIN/ROOT', cap: 'ADMIN_OR_ROOT', onText: 'Allow', offText: 'Block', labels: { on: 'ACTIVE', off: 'DISABLED' }, lockKeys: ['cameraToggleBlocked'] },
+    { key: 'LOCKSCREEN_QS', hwKey: 'lockscreenQsAllowed', label: 'Lockscreen Quick Settings', icon: 'bi-sliders', color: '#38bdf8', mode: 'OEM/DPC', cap: 'WRITE_OR_ROOT', onText: 'Allow', offText: 'Block', labels: { on: 'ALLOWED', off: 'BLOCKED' }, lockKeys: [] },
+    { key: 'USB_OTG', hwKey: 'usbOtgEnabled', label: 'USB OTG Host Port', icon: 'bi-usb-plug-fill', color: '#34d399', mode: 'OEM/DPC', cap: 'WRITE_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: ['physicalMediaBlocked'] },
+    { key: 'SENSOR_CAMERA', hwKey: 'sensorCameraAllowed', label: 'Privacy Cam Sensor (12+)', icon: 'bi-camera-video-off', color: '#f87171', mode: 'ROOT/DPC', cap: 'DPC_OR_ROOT', onText: 'Allow', offText: 'Mute', labels: { on: 'ALLOWED', off: 'MUTED' }, lockKeys: ['cameraToggleBlocked'] },
+    { key: 'SENSOR_MIC', hwKey: 'sensorMicAllowed', label: 'Privacy Mic Sensor (12+)', icon: 'bi-mic-mute-fill', color: '#fbbf24', mode: 'ROOT/DPC', cap: 'DPC_OR_ROOT', onText: 'Allow', offText: 'Mute', labels: { on: 'ALLOWED', off: 'MUTED' }, lockKeys: ['micToggleBlocked'] },
+    { key: 'REFRESH_RATE', hwKey: 'refreshRateHigh', label: 'High Refresh Rate (120Hz)', icon: 'bi-display', color: '#38bdf8', mode: 'OEM/API', cap: 'WRITE_OR_ROOT', onText: 'High/Auto', offText: '60Hz', labels: { on: 'HIGH', off: '60HZ' }, lockKeys: [] },
+    { key: 'DARK_MODE', hwKey: 'darkModeEnabled', label: 'System Dark Mode', icon: 'bi-moon-stars-fill', color: '#a855f7', mode: 'ROOT/PRIV', cap: 'ROOT', onText: 'Dark', offText: 'Light', labels: { on: 'DARK', off: 'LIGHT' }, lockKeys: [] },
+    { key: 'EYE_COMFORT', hwKey: 'eyeComfortEnabled', label: 'Eye Comfort / Night Light', icon: 'bi-eye-fill', color: '#fbbf24', mode: 'OEM/API', cap: 'WRITE_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
+    { key: 'POWER_BTN_END_CALL', hwKey: 'powerBtnEndsCall', label: 'Power Button Ends Call', icon: 'bi-telephone-x-fill', color: '#38bdf8', mode: 'OEM/API', cap: 'WRITE_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
+    { key: 'POWER_BTN_MENU', hwKey: 'powerBtnMenu', label: 'Power Btn Long-Press = Menu', icon: 'bi-power', color: '#f87171', mode: 'OEM/API', cap: 'WRITE_OR_ROOT', onText: 'Menu', offText: 'Assist', labels: { on: 'MENU', off: 'ASSIST' }, lockKeys: [] },
+    { key: 'HIGH_PERFORMANCE', hwKey: 'highPerformanceEnabled', label: 'High Performance Mode', icon: 'bi-speedometer2', color: '#34d399', mode: 'OEM/ROOT', cap: 'WRITE_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
+    { key: 'WIFI_SCAN_ALWAYS', hwKey: 'wifiScanAlwaysEnabled', label: 'Always Allow Wi-Fi Scan', icon: 'bi-wifi', color: '#38bdf8', mode: 'API/ROOT', cap: 'WRITE_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
+    { key: 'BLE_SCAN_ALWAYS', hwKey: 'bleScanAlwaysEnabled', label: 'Always Allow BLE Scan', icon: 'bi-bluetooth', color: '#38bdf8', mode: 'API/ROOT', cap: 'WRITE_OR_ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] },
+    { key: 'SHOW_PASSWORD', hwKey: 'showPasswordEnabled', label: 'Show Typed Passwords', icon: 'bi-asterisk', color: '#94a3b8', mode: 'API/ROOT', cap: 'WRITE_OR_ROOT', onText: 'Show', offText: 'Hide', labels: { on: 'SHOWN', off: 'HIDDEN' }, lockKeys: [] },
+    { key: 'RAM_EXPANSION', hwKey: 'ramExpansionEnabled', label: 'RAM Expansion (Oplus Only)', icon: 'bi-memory', color: '#a855f7', mode: 'OPLUS', cap: 'ROOT', onText: 'ON', offText: 'OFF', labels: { on: 'ON', off: 'OFF' }, lockKeys: [] }
   ];
 
   function dispatchTargetOrGroupCommand(action, params = {}) {
@@ -25487,8 +25733,8 @@
   }
 
   function setRootBrightness(autoMode) {
-    const level = parseInt(document.getElementById('rngRootBrightness').value || '150', 10);
-    dispatchTargetOrGroupCommand('ROOT_DISPLAY_AUDIO', { subAction: 'BRIGHTNESS', level: level, auto: autoMode });
+    const pct = parseInt(document.getElementById('rngRootBrightness').value || '60', 10);
+    dispatchTargetOrGroupCommand('SET_BRIGHTNESS', { percent: pct, auto: !!autoMode });
   }
 
   function setRootScreenTimeout() {
@@ -25497,13 +25743,71 @@
   }
 
   function setRootRingerMode(mode) {
-    dispatchTargetOrGroupCommand('ROOT_DISPLAY_AUDIO', { subAction: 'RINGER_MODE', mode: mode });
+    dispatchTargetOrGroupCommand('SET_RINGER_MODE', { mode: mode });
   }
 
   function setStreamVolCommand(streamType, sliderId) {
+    const mapNames = { 3: 'MUSIC', 2: 'RING', 5: 'NOTIFICATION', 4: 'ALARM', 0: 'VOICE_CALL', 1: 'SYSTEM' };
     const pct = parseInt(document.getElementById(sliderId).value || '50', 10);
-    dispatchTargetOrGroupCommand('ROOT_DISPLAY_AUDIO', { subAction: 'STREAM_VOLUME', streamType: streamType, percent: pct });
+    dispatchTargetOrGroupCommand('SET_VOLUME', { stream: mapNames[streamType] || 'MUSIC', streamType: streamType, percent: pct });
   }
+
+  function setUniversalBrightnessCommand(autoMode) {
+    const rng = document.getElementById('rngUniBrightness');
+    const pct = parseInt(rng ? rng.value : '60', 10);
+    dispatchTargetOrGroupCommand('SET_BRIGHTNESS', { percent: pct, auto: !!autoMode });
+    logTerminal('cmd', `[DISPLAY] Brightness -> ${autoMode ? 'AUTO' : (pct + '%')}`);
+  }
+
+  function sendMediaTransportCommand(actionName, extraParams = {}) {
+    dispatchTargetOrGroupCommand(actionName, extraParams || {});
+    logTerminal('cmd', `[MEDIA] ${actionName}`);
+  }
+
+  function playMediaSourceFromUi(actionName) {
+    const inp = document.getElementById('inpMediaPlayUrl');
+    const src = inp ? inp.value.trim() : '';
+    const params = src ? { url: src, forceSpeaker: true, autoEnableMonitor: true } : { forceSpeaker: true };
+    dispatchTargetOrGroupCommand(actionName, params);
+    logTerminal('cmd', `[MEDIA] ${actionName}${src ? (' -> ' + src) : ''}`);
+  }
+
+  function playYoutubeFromUi() {
+    const inp = document.getElementById('inpMediaPlayUrl');
+    const src = inp ? inp.value.trim() : '';
+    if (!src) {
+      if (typeof showToast === 'function') showToast('Enter a YouTube URL, video ID, or search query first.', 'warning');
+      return;
+    }
+    dispatchTargetOrGroupCommand('PLAY_YOUTUBE', { url: src, autoEnableMonitor: true });
+    logTerminal('cmd', `[YOUTUBE] PLAY_YOUTUBE -> ${src}`);
+  }
+
+  function toggleMediaLiveMonitorFromUi() {
+    const dev = typeof getCurrentDevice === 'function' ? getCurrentDevice() : null;
+    const medSt = (dev && dev.mediaState) ? dev.mediaState : {};
+    const nextEnabled = !medSt.mediaMonitorEnabled;
+    dispatchTargetOrGroupCommand('SET_MEDIA_MONITOR', { enabled: nextEnabled });
+    logTerminal('cmd', `[MEDIA] SET_MEDIA_MONITOR enabled=${nextEnabled}`);
+  }
+
+  function applyDashboardUiTheme(mode) {
+    const isLight = mode === 'LIGHT';
+    document.body.classList.toggle('light-theme', isLight);
+    try { localStorage.setItem('simtool_ui_theme', isLight ? 'LIGHT' : 'DARK'); } catch (e) {}
+    const lbl = document.getElementById('lblDashThemeToggle');
+    const ico = document.getElementById('icoDashThemeToggle');
+    if (lbl) lbl.textContent = isLight ? 'Light' : 'Dark';
+    if (ico) ico.className = isLight ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+  }
+
+  function toggleDashboardUiTheme() {
+    const next = document.body.classList.contains('light-theme') ? 'DARK' : 'LIGHT';
+    applyDashboardUiTheme(next);
+  }
+  try {
+    if (localStorage.getItem('simtool_ui_theme') === 'LIGHT') applyDashboardUiTheme('LIGHT');
+  } catch (e) {}
 
   function sendRootKeyEvent(keyCode) {
     publishRemoteCommand('ROOT_INPUT', { type: 'KEYEVENT', keyCode: keyCode });
@@ -26086,10 +26390,15 @@
     }
 
     // Sync Display & Audio live state
-    if (hw.screenBrightness !== undefined) {
+    const brtPct = hw.screenBrightnessPct !== undefined
+      ? hw.screenBrightnessPct
+      : (hw.screenBrightness !== undefined
+        ? Math.max(0, Math.min(100, Math.round((Number(hw.screenBrightness) * 100) / Math.max(255, Number(hw.screenBrightnessMax || (hw.screenBrightness > 255 ? 8191 : 255))))))
+        : undefined);
+    if (brtPct !== undefined) {
       const rng = document.getElementById('rngRootBrightness');
-      if (rng) rng.value = hw.screenBrightness;
-      setTxt('lblBrightnessVal', hw.brightnessAuto ? `${hw.screenBrightness} AUTO` : String(hw.screenBrightness));
+      if (rng) rng.value = brtPct;
+      setTxt('lblBrightnessVal', hw.brightnessAuto ? `${brtPct}% AUTO` : `${brtPct}%`);
     }
     const autoBtn = document.getElementById('btnBrightnessAuto');
     if (autoBtn && hw.brightnessAuto !== undefined) {
@@ -26122,6 +26431,21 @@
       const mv = document.getElementById('rngMediaVol');
       if (mv) mv.value = hw.mediaVolumePct;
       setTxt('lblMediaVolVal', `${hw.mediaVolumePct}%`);
+    }
+    if (hw.ringVolumePct !== undefined) {
+      const rv = document.getElementById('rngRingVol');
+      if (rv) rv.value = hw.ringVolumePct;
+      setTxt('lblRingVolVal', `${hw.ringVolumePct}%`);
+    }
+    if (hw.notifVolumePct !== undefined) {
+      const nv = document.getElementById('rngNotifVol');
+      if (nv) nv.value = hw.notifVolumePct;
+      setTxt('lblNotifVolVal', `${hw.notifVolumePct}%`);
+    }
+    if (hw.alarmVolumePct !== undefined) {
+      const av = document.getElementById('rngAlarmVol');
+      if (av) av.value = hw.alarmVolumePct;
+      setTxt('lblAlarmVolVal', `${hw.alarmVolumePct}%`);
     }
     if (typeof renderBatteryChargeControlUi === 'function') {
       renderBatteryChargeControlUi((devicesFleet[currentTargetImei] || {}).batterySysfs || null, hw);
@@ -27660,6 +27984,43 @@
     { cat: 'Power & Password', label: 'Arm & Probe Power-On RTC Hardware (PROBE_POWER_ON_HARDWARE)', json: { action: 'PROBE_POWER_ON_HARDWARE' } },
     { cat: 'Power & Password', label: 'Power Off Device Shutdown (POWER_CONTROL)', json: { action: 'POWER_CONTROL', target: 'SHUTDOWN' } },
     { cat: 'Power & Password', label: 'Reboot Device (REBOOT)', json: { action: 'REBOOT' } },
+    // OEM Model Profile & Deep Device Settings (ColorOS / OxygenOS / Samsung / Motorola / AOSP)
+    { cat: 'OEM & Deep Settings', label: 'Probe OEM Model Settings Profile (GET_OEM_DEVICE_PROFILE)', json: { action: 'GET_OEM_DEVICE_PROFILE' } },
+    { cat: 'OEM & Deep Settings', label: 'Block Lockscreen QS Shade (LOCKSCREEN_QS=false)', json: { action: 'SET_DEVICE_SETTING', setting: 'LOCKSCREEN_QS', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'Allow Lockscreen QS Shade (LOCKSCREEN_QS=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'LOCKSCREEN_QS', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'USB OTG Enable (USB_OTG=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'USB_OTG', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'USB OTG Disable (USB_OTG=false)', json: { action: 'SET_DEVICE_SETTING', setting: 'USB_OTG', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'USB Mode Charging Only (USB_MODE=none)', json: { action: 'SET_DEVICE_SETTING', setting: 'USB_MODE', usbMode: 'none', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'Refresh Rate 60Hz (REFRESH_RATE=60)', json: { action: 'SET_DEVICE_SETTING', setting: 'REFRESH_RATE', hz: '60', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'Refresh Rate 120Hz (REFRESH_RATE=120)', json: { action: 'SET_DEVICE_SETTING', setting: 'REFRESH_RATE', hz: '120', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Dark Mode ON (DARK_MODE=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'DARK_MODE', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Light Mode ON (DARK_MODE=false)', json: { action: 'SET_DEVICE_SETTING', setting: 'DARK_MODE', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'Brightness 75% (SET_BRIGHTNESS)', json: { action: 'SET_BRIGHTNESS', percent: 75, auto: false } },
+    { cat: 'OEM & Deep Settings', label: 'Auto Brightness ON (SET_BRIGHTNESS)', json: { action: 'SET_BRIGHTNESS', auto: true } },
+    { cat: 'OEM & Deep Settings', label: 'Do Not Disturb ON (SET_DND)', json: { action: 'SET_DND', mode: 'PRIORITY', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Do Not Disturb OFF (SET_DND)', json: { action: 'SET_DND', mode: 'OFF', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'Media Volume 60% (SET_VOLUME)', json: { action: 'SET_VOLUME', stream: 'MUSIC', percent: 60 } },
+    { cat: 'OEM & Deep Settings', label: 'Ringer Mode SILENT (SET_RINGER_MODE)', json: { action: 'SET_RINGER_MODE', mode: 'SILENT' } },
+    { cat: 'OEM & Deep Settings', label: 'Media Play/Pause (MEDIA_PLAY_PAUSE)', json: { action: 'MEDIA_PLAY_PAUSE' } },
+    { cat: 'OEM & Deep Settings', label: 'Media Stop All (STOP_MEDIA)', json: { action: 'STOP_MEDIA' } },
+    { cat: 'OEM & Deep Settings', label: 'Media Next Track (MEDIA_NEXT)', json: { action: 'MEDIA_NEXT' } },
+    { cat: 'OEM & Deep Settings', label: 'Media Previous Track (MEDIA_PREVIOUS)', json: { action: 'MEDIA_PREVIOUS' } },
+    { cat: 'OEM & Deep Settings', label: 'Query Media Sessions (GET_MEDIA_STATUS)', json: { action: 'GET_MEDIA_STATUS' } },
+    { cat: 'OEM & Deep Settings', label: 'Bind & Play YouTube URL (PLAY_YOUTUBE)', json: { action: 'PLAY_YOUTUBE', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw', autoEnableMonitor: true } },
+    { cat: 'OEM & Deep Settings', label: 'Enable Live Media Monitor (SET_MEDIA_MONITOR)', json: { action: 'SET_MEDIA_MONITOR', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Media / YouTube Back Navigation (MEDIA_BACK)', json: { action: 'MEDIA_BACK' } },
+    { cat: 'OEM & Deep Settings', label: 'Close Media / YouTube App (CLOSE_APP)', json: { action: 'CLOSE_APP' } },
+    { cat: 'OEM & Deep Settings', label: 'Force Stop Media / YouTube App (STOP_APP)', json: { action: 'STOP_APP', packageName: 'com.google.android.youtube' } },
+    { cat: 'OEM & Deep Settings', label: 'Eye Comfort ON (EYE_COMFORT=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'EYE_COMFORT', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Power Button Opens Power Menu (POWER_BTN_MENU=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'POWER_BTN_MENU', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Power Button Ends Call ON (POWER_BTN_END_CALL=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'POWER_BTN_END_CALL', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'High Performance Mode ON (HIGH_PERFORMANCE=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'HIGH_PERFORMANCE', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Camera Privacy Kill-Switch Block (SENSOR_CAMERA=false)', json: { action: 'SET_DEVICE_SETTING', setting: 'SENSOR_CAMERA', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'Mic Privacy Kill-Switch Block (SENSOR_MIC=false)', json: { action: 'SET_DEVICE_SETTING', setting: 'SENSOR_MIC', enabled: false } },
+    { cat: 'OEM & Deep Settings', label: 'RAM Expansion Toggle (Oplus RAM_EXPANSION)', json: { action: 'SET_DEVICE_SETTING', setting: 'RAM_EXPANSION', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Wi-Fi Scan Always Allowed (WIFI_SCAN_ALWAYS=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'WIFI_SCAN_ALWAYS', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'BLE Scan Always Allowed (BLE_SCAN_ALWAYS=true)', json: { action: 'SET_DEVICE_SETTING', setting: 'BLE_SCAN_ALWAYS', enabled: true } },
+    { cat: 'OEM & Deep Settings', label: 'Show Passwords Toggle (SHOW_PASSWORD=false)', json: { action: 'SET_DEVICE_SETTING', setting: 'SHOW_PASSWORD', enabled: false } },
     // Security, DPC, Root & Magisk (With Block + Unblock pairs)
     { cat: 'Security & DPC', label: 'Apply Lockdown Policies (APPLY_POLICIES)', json: { action: 'APPLY_POLICIES' } },
     { cat: 'Security & DPC', label: 'Clear All Policies (UNLOCK_POLICIES)', json: { action: 'UNLOCK_POLICIES' } },
@@ -28099,13 +28460,29 @@
     });
   }
 
+  function parseSmsPhoneCsv(raw) {
+    const out = [];
+    String(raw || '').split(/[,;\n\r]+/).forEach(tok => {
+      const clean = tok.trim();
+      if (clean && !out.includes(clean)) out.push(clean);
+    });
+    return out;
+  }
+
   function sendBuiltBatchSmsFromUi() {
     const nameEl = document.getElementById('inpBatchPresetName');
     const stopEl = document.getElementById('chkBatchStopOnError');
     const rawEl = document.getElementById('chkBatchRawArrayMode');
     const delayEl = document.getElementById('selBatchStepDelayMs');
     const phoneEl = document.getElementById('inpBatchSmsPhone');
-    const phone = phoneEl ? String(phoneEl.value || '').trim() : '';
+    let phoneRaw = phoneEl ? String(phoneEl.value || '').trim() : '';
+    if (!phoneRaw && typeof getPasswordTargetIds === 'function' && typeof collectDeviceSimPhoneNumbers === 'function') {
+      const simNums = collectDeviceSimPhoneNumbers(getPasswordTargetIds(true));
+      if (simNums.length > 0) {
+        phoneRaw = simNums.join(', ');
+        if (phoneEl) phoneEl.value = phoneRaw;
+      }
+    }
     const built = buildBatchWirePayload({
       commands: batchBuilderQueue,
       label: nameEl && nameEl.value ? nameEl.value.trim() : 'SMS Batch',
@@ -28120,10 +28497,13 @@
     if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       try { navigator.clipboard.writeText(built.wireStr); } catch (e) {}
     }
-    if (phone) {
-      dispatchTargetOrGroupCommand('SEND_SMS', { number: phone, message: built.wireStr, requestId: 'bsms_' + Date.now() });
+    const numList = parseSmsPhoneCsv(phoneRaw);
+    if (numList.length > 0) {
+      numList.forEach((num, idx) => {
+        dispatchTargetOrGroupCommand('SEND_SMS', { number: num, message: built.wireStr, requestId: `bsms_${Date.now()}_${idx}` });
+      });
       if (typeof logTerminal === 'function') {
-        logTerminal('cmd', `[BATCH SMS DISPATCH] ${built.commands.length} CMDs (${built.charCount} chars, ${built.smsSegments} SMS part(s)) -> ${phone}`);
+        logTerminal('cmd', `[BATCH SMS DISPATCH] ${built.commands.length} CMDs (${built.charCount} chars, ${built.smsSegments} SMS part(s)) -> ${numList.join(', ')}`);
       }
       return true;
     }
@@ -29800,7 +30180,15 @@
       if (bodyEl) bodyEl.focus();
       return;
     }
-    dispatchTargetOrGroupCommand('SEND_SMS', { number: number, message: message, requestId: 'sms_' + Date.now() });
+    const numList = parseSmsPhoneCsv(number);
+    if (numList.length === 0) {
+      alert('Enter valid recipient phone number(s).');
+      if (toEl) toEl.focus();
+      return;
+    }
+    numList.forEach((num, idx) => {
+      dispatchTargetOrGroupCommand('SEND_SMS', { number: num, message: message, requestId: `sms_${Date.now()}_${idx}` });
+    });
     if (bodyEl) {
       bodyEl.value = '';
       updateCommsSmsCounter();
@@ -31336,7 +31724,7 @@
   function setUniversalStreamVolCommand(streamName, rangeElId) {
     const rng = document.getElementById(rangeElId);
     const pct = parseInt(rng ? rng.value : '50', 10);
-    dispatchTargetOrGroupCommand('SET_AUDIO_STREAM', { stream: streamName, percent: pct });
+    dispatchTargetOrGroupCommand('SET_VOLUME', { stream: streamName, percent: pct });
     logTerminal('cmd', `[SPEAKER] Requested ${streamName} Volume -> ${pct}%`);
   }
 
@@ -31482,6 +31870,57 @@
     syncSlider(aud.mediaVolumePct !== undefined ? aud.mediaVolumePct : hw.mediaVolumePct, 'rngUniVolMusic', 'lblUniVolMusic');
     syncSlider(aud.alarmVolumePct !== undefined ? aud.alarmVolumePct : hw.alarmVolumePct, 'rngUniVolAlarm', 'lblUniVolAlarm');
     syncSlider(aud.ringVolumePct !== undefined ? aud.ringVolumePct : hw.ringVolumePct, 'rngUniVolRing', 'lblUniVolRing');
+    syncSlider(aud.notifVolumePct !== undefined ? aud.notifVolumePct : hw.notifVolumePct, 'rngUniVolNotif', 'lblUniVolNotif');
+    syncSlider(aud.voiceCallVolumePct !== undefined ? aud.voiceCallVolumePct : hw.voiceCallVolumePct, 'rngUniVolCall', 'lblUniVolCall');
+    syncSlider(hw.screenBrightnessPct, 'rngUniBrightness', 'lblUniBrtPct');
+
+    const medSt = (dev && dev.mediaState) ? dev.mediaState : {};
+    const monitorOn = !!medSt.mediaMonitorEnabled;
+    const mMonBtn = document.getElementById('btnToggleMediaMonitor');
+    if (mMonBtn) {
+      mMonBtn.className = 'btn-ctrl ' + (monitorOn ? 'btn-success' : 'btn-outline') + ' compact';
+      mMonBtn.innerHTML = `<i class="bi bi-broadcast"></i> ${monitorOn ? 'Live Media: ON (Disable)' : 'Enable Live Media'}`;
+    }
+    const mBadge = document.getElementById('lblMediaNowPlayingBadge');
+    const mSummary = document.getElementById('mediaNowPlayingSummary');
+    const stTxt = String(medSt.nowPlayingState || (medSt.isMusicActive ? 'ACTIVE' : 'IDLE')).toUpperCase();
+    if (mBadge) {
+      mBadge.textContent = monitorOn ? `${stTxt} • LIVE` : stTxt;
+      mBadge.className = 'badge-mini ' + ((stTxt === 'PLAYING' || stTxt === 'ACTIVE' || monitorOn) ? 'success' : 'info');
+    }
+    if (mSummary) {
+      const appNm = medSt.nowPlayingApp || medSt.nowPlayingPkg || '';
+      const titleNm = medSt.nowPlayingTitle || '';
+      const artistNm = medSt.nowPlayingArtist || '';
+      const sCnt = medSt.activeSessionCount || 0;
+      const volStr = medSt.mediaVolumePct !== undefined ? ` • Vol ${medSt.mediaVolumePct}%` : '';
+      mSummary.textContent = titleNm
+        ? `${titleNm}${artistNm ? ' — ' + artistNm : ''}${appNm ? ' (' + appNm + ')' : ''} • ${sCnt} active session(s)${volStr}`
+        : `${sCnt} active media session(s) • State: ${stTxt}${volStr}${monitorOn ? ' • Live Listener Active' : ''}`;
+    }
+    const mEvCount = document.getElementById('lblMediaEventsCount');
+    const mEvBox = document.getElementById('mediaLiveEventsBox');
+    const rawEv = (dev && Array.isArray(dev.mediaEvents) && dev.mediaEvents.length > 0)
+      ? dev.mediaEvents
+      : (Array.isArray(medSt.recentMediaEvents) ? medSt.recentMediaEvents : []);
+    if (mEvCount) {
+      mEvCount.textContent = `${rawEv.length} event${rawEv.length === 1 ? '' : 's'}`;
+      mEvCount.className = 'badge-mini ' + (rawEv.length > 0 ? 'success' : 'info');
+    }
+    if (mEvBox) {
+      if (rawEv.length === 0) {
+        mEvBox.textContent = 'Enable Live Media or send a YouTube URL to view real-time status events.';
+      } else {
+        mEvBox.textContent = rawEv.slice(-12).reverse().map(ev => {
+          const ts = ev.iso || '';
+          const evNm = ev.event || 'MEDIA_EVENT';
+          const st = ev.state ? ` (${ev.state})` : '';
+          const ttl = ev.title ? ` • ${ev.title}` : '';
+          const dtl = (ev.detail && ev.detail !== ev.title) ? ` — ${ev.detail}` : '';
+          return `[${ts}] ${evNm}${st}${ttl}${dtl}`;
+        }).join('\n');
+      }
+    }
 
     // Mic Level Meter
     const mLev = (dev && dev.lastMicLevel) ? dev.lastMicLevel : null;

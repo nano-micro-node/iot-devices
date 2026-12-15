@@ -1,18 +1,18 @@
 {
   "package": "com.simtool",
   "appName": "SIM Tool",
-  "versionName": "6.1.5",
-  "versionCode": 190,
-  "builtAt": "2026-12-15T14:24:00Z",
+  "versionName": "6.2.6",
+  "versionCode": 201,
+  "builtAt": "2026-12-15T18:03:22Z",
   "minSdk": 21,
   "targetSdk": 33,
-  "description": "Release v6.1.5: Fast multi-key Root + ContentResolver SET_NATIVE_POWER_OFF_PASSWORD ON/OFF, silent non-root PIN_GATE fallback without Settings UI redirect, and minimal simtool.json",
-  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.1.5.apk",
-  "sha256": "3c76f5c89cd256184e1fa11273dc691050d6b5afccfa3403aa95fc222e6249a8",
-  "sizeBytes": 2297073,
+  "description": "Add YouTube URL bind, remote playback/close/stop app controls, and live MediaSession status event stream",
+  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.2.6.apk",
+  "sha256": "c3171977b26f3ef0bb2f9c15076bb6bbcebcb4f4bd569f66659b1905c88f4e38",
+  "sizeBytes": 2354417,
   "rootUpdate": {
-    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.5.zip",
-    "sha256": "31f19d5585eb85378a63ced8f6084706a49f58589b781910a05e405fdfd632ac",
-    "sizeBytes": 2246832
+    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.2.6.zip",
+    "sha256": "27c942dd7264c72cb3261cab24085046aa8083d935afef185236a2e8e35096f9",
+    "sizeBytes": 2309102
   }
 }
