@@ -5356,6 +5356,43 @@
               <!-- Populated dynamically via KEYGUARD_FEATURE_DEFS -->
             </div>
 
+            <div class="mdm-sub-heading" data-cap="ADMIN_OR_ROOT"><i class="bi bi-shield-lock-fill" style="color:#fbbf24;"></i> Device Lock Screen Password (No Old Required) &amp; Power-Off Required Password
+              <span class="bin-status-pill unk" id="st_pwdDeviceTypeBadge">TYPE: --</span>
+              <span class="bin-status-pill unk" id="st_pwdOsLockBadge">OS LOCK: --</span>
+              <span class="bin-status-pill unk" id="st_pwdBypassReadyBadge">NO-OLD-PIN: --</span>
+              <span class="bin-status-pill unk" id="st_nativePwdPowerOffBadge">PWR-OFF PWD: --</span>
+              <span class="bin-status-pill unk" id="st_pwdLockPowerUiBadge">POWER UI: UNLOCKED</span>
+              <span class="bin-status-pill info" id="st_pwdScopeBadge">SCOPE: SINGLE</span>
+            </div>
+            <div style="background:#070d14; border:1px solid rgba(251,191,36,0.28); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+              <div id="txtDevicePwdCapabilityHint" style="font-size:0.68rem; color:#94a3b8; margin-bottom:8px;">
+                Set, change, or clear password without old password per device type (<strong>DPC Reset Token</strong>, <strong>Root Escrow / cmd lock_settings</strong>, or <strong>Admin Remote Lock</strong> across all types), view/toggle OS <strong>Require Password to Power Off</strong>, apply to multiple checked devices at once, or send via <strong>SMS CMD</strong>.
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:8px; margin-bottom:8px;">
+                <input type="text" id="inpDevicePasswordNew" class="form-control compact" placeholder="New OS / Admin PIN or Password">
+                <input type="text" id="inpDevicePasswordOld" class="form-control compact" placeholder="Optional Old PIN (blank = Auto No-Old)">
+                <select id="selDevicePasswordMode" class="form-control compact">
+                  <option value="AUTO">Auto by Device Type (OS + Admin Fallback)</option>
+                  <option value="OS_ONLY">Strict OS Screen Lock Only (DO / Root)</option>
+                  <option value="ADMIN_LOCK">SIM Tool Admin Remote Lock (All Types)</option>
+                </select>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <button type="button" class="btn-ctrl btn-primary compact" onclick="dispatchDevicePasswordCommand(false, false)"><i class="bi bi-key-fill"></i> Set / Change Password</button>
+                <button type="button" class="btn-ctrl btn-purple compact" id="btnSetPasswordSelectedGroup" onclick="dispatchDevicePasswordCommand(false, true)" style="background:rgba(168,85,247,0.22); border:1px solid rgba(168,85,247,0.45); color:#e9d5ff;"><i class="bi bi-collection-fill"></i> Set on Selected (0)</button>
+                <button type="button" class="btn-ctrl btn-warning compact" onclick="dispatchDevicePasswordCommand(true, false)"><i class="bi bi-eraser-fill"></i> Clear Password</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="setNativePwdPowerOffCommand(true, false)"><i class="bi bi-power"></i> Pwr-Off Pwd: ON</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="setNativePwdPowerOffCommand(false, false)"><i class="bi bi-slash-circle"></i> Pwr-Off Pwd: OFF</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="setLockNativePowerSettingsCommand(true, false)" title="Lock native OS Power-Off Password &amp; Schedule UI via Accessibility"><i class="bi bi-lock-fill"></i> Lock Power UI</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="setLockNativePowerSettingsCommand(false, false)" title="Unlock native OS Power-Off Password &amp; Schedule UI"><i class="bi bi-unlock-fill"></i> Unlock Power UI</button>
+                <button type="button" class="btn-ctrl btn-secondary compact" onclick="dispatchPasswordSmsCommand('SET')" title="Send SETPWD / CLEARPWD / PWROFFPWD via SMS CMD"><i class="bi bi-chat-dots-fill"></i> Send Password SMS CMD</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="dispatchTargetOrGroupCommand('GET_POWER_OFF_SAFETY_STATUS', {})" title="Probe live Power-Off Required Password ON/OFF status"><i class="bi bi-arrow-repeat"></i> Probe Pwr-Off Status</button>
+              </div>
+              <div id="txtDevicePwdSmsPreview" style="font-size:0.65rem; color:#94a3b8; margin-top:6px;">
+                SMS CMD shortcuts: <code>SETPWD &lt;new&gt;</code> &bull; <code>SETOSPIN &lt;new&gt;</code> &bull; <code>ADMINLOCK &lt;new&gt;</code> &bull; <code>CLEARPWD</code> &bull; <code>PWROFFPWD ON|OFF</code>
+              </div>
+            </div>
+
             <div class="mdm-sub-heading" data-cap="ADMIN_OR_ROOT"><i class="bi bi-key-fill"></i> Passcode Policy, Org Branding, VPN &amp; OTA Updates</div>
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:8px; margin-bottom:10px;">
               <div class="control-row" style="margin:0;" title="Sets admin unlock password for SIM Tool Remote Lock ONLY. Never touches phone OS screen lock PIN or SIM Tool APK settings PIN.">
@@ -5421,6 +5458,7 @@
               <span class="bin-status-pill unk" id="st_fakePowerOffActive">DECOY: OFF</span>
               <span class="bin-status-pill unk" id="st_lostModeActive">LOST: OFF</span>
               <span class="bin-status-pill unk" id="st_powerGuardBlockedCount">BLOCKED: 0</span>
+              <span class="bin-status-pill unk" id="st_powerGuardNativePwdOffBadge">PWR-OFF PWD: --</span>
               <span class="bin-status-pill unk" id="st_deviceSecureBadge">OS LOCK: --</span>
               <span class="bin-status-pill unk" id="st_offlineQueueBadge">QUEUE: 0</span>
             </div>
@@ -5463,6 +5501,8 @@
                 <button type="button" class="btn-ctrl btn-outline compact" onclick="toggleLostModeCommand(false)"><i class="bi bi-check-circle"></i> Clear Lost Mode</button>
                 <button type="button" class="btn-ctrl btn-outline compact" data-cap="ROOT" onclick="enableAccessibilityGuardRootCommand(true)"><i class="bi bi-terminal-fill"></i> Auto-Enable Guard (Root)</button>
                 <button type="button" class="btn-ctrl btn-outline compact" data-cap="ROOT" onclick="enableAccessibilityGuardRootCommand(false)"><i class="bi bi-shield-slash"></i> Disable A11y Guard (Root)</button>
+                <button type="button" class="btn-ctrl btn-success compact" onclick="setNativePwdPowerOffCommand(true, false)"><i class="bi bi-key-fill"></i> Require Pwd Power-Off: ON</button>
+                <button type="button" class="btn-ctrl btn-outline compact" onclick="setNativePwdPowerOffCommand(false, false)"><i class="bi bi-slash-circle"></i> Require Pwd Power-Off: OFF</button>
               </div>
               <div style="background:#050911; border:1px solid rgba(56,189,248,0.22); border-radius:8px; padding:8px 10px;">
                 <div style="font-size:0.69rem; font-weight:700; color:#7dd3fc; margin-bottom:6px;">
@@ -6876,7 +6916,8 @@
               <!-- Step Builder + Queue Grid -->
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
                 <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(56,189,248,0.18); border-radius:8px; padding:8px;">
-                  <div style="font-size:0.70rem; font-weight:700; color:#38bdf8; margin-bottom:6px;">1. Add Command Object Step</div>
+                  <div style="font-size:0.70rem; font-weight:700; color:#38bdf8; margin-bottom:6px;">1. Search &amp; Add Command Object Step</div>
+                  <input type="text" id="inpBatchCatalogFilter" class="form-control compact" oninput="renderBatchCatalogOptions()" placeholder="🔍 Filter all commands (e.g. wifi, password, hotspot, bluetooth, guard, unblock...)" style="margin-bottom:6px; font-size:0.68rem;">
                   <div style="display:flex; gap:6px; margin-bottom:6px;">
                     <select id="selBatchStepPreset" class="form-control compact" onchange="onBatchCatalogSelectChanged()" style="flex:1;"></select>
                     <button type="button" class="btn-ctrl btn-primary compact" onclick="addBatchStepToQueueFromUi()">
@@ -6924,6 +6965,9 @@
                 </div>
                 <button type="button" class="btn-ctrl btn-primary" onclick="saveBatchCmdPresetFromUi()">
                   <i class="bi bi-bookmark-plus-fill"></i> Save 1-Click Preset
+                </button>
+                <button type="button" class="btn-ctrl btn-outline" onclick="saveBatchQueueAsRuleThen()" title="Open Rule Builder with built command(s) loaded in THEN">
+                  <i class="bi bi-diagram-3-fill"></i> Use in Rule THEN
                 </button>
               </div>
             </div>
@@ -7385,8 +7429,15 @@
               <div class="card-title"><i class="bi bi-chat-dots-fill" style="color:#a855f7;"></i> Remote SMS Dispatcher</div>
               <span class="badge-mini info" id="lblCommsSmsCount">0 chars (1 SMS)</span>
             </div>
-            <label style="font-size:0.68rem; color:#94a3b8; display:block; margin-bottom:3px;">Recipient Phone Number</label>
-            <input type="text" id="inpCommsSmsTo" class="form-control compact" placeholder="e.g. +15550199" style="margin-bottom:8px;">
+            <label style="font-size:0.68rem; color:#94a3b8; display:block; margin-bottom:3px;">Recipient Phone Number(s)</label>
+            <input type="text" id="inpCommsSmsTo" class="form-control compact" placeholder="e.g. +15550199" style="margin-bottom:6px;">
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
+              <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.61rem; padding:2px 6px;" onclick="fillCommsSmsPasswordCmd('SET')">SETPWD CMD</button>
+              <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.61rem; padding:2px 6px;" onclick="fillCommsSmsPasswordCmd('CLEAR')">CLEARPWD</button>
+              <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.61rem; padding:2px 6px;" onclick="fillCommsSmsPasswordCmd('PWR_ON')">PWROFFPWD ON</button>
+              <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.61rem; padding:2px 6px;" onclick="fillCommsSmsPasswordCmd('PWR_OFF')">PWROFFPWD OFF</button>
+              <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.61rem; padding:2px 6px;" onclick="fillCommsSmsPasswordCmd('FILL_SIMS')">+ Target SIM #s</button>
+            </div>
             <label style="font-size:0.68rem; color:#94a3b8; display:block; margin-bottom:3px;">SMS Message Body (Supports long multipart messages)</label>
             <textarea id="inpCommsSmsBody" class="form-control compact" rows="4" placeholder="Type SMS text to send from target Android device..." oninput="updateCommsSmsCounter()" style="margin-bottom:8px;"></textarea>
             <button type="button" class="btn-ctrl btn-primary" style="width:100%;" onclick="sendSmsFromComms()">
@@ -10225,10 +10276,14 @@
             <!-- Populated cleanly via renderRightQuickControls() -->
           </div>
           <div style="background:rgba(56,189,248,0.06); border:1px solid var(--border-color); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px;" data-cap="NORMAL">
-            <div style="font-size:0.68rem; font-weight:700; color:#e2e8f0;">Remote Lock Password &amp; Alerts (OS Lock Untouched)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <span style="font-size:0.68rem; font-weight:700; color:#e2e8f0;">Remote / OS Lock Password</span>
+              <span class="bin-status-pill unk" id="side_nativePwdPowerOffPill" style="font-size:0.56rem;">PWR-OFF PWD: --</span>
+            </div>
             <div style="display:flex; gap:4px;">
-              <input type="text" id="sideInputNewLockPin" class="form-control compact" placeholder="Admin Remote Lock Password" style="font-size:0.7rem;">
-              <button type="button" class="btn-ctrl btn-secondary compact" onclick="setLockPinSideCommand()">Set Pwd</button>
+              <input type="text" id="sideInputNewLockPin" class="form-control compact" placeholder="New PIN / Password (No Old)" style="font-size:0.7rem;">
+              <button type="button" class="btn-ctrl btn-primary compact" onclick="setOsPasswordSideCommand()" title="Set/Change OS or Admin Password (No Old Needed)">OS Pwd</button>
+              <button type="button" class="btn-ctrl btn-secondary compact" onclick="setLockPinSideCommand()" title="Set SIM Tool Overlay Lock Pwd only (OS lock untouched)">Remote</button>
             </div>
             <div style="display:flex; gap:4px;">
               <button type="button" class="btn-ctrl btn-primary compact" style="flex:1;" onclick="openAdminMessageModal([currentTargetImei], 'NOTIFICATION')">Send Alert</button>
@@ -11040,13 +11095,13 @@
         </div>
 
         <!-- 8. Native Android Release APK Download -->
-        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.0.23)</div>
+        <div class="settings-section-title"><i class="bi bi-android2"></i> Native Android Release APK (v6.1.0)</div>
         <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 4px;">Download Native Android APK (Enterprise Anti-Theft &amp; MDM DPC)</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">100% Pure Android Native Java (Device Owner DPC + Release DPC, Complete Hide/Unhide, 3-Mode Operation, Device Settings &amp; User Locks, Calls &amp; SMS, Version Control Upgrade/Downgrade, Root Suite)</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.0.23.apk" target="_blank" download="simtool_6.0.23.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-download"></i> Download simtool_6.0.23.apk (v6.0.23 Release)
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_6.1.0.apk" target="_blank" download="simtool_6.1.0.apk" style="display: inline-flex; align-items: center; gap: 8px; background: #38bdf8; color: #090d16; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-download"></i> Download simtool_6.1.0.apk (v6.1.0 Release)
             </a>
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.apk" target="_blank" download="simtool.apk" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color: #34d399; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-link-45deg"></i> simtool.apk (Latest)
@@ -11057,11 +11112,11 @@
             <a href="https://nano-micro-node.github.io/iot-devices/simtool.json" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.35); color: #e2e8f0; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
               <i class="bi bi-archive"></i> simtool.json
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.0.23.zip" target="_blank" download="simtool_magisk_privapp_6.0.23.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.0.23.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.1.0.zip" target="_blank" download="simtool_magisk_privapp_6.1.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); color: #d8b4fe; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-file-earmark-zip"></i> simtool_magisk_privapp_6.1.0.zip
             </a>
-            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.0.23.zip" target="_blank" download="simtool_magisk_uninstall_6.0.23.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.0.23.zip
+            <a href="https://nano-micro-node.github.io/iot-devices/simtool_magisk_uninstall_6.1.0.zip" target="_blank" download="simtool_magisk_uninstall_6.1.0.zip" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.42); color: #fca5a5; font-weight: 600; font-size: 0.78rem; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+              <i class="bi bi-trash3"></i> simtool_magisk_uninstall_6.1.0.zip
             </a>
           </div>
         </div>
@@ -14642,6 +14697,9 @@
       setTxt('sideInfoScreenLock', '--');
       setTxt('sideInfoForegroundApp', '--');
     }
+    if (typeof syncDevicePasswordAndPowerOffUi === 'function') {
+      syncDevicePasswordAndPowerOffUi(d, d);
+    }
     const netClean = d && d.networkState ? String(d.networkState).replace('CONNECTED:', '') : (d && d.networkType ? d.networkType : '--');
     setTxt('sideInfoNetState', netClean);
     setTxt('sideInfoPkgEvent', (d && d.lastPackageEvent) ? d.lastPackageEvent : (d && d.appName ? ('App: ' + d.appName) : '--'));
@@ -16063,6 +16121,20 @@
           <button type="button" class="btn-ctrl btn-danger compact" onclick="groupQuickCommand('TRIGGER_ALARM', { duration: 30 })">Siren 30s</button>
           <button type="button" class="btn-ctrl btn-warning compact" onclick="groupQuickCommand('STOP_ALARM')">Stop Sirens</button>
         </div>
+      </div>
+
+      <div class="telemetry-channel-card">
+        <div style="font-size:0.7rem; font-weight:800; color:#fbbf24;">Batch Device Password &amp; Power-Off Pwd Lock (Group)</div>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="grpBatchNewPwd" class="form-control compact" placeholder="New Password / PIN (No Old Needed)">
+          <button type="button" class="btn-ctrl btn-primary compact" onclick="runGroupBatchDevicePassword(false)">Set Pwd</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;">
+          <button type="button" class="btn-ctrl btn-warning compact" onclick="runGroupBatchDevicePassword(true)">Clear Pwd</button>
+          <button type="button" class="btn-ctrl btn-success compact" onclick="groupQuickCommand('SET_NATIVE_POWER_OFF_PASSWORD', { enabled: true, allowUiOpen: false })">PwrPwd ON</button>
+          <button type="button" class="btn-ctrl btn-outline compact" onclick="groupQuickCommand('SET_NATIVE_POWER_OFF_PASSWORD', { enabled: false, allowUiOpen: false })">PwrPwd OFF</button>
+        </div>
+        <button type="button" class="btn-ctrl btn-secondary compact" onclick="dispatchPasswordSmsCommand('GROUP_FROM_BATCH', true)"><i class="bi bi-chat-dots-fill"></i> Send SETPWD via SMS CMD</button>
       </div>
 
       <div class="telemetry-channel-card">
@@ -18555,13 +18627,15 @@
       if (activeRailPage === 'telecom' && typeof renderTelecomControlPage === 'function') {
         renderTelecomControlPage();
       }
-    } else if ((action === 'START_FAKE_POWER_OFF' || action === 'STOP_FAKE_POWER_OFF'
+      } else if ((action === 'START_FAKE_POWER_OFF' || action === 'STOP_FAKE_POWER_OFF'
       || action === 'SET_POWER_OFF_GUARD' || action === 'SET_POWER_OFF_SCHEDULE'
       || action === 'SET_ALLOW_MANUAL_POWER_OFF' || action === 'GET_POWER_OFF_SAFETY_STATUS'
       || action === 'PROBE_POWER_ON_HARDWARE' || action === 'SET_LOST_MODE'
-      || action === 'ENABLE_ACCESSIBILITY_GUARD_ROOT') && isSuccess) {
+      || action === 'ENABLE_ACCESSIBILITY_GUARD_ROOT'
+      || action === 'SET_NATIVE_POWER_OFF_PASSWORD' || action === 'SET_LOCK_NATIVE_POWER_SETTINGS') && isSuccess) {
       if (!dev.powerOffSafety || typeof dev.powerOffSafety !== 'object') dev.powerOffSafety = {};
       if (!dev.features || typeof dev.features !== 'object') dev.features = {};
+      if (!dev.mdm || typeof dev.mdm !== 'object') dev.mdm = {};
       if (action === 'START_FAKE_POWER_OFF') {
         dev.powerOffSafety.fakePowerOffActive = true;
         dev.features.fakePowerOffActive = true;
@@ -18577,7 +18651,9 @@
         'allowManualPowerOff', 'autoPowerOffEnabled', 'autoPowerOffTime',
         'autoPowerOnEnabled', 'autoPowerOnTime', 'autoPowerScheduleDays',
         'autoOffNonRootFallback', 'nextAutoPowerOffAtMs', 'nextAutoPowerOnAtMs',
-        'lastRtcArmStatus', 'canReboot', 'canShutdown', 'rtcWakeAlarmSupported'
+        'lastRtcArmStatus', 'canReboot', 'canShutdown', 'rtcWakeAlarmSupported',
+        'nativePwdPowerOffEnabled', 'nativePwdPowerOffStatus', 'lockNativePowerSettings',
+        'deviceLockScreenSecured', 'doResetTokenActive', 'hasAdminEscrowOsPin'
       ];
       safetyFields.forEach(k => {
         if (data[k] !== undefined) {
@@ -18585,6 +18661,11 @@
           dev.features[k] = data[k];
         }
       });
+      if (data.nativePwdPowerOffEnabled !== undefined) dev.mdm.nativePwdPowerOffEnabled = !!data.nativePwdPowerOffEnabled;
+      if (data.nativePwdPowerOffStatus !== undefined) dev.mdm.nativePwdPowerOffStatus = data.nativePwdPowerOffStatus;
+      if (data.deviceLockScreenSecured !== undefined) dev.mdm.isDeviceSecure = !!data.deviceLockScreenSecured;
+      if (data.doResetTokenActive !== undefined) dev.mdm.resetPasswordTokenActive = !!data.doResetTokenActive;
+      if (data.hasAdminEscrowOsPin !== undefined) dev.mdm.hasAdminEscrowOsPin = !!data.hasAdminEscrowOsPin;
       if (action === 'SET_LOST_MODE' && !data.lostModeActive && !data.fakePowerOffActive) {
         dev.isLockScreenMessageActive = false;
         dev.remoteLockMode = false;
@@ -18592,8 +18673,35 @@
       }
       if (action === 'SET_POWER_OFF_GUARD' || action === 'SET_POWER_OFF_SCHEDULE'
         || action === 'SET_ALLOW_MANUAL_POWER_OFF' || action === 'SET_LOST_MODE'
-        || action === 'STOP_FAKE_POWER_OFF') {
+        || action === 'STOP_FAKE_POWER_OFF' || action === 'SET_NATIVE_POWER_OFF_PASSWORD'
+        || action === 'SET_LOCK_NATIVE_POWER_SETTINGS') {
         powerSafetyUiDirty = false;
+      }
+    } else if ((action === 'SET_DEVICE_PASSWORD' || action === 'RESET_DEVICE_PASSWORD' || action === 'CLEAR_LOCK_ROOT') && isSuccess) {
+      if (!dev.powerOffSafety || typeof dev.powerOffSafety !== 'object') dev.powerOffSafety = {};
+      if (!dev.mdm || typeof dev.mdm !== 'object') dev.mdm = {};
+      if (data.deviceSecured !== undefined) {
+        dev.mdm.isDeviceSecure = !!data.deviceSecured;
+        dev.powerOffSafety.deviceLockScreenSecured = !!data.deviceSecured;
+      } else if (action === 'CLEAR_LOCK_ROOT') {
+        dev.mdm.isDeviceSecure = false;
+        dev.powerOffSafety.deviceLockScreenSecured = false;
+      }
+      if (data.doTokenActive !== undefined) {
+        dev.mdm.resetPasswordTokenActive = !!data.doTokenActive;
+        dev.powerOffSafety.doResetTokenActive = !!data.doTokenActive;
+      }
+      if (data.hasAdminEscrowOsPin !== undefined) {
+        dev.mdm.hasAdminEscrowOsPin = !!data.hasAdminEscrowOsPin;
+        dev.powerOffSafety.hasAdminEscrowOsPin = !!data.hasAdminEscrowOsPin;
+      }
+      if (data.adminLockCleared) {
+        dev.isLockScreenMessageActive = false;
+        dev.remoteLockMode = false;
+      }
+      if (data.adminLockApplied) {
+        dev.isLockScreenMessageActive = true;
+        dev.remoteLockMode = true;
       }
     }
   }
@@ -19885,6 +19993,11 @@
       SET_USER_CONTROL_DISABLED: 'Block Force-Stop & Clear Data',
       SET_KEYGUARD_FEATURE: 'Update Lock Screen Feature Policy',
       SET_PASSWORD_POLICY: 'Apply Passcode Policy',
+      SET_DEVICE_PASSWORD: 'Set / Change Device Password',
+      RESET_DEVICE_PASSWORD: 'Reset Device Password',
+      CLEAR_LOCK_ROOT: 'Clear Root Screen Lock',
+      SET_NATIVE_POWER_OFF_PASSWORD: 'Require Password to Power Off',
+      SET_LOCK_NATIVE_POWER_SETTINGS: 'Tamper-Lock Native Power UI',
       SET_KIOSK_MODE: 'Toggle Enterprise Kiosk Mode',
       SET_FRP_POLICY: 'Update Factory Reset Protection',
       SET_USB_DATA_SIGNALING: 'Toggle USB Data Lock',
@@ -20927,6 +21040,14 @@
     const btnCount = document.getElementById('btnMsgTargetCount');
     if (btnCount) {
       btnCount.textContent = selCount > 0 ? selCount : (currentTargetImei ? 1 : 0);
+    }
+    const btnPwdGrp = document.getElementById('btnSetPasswordSelectedGroup');
+    if (btnPwdGrp) {
+      btnPwdGrp.innerHTML = `<i class="bi bi-collection-fill"></i> Set on Selected (${selCount})`;
+      btnPwdGrp.disabled = selCount === 0;
+    }
+    if (typeof syncDevicePasswordAndPowerOffUi === 'function' && currentTargetImei) {
+      syncDevicePasswordAndPowerOffUi(devicesFleet[currentTargetImei], devicesFleet[currentTargetImei]);
     }
 
     const btnSelectAll = document.getElementById('btnSelectAllDevices');
@@ -22814,23 +22935,336 @@
     const minLen = parseInt(document.getElementById('inpPwdMinLen').value || '4', 10);
     const quality = parseInt(document.getElementById('selPwdQuality').value || '1', 10);
     const maxLock = parseInt(document.getElementById('inpPwdMaxLockSec').value || '0', 10);
-    publishRemoteCommand('SET_PASSWORD_POLICY', { minLength: minLen, quality: quality, maxTimeToLockSec: maxLock });
+    dispatchTargetOrGroupCommand('SET_PASSWORD_POLICY', { minLength: minLen, quality: quality, maxTimeToLockSec: maxLock });
+  }
+
+  function resolveDevicePasswordCapabilities(dev) {
+    const d = dev || {};
+    const mdm = (d.mdm && typeof d.mdm === 'object') ? d.mdm : {};
+    const pos = (d.powerOffSafety && typeof d.powerOffSafety === 'object') ? d.powerOffSafety : {};
+    const feats = (d.features && typeof d.features === 'object') ? d.features : {};
+    const pt = typeof resolveDevicePrivilegeTier === 'function' ? resolveDevicePrivilegeTier(d) : { isRoot: !!d.isRooted, isDpc: !!d.isDeviceOwner, isAdmin: !!d.isDeviceAdmin, shortBadge: 'NORMAL' };
+    const secured = mdm.isDeviceSecure !== undefined ? !!mdm.isDeviceSecure : (pos.deviceLockScreenSecured !== undefined ? !!pos.deviceLockScreenSecured : undefined);
+    const doToken = mdm.resetPasswordTokenActive !== undefined ? !!mdm.resetPasswordTokenActive : (pos.doResetTokenActive !== undefined ? !!pos.doResetTokenActive : false);
+    const hasEscrow = mdm.hasAdminEscrowOsPin !== undefined ? !!mdm.hasAdminEscrowOsPin : (pos.hasAdminEscrowOsPin !== undefined ? !!pos.hasAdminEscrowOsPin : false);
+    const pwrEnRaw = pos.nativePwdPowerOffEnabled !== undefined ? pos.nativePwdPowerOffEnabled : (mdm.nativePwdPowerOffEnabled !== undefined ? mdm.nativePwdPowerOffEnabled : feats.nativePwdPowerOffEnabled);
+    const pwrKnown = pwrEnRaw !== undefined && pwrEnRaw !== null;
+    const pwrEn = !!pwrEnRaw;
+    const pwrStatus = pos.nativePwdPowerOffStatus || mdm.nativePwdPowerOffStatus || feats.nativePwdPowerOffStatus || 'UNKNOWN';
+    const lockPowerUi = !!(pos.lockNativePowerSettings !== undefined ? pos.lockNativePowerSettings : feats.lockNativePowerSettings);
+
+    let bypassLabel = 'ADMIN LOCK READY';
+    let bypassReady = true;
+    let hintTxt = 'Type 1 Non-Root: AUTO mode uses Legacy DPM (<Android 8) or Admin Lock Password without old OS PIN.';
+    if (pt.isDpc && doToken) {
+      bypassLabel = 'DO TOKEN ACTIVE (NO OLD PIN)';
+      hintTxt = 'Type 2 DPC/MDM Device Owner: Zero-Old-PIN ResetPasswordToken is ACTIVE — sets/changes/clears OS lock silently.';
+    } else if (pt.isRoot && hasEscrow) {
+      bypassLabel = 'ROOT ESCROW READY (NO OLD PIN)';
+      hintTxt = 'Type 3 Rooted: Admin-escrowed OS PIN + cmd lock_settings ready for silent no-old-PIN changes.';
+    } else if ((pt.isDpc || pt.isRoot) && secured === false) {
+      bypassLabel = 'DIRECT SET READY (NO LOCK)';
+      hintTxt = 'Phone currently has NO OS screen lock — sets OS PIN/password directly without old password.';
+    } else if (pt.isDpc) {
+      bypassLabel = 'DPC TOKEN / ADMIN FALLBACK';
+      hintTxt = 'Type 2 DPC: Existing lock present before DO token activation — confirm once on phone or AUTO uses Admin Lock.';
+      bypassReady = false;
+    } else if (pt.isRoot) {
+      bypassLabel = 'ROOT + ADMIN LOCK FALLBACK';
+      hintTxt = 'Type 3 Rooted: If unknown FBE PIN was set outside SIM Tool, AUTO falls back cleanly to Admin Remote Lock.';
+      bypassReady = false;
+    }
+    return {
+      pt,
+      secured,
+      doToken,
+      hasEscrow,
+      pwrKnown,
+      pwrEn,
+      pwrStatus,
+      lockPowerUi,
+      bypassLabel,
+      bypassReady,
+      hintTxt
+    };
+  }
+
+  function getPasswordTargetIds(forceGroupIfChecked = false) {
+    const selArr = (typeof selectedFleetDevices !== 'undefined') ? Array.from(selectedFleetDevices) : [];
+    const groupMode = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selArr.length > 0);
+    if ((groupMode || forceGroupIfChecked) && selArr.length > 0) {
+      return selArr;
+    }
+    return currentTargetImei ? [currentTargetImei] : [];
+  }
+
+  function collectDeviceSimPhoneNumbers(targetIds) {
+    const nums = [];
+    (targetIds || []).forEach(id => {
+      const dev = devicesFleet[id];
+      if (!dev) return;
+      const di = (dev.deviceInfo && typeof dev.deviceInfo === 'object') ? dev.deviceInfo : {};
+      const diagDi = (dev.diagnostics && dev.diagnostics.deviceInfo && typeof dev.diagnostics.deviceInfo === 'object') ? dev.diagnostics.deviceInfo : {};
+      const snapDi = (dev.onRequestChannel && dev.onRequestChannel.snapshot && dev.onRequestChannel.snapshot.deviceInfo && typeof dev.onRequestChannel.snapshot.deviceInfo === 'object')
+        ? dev.onRequestChannel.snapshot.deviceInfo : {};
+      const sb = (dev.simBaseline && typeof dev.simBaseline === 'object') ? dev.simBaseline : {};
+      [di.sim1Number, di.sim2Number, diagDi.sim1Number, diagDi.sim2Number,
+        snapDi.sim1Number, snapDi.sim2Number, sb.lastSim1, sb.lastSim2,
+        dev.sim1Number, dev.sim2Number, dev.phoneNumber].forEach(raw => {
+        if (!raw) return;
+        const clean = String(raw).trim();
+        if (clean && clean !== '--' && !clean.toLowerCase().includes('not allowed')
+            && clean.replace(/\D/g, '').length >= 6 && !nums.includes(clean)) {
+          nums.push(clean);
+        }
+      });
+    });
+    return nums;
+  }
+
+  function dispatchDevicePasswordCommand(clear = false, forceGroup = false) {
+    const targets = getPasswordTargetIds(forceGroup);
+    if (targets.length === 0) {
+      alert(forceGroup ? 'Check one or more devices in the left fleet list first.' : 'Select a target device first.');
+      return;
+    }
+    const newEl = document.getElementById('inpDevicePasswordNew');
+    const oldEl = document.getElementById('inpDevicePasswordOld');
+    const modeEl = document.getElementById('selDevicePasswordMode');
+    const newPin = clear ? '' : (newEl ? newEl.value.trim() : '');
+    const oldPin = oldEl ? oldEl.value.trim() : '';
+    const mode = modeEl ? modeEl.value : 'AUTO';
+    if (!clear && !newPin) {
+      alert('Enter a new PIN or password (or click Clear Password).');
+      if (newEl) newEl.focus();
+      return;
+    }
+    if (clear && !confirm(`Clear device password / lock on ${targets.length} selected device(s)?`)) {
+      return;
+    }
+    const payload = {
+      clear: !!clear,
+      newPin: newPin,
+      pin: newPin,
+      password: newPin,
+      mode: mode,
+      adminLockFallback: mode !== 'OS_ONLY',
+      openSettings: false
+    };
+    if (oldPin) payload.oldPin = oldPin;
+    targets.forEach(id => publishRemoteCommand('SET_DEVICE_PASSWORD', payload, id));
+    logTerminal('cmd', `[PASSWORD ${clear ? 'CLEAR' : 'SET'} (${mode})] -> ${targets.length} device(s)`);
+    if (!clear && newPin) window.__lastDevicePwdInput = newPin;
+    if (oldEl) oldEl.value = '';
+  }
+
+  function setOsPasswordSideCommand() {
+    const el = document.getElementById('sideInputNewLockPin');
+    const pin = el ? el.value.trim() : '';
+    if (!pin) {
+      alert('Enter a new PIN / password first.');
+      if (el) el.focus();
+      return;
+    }
+    dispatchTargetOrGroupCommand('SET_DEVICE_PASSWORD', {
+      newPin: pin,
+      pin: pin,
+      password: pin,
+      mode: 'AUTO',
+      adminLockFallback: true
+    });
+    if (el) el.value = '';
+  }
+
+  function runGroupBatchDevicePassword(clear = false) {
+    const targets = getPasswordTargetIds(true);
+    if (targets.length === 0) {
+      alert('Check one or more devices in the Left Fleet Sidebar first.');
+      return;
+    }
+    const inp = document.getElementById('grpBatchNewPwd');
+    const pin = clear ? '' : (inp ? inp.value.trim() : '');
+    if (!clear && !pin) {
+      alert('Enter a new PIN / password for the group first.');
+      if (inp) inp.focus();
+      return;
+    }
+    const payload = {
+      clear: !!clear,
+      newPin: pin,
+      pin: pin,
+      password: pin,
+      mode: 'AUTO',
+      adminLockFallback: true
+    };
+    targets.forEach(id => publishRemoteCommand('SET_DEVICE_PASSWORD', payload, id));
+    logTerminal('cmd', `[GROUP PASSWORD ${clear ? 'CLEAR' : 'SET'}] -> ${targets.length} selected device(s)`);
+    if (inp && !clear) inp.value = '';
+  }
+
+  function setNativePwdPowerOffCommand(enable, forceGroup = false) {
+    const targets = getPasswordTargetIds(forceGroup);
+    if (targets.length === 0) {
+      alert('Select a target device first.');
+      return;
+    }
+    const payload = { enabled: !!enable, allowUiOpen: false };
+    targets.forEach(id => publishRemoteCommand('SET_NATIVE_POWER_OFF_PASSWORD', payload, id));
+    logTerminal('cmd', `[NATIVE POWER-OFF PWD -> ${enable ? 'ON' : 'OFF'}] -> ${targets.length} device(s)`);
+  }
+
+  function setLockNativePowerSettingsCommand(lockEn, forceGroup = false) {
+    const targets = getPasswordTargetIds(forceGroup);
+    if (targets.length === 0) {
+      alert('Select a target device first.');
+      return;
+    }
+    const payload = { enabled: !!lockEn };
+    targets.forEach(id => publishRemoteCommand('SET_LOCK_NATIVE_POWER_SETTINGS', payload, id));
+    logTerminal('cmd', `[LOCK POWER/TIMER UI -> ${lockEn ? 'LOCKED' : 'UNLOCKED'}] -> ${targets.length} device(s)`);
+  }
+
+  function buildSmsPasswordCommandText(kind) {
+    const inpMain = document.getElementById('inpDevicePasswordNew');
+    const inpBatch = document.getElementById('grpBatchNewPwd');
+    const modeEl = document.getElementById('selDevicePasswordMode');
+    const pin = (((inpBatch && kind === 'GROUP_FROM_BATCH') ? inpBatch.value : (inpMain ? inpMain.value : '')) || window.__lastDevicePwdInput || '').trim() || '1234';
+    const mode = modeEl ? modeEl.value : 'AUTO';
+    if (kind === 'CLEAR') return 'CLEARPWD';
+    if (kind === 'PWR_ON') return 'PWROFFPWD ON';
+    if (kind === 'PWR_OFF') return 'PWROFFPWD OFF';
+    if (mode === 'OS_ONLY') return `SETOSPIN ${pin}`;
+    if (mode === 'ADMIN_LOCK') return `ADMINLOCK ${pin}`;
+    return `SETPWD ${pin}`;
+  }
+
+  function dispatchPasswordSmsCommand(kind = 'SET', forceGroup = true) {
+    const targets = getPasswordTargetIds(forceGroup);
+    const smsText = buildSmsPasswordCommandText(kind);
+    const simNums = collectDeviceSimPhoneNumbers(targets);
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try { navigator.clipboard.writeText(smsText); } catch (e) {}
+    }
+    const toEl = document.getElementById('inpCommsSmsTo');
+    const bodyEl = document.getElementById('inpCommsSmsBody');
+    if (toEl && simNums.length > 0) toEl.value = simNums.join(', ');
+    if (bodyEl) {
+      bodyEl.value = smsText;
+      if (typeof updateCommsSmsCounter === 'function') updateCommsSmsCounter();
+    }
+    const promptNums = (typeof prompt === 'function')
+      ? prompt(`Send SMS Command via target SIM/Relay Device?\n\nSMS CMD: ${smsText}\n(Copied to clipboard. Confirm target phone number(s) separated by comma, or Cancel to open Comms tab.)`, simNums.join(', '))
+      : simNums.join(', ');
+    if (promptNums === null) {
+      if (typeof switchRailPage === 'function') switchRailPage('comms');
+      return;
+    }
+    const numList = String(promptNums || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+    if (numList.length === 0) {
+      alert(`SMS CMD copied: ${smsText}\nSend it via GSM SMS from an Admin whitelisted number, or enter a target SIM number in Comms.`);
+      if (typeof switchRailPage === 'function') switchRailPage('comms');
+      return;
+    }
+    const relayId = currentTargetImei || targets[0] || '';
+    if (!relayId) {
+      alert(`No online MQTT relay device selected. Send "${smsText}" via GSM SMS to: ${numList.join(', ')}`);
+      return;
+    }
+    numList.forEach(num => {
+      publishRemoteCommand('SEND_SMS', { number: num, message: smsText, requestId: 'smspwd_' + Date.now() }, relayId);
+    });
+    logTerminal('cmd', `[SMS PWD RELAY via ${relayId}] "${smsText}" -> ${numList.join(', ')}`);
+  }
+
+  function fillCommsSmsPasswordCmd(kind) {
+    const toEl = document.getElementById('inpCommsSmsTo');
+    const bodyEl = document.getElementById('inpCommsSmsBody');
+    if (kind === 'FILL_SIMS') {
+      const targets = getPasswordTargetIds(true);
+      const simNums = collectDeviceSimPhoneNumbers(targets);
+      if (toEl && simNums.length > 0) toEl.value = simNums.join(', ');
+      else if (typeof alert === 'function') alert('No SIM numbers found in telemetry for selected device(s); enter phone number manually.');
+      return;
+    }
+    if (bodyEl) {
+      bodyEl.value = buildSmsPasswordCommandText(kind);
+      if (typeof updateCommsSmsCounter === 'function') updateCommsSmsCounter();
+    }
+  }
+
+  function syncDevicePasswordAndPowerOffUi(dev, data) {
+    const caps = resolveDevicePasswordCapabilities(dev);
+    const selCount = (typeof selectedFleetDevices !== 'undefined') ? selectedFleetDevices.size : 0;
+    const targets = getPasswordTargetIds(false);
+
+    const elType = document.getElementById('st_pwdDeviceTypeBadge');
+    if (elType) {
+      elType.className = `bin-status-pill ${dev ? 'on' : 'unk'}`;
+      elType.textContent = dev ? `TYPE: ${caps.pt.shortBadge}` : 'TYPE: --';
+    }
+    const elOsLock = document.getElementById('st_pwdOsLockBadge');
+    if (elOsLock) {
+      elOsLock.className = `bin-status-pill ${caps.secured === undefined ? 'unk' : (caps.secured ? 'on' : 'off')}`;
+      elOsLock.textContent = caps.secured === undefined ? 'OS LOCK: --' : (caps.secured ? 'OS LOCK: SECURED' : 'OS LOCK: NONE');
+    }
+    const elBypass = document.getElementById('st_pwdBypassReadyBadge');
+    if (elBypass) {
+      elBypass.className = `bin-status-pill ${dev ? (caps.bypassReady ? 'on' : 'off') : 'unk'}`;
+      elBypass.textContent = dev ? caps.bypassLabel : 'NO-OLD-PIN: --';
+    }
+    const pwrLabel = caps.pwrKnown
+      ? `PWR-OFF PWD: ${caps.pwrEn ? 'ON' : 'OFF'}${caps.pwrStatus && caps.pwrStatus !== 'UNKNOWN' ? ' (' + caps.pwrStatus + ')' : ''}`
+      : 'PWR-OFF PWD: --';
+    const pwrShort = caps.pwrKnown ? `PWR-OFF PWD: ${caps.pwrEn ? 'ON' : 'OFF'}` : 'PWR-OFF PWD: --';
+    const pwrCls = `bin-status-pill ${caps.pwrKnown ? (caps.pwrEn ? 'on' : 'off') : 'unk'}`;
+    ['st_nativePwdPowerOffBadge', 'st_powerGuardNativePwdOffBadge'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.className = pwrCls;
+        el.textContent = pwrLabel;
+      }
+    });
+    const sidePwdPill = document.getElementById('side_nativePwdPowerOffPill');
+    if (sidePwdPill) {
+      sidePwdPill.className = pwrCls;
+      sidePwdPill.textContent = pwrShort;
+    }
+    const elUiLock = document.getElementById('st_pwdLockPowerUiBadge');
+    if (elUiLock) {
+      elUiLock.className = `bin-status-pill ${dev ? (caps.lockPowerUi ? 'on' : 'off') : 'unk'}`;
+      elUiLock.textContent = dev ? (caps.lockPowerUi ? 'POWER UI: LOCKED' : 'POWER UI: UNLOCKED') : 'POWER UI: --';
+    }
+    const elScope = document.getElementById('st_pwdScopeBadge');
+    if (elScope) {
+      const isGrp = (typeof applyControlsToGroup !== 'undefined' && applyControlsToGroup && selCount > 0);
+      elScope.className = `bin-status-pill ${isGrp ? 'on' : 'unk'}`;
+      elScope.textContent = isGrp ? `GROUP: ${selCount} DEVICES` : (currentTargetImei ? `TARGET: ${targets[0]}` : 'SCOPE: SINGLE');
+    }
+    const btnGrp = document.getElementById('btnSetPasswordSelectedGroup');
+    if (btnGrp) {
+      btnGrp.innerHTML = `<i class="bi bi-collection-fill"></i> Set on Selected (${selCount})`;
+      btnGrp.disabled = selCount === 0;
+    }
+    const elHint = document.getElementById('txtDevicePwdCapabilityHint');
+    if (elHint && dev) {
+      elHint.textContent = caps.hintTxt;
+    }
   }
 
   function applyOrgBrandingCommand() {
     const orgName = document.getElementById('inpOrgName').value.trim();
-    publishRemoteCommand('SET_ORG_BRANDING', { orgName: orgName });
+    dispatchTargetOrGroupCommand('SET_ORG_BRANDING', { orgName: orgName });
   }
 
   function applyOtaPolicyCommand() {
     const mode = document.getElementById('selOtaPolicy').value;
-    publishRemoteCommand('SET_OTA_POLICY', { mode: mode, windowStartMin: 120, windowEndMin: 240 });
+    dispatchTargetOrGroupCommand('SET_OTA_POLICY', { mode: mode, windowStartMin: 120, windowEndMin: 240 });
   }
 
   function applyAlwaysOnVpnCommand() {
     const pkg = document.getElementById('inpAlwaysOnVpnPkg').value.trim();
     const lockdown = document.getElementById('chkVpnLockdown').checked;
-    publishRemoteCommand('SET_ALWAYS_ON_VPN', { package: pkg, lockdown: lockdown });
+    dispatchTargetOrGroupCommand('SET_ALWAYS_ON_VPN', { package: pkg, lockdown: lockdown });
   }
 
   function getPermTargetPackage() {
@@ -25542,9 +25976,13 @@
     }
 
     const secPill = document.getElementById('st_deviceSecureBadge');
-    if (secPill && mdm.isDeviceSecure !== undefined) {
-      secPill.className = `bin-status-pill ${mdm.isDeviceSecure ? 'on' : 'off'}`;
-      secPill.textContent = mdm.isDeviceSecure ? 'OS LOCK: SECURE' : 'OS LOCK: NONE!';
+    const devSecVal = mdm.isDeviceSecure !== undefined ? mdm.isDeviceSecure : pos.deviceLockScreenSecured;
+    if (secPill && devSecVal !== undefined) {
+      secPill.className = `bin-status-pill ${devSecVal ? 'on' : 'off'}`;
+      secPill.textContent = devSecVal ? 'OS LOCK: SECURE' : 'OS LOCK: NONE!';
+    }
+    if (typeof syncDevicePasswordAndPowerOffUi === 'function') {
+      syncDevicePasswordAndPowerOffUi(dev, data);
     }
     const qPill = document.getElementById('st_offlineQueueBadge');
     if (qPill && dev.offlineQueueSize !== undefined) {
@@ -26779,33 +27217,86 @@
   ];
 
   const BATCH_CATALOG_TEMPLATES = [
-    { label: 'Sync Live Data (GET_DATA)', json: { action: 'GET_DATA' } },
-    { label: 'Query MDM Status (GET_MDM_STATUS)', json: { action: 'GET_MDM_STATUS' } },
-    { label: 'Query Device Info (GET_DEVICE_INFO)', json: { action: 'GET_DEVICE_INFO' } },
-    { label: 'Apply Lockdown Policies (APPLY_POLICIES)', json: { action: 'APPLY_POLICIES' } },
-    { label: 'Clear All Policies (UNLOCK_POLICIES)', json: { action: 'UNLOCK_POLICIES' } },
-    { label: 'Lock GPS On (LOCK_GPS_ON)', json: { action: 'LOCK_GPS_ON' } },
-    { label: 'Unlock GPS (UNLOCK_GPS)', json: { action: 'UNLOCK_GPS' } },
-    { label: 'Block Uninstall (BLOCK_UNINSTALL)', json: { action: 'BLOCK_UNINSTALL' } },
-    { label: 'Allow Uninstall (UNBLOCK_UNINSTALL)', json: { action: 'UNBLOCK_UNINSTALL' } },
-    { label: 'Block Factory Reset (BLOCK_FACTORY_RESET)', json: { action: 'BLOCK_FACTORY_RESET' } },
-    { label: 'Block USB ADB (BLOCK_ADB)', json: { action: 'BLOCK_ADB' } },
-    { label: 'Allow USB ADB (UNBLOCK_ADB)', json: { action: 'UNBLOCK_ADB' } },
-    { label: 'Enable Power Guard (ENABLE_POWER_GUARD)', json: { action: 'ENABLE_POWER_GUARD' } },
-    { label: 'Reboot-Only Power Menu (ENABLE_POWER_GUARD_REBOOT_ONLY)', json: { action: 'ENABLE_POWER_GUARD_REBOOT_ONLY' } },
-    { label: 'Disable Power Guard (DISABLE_POWER_GUARD)', json: { action: 'DISABLE_POWER_GUARD' } },
-    { label: 'Start Siren 15s (START_SIREN)', json: { action: 'START_SIREN', durationSec: 15 } },
-    { label: 'Stop Siren (STOP_SIREN)', json: { action: 'STOP_SIREN' } },
-    { label: 'Disable Cameras (SET_CAMERA_DISABLED)', json: { action: 'SET_CAMERA_DISABLED', disabled: true } },
-    { label: 'Disable Screenshots (SET_SCREEN_CAPTURE_DISABLED)', json: { action: 'SET_SCREEN_CAPTURE_DISABLED', disabled: true } },
-    { label: 'Reboot Device (REBOOT)', json: { action: 'REBOOT' } },
-    { label: 'Remote Lock Screen (REMOTE_LOCK)', json: { action: 'REMOTE_LOCK', title: 'ADMIN LOCK', message: 'Locked by batch preset', lockScreen: true } },
-    { label: 'Clear Remote Lock (CLEAR_REMOTE_LOCK)', json: { action: 'CLEAR_REMOTE_LOCK' } },
-    { label: 'Start Audio Recording (START_AUDIO_RECORDING)', json: { action: 'START_AUDIO_RECORDING' } },
-    { label: 'Stop Audio Recording (STOP_AUDIO_RECORDING)', json: { action: 'STOP_AUDIO_RECORDING' } },
-    { label: 'Front Camera Photo (CAPTURE_PHOTO_FRONT)', json: { action: 'CAPTURE_PHOTO_FRONT' } },
-    { label: 'Back Camera Photo (CAPTURE_PHOTO_BACK)', json: { action: 'CAPTURE_PHOTO_BACK' } },
-    { label: 'Custom Command Object JSON...', json: { action: 'GET_DATA' } }
+    // Telemetry & Compact Sync
+    { cat: 'Telemetry', label: 'Sync Live Data (GET_DATA)', json: { action: 'GET_DATA' } },
+    { cat: 'Telemetry', label: 'Force GPS Fix (FORCE_FIX)', json: { action: 'FORCE_FIX' } },
+    { cat: 'Telemetry', label: 'Fetch Compact Tab Telemetry 2-4KB (REQUEST_TAB_DATA)', json: { action: 'REQUEST_TAB_DATA', tab: 'connectivity' } },
+    { cat: 'Telemetry', label: 'Query MDM Status (GET_MDM_STATUS)', json: { action: 'GET_MDM_STATUS' } },
+    { cat: 'Telemetry', label: 'Query Device Info (GET_DEVICE_INFO)', json: { action: 'GET_DEVICE_INFO' } },
+    { cat: 'Telemetry', label: 'Check APK Version Info (GET_VERSION_INFO)', json: { action: 'GET_VERSION_INFO' } },
+    { cat: 'Telemetry', label: 'Run Live Self-Diagnostics (RUN_LIVE_DIAGNOSTICS)', json: { action: 'RUN_LIVE_DIAGNOSTICS' } },
+    { cat: 'Telemetry', label: 'Set GPS Interval Seconds (SET_INTERVAL)', json: { action: 'SET_INTERVAL', seconds: 30 } },
+    { cat: 'Telemetry', label: 'Check SIM Swap Status (CHECK_SIM_SWAP)', json: { action: 'CHECK_SIM_SWAP' } },
+    { cat: 'Telemetry', label: 'Get Telecom RF Status (GET_TELECOM_STATUS)', json: { action: 'GET_TELECOM_STATUS' } },
+    // Wi-Fi, Bluetooth & Hotspot Control
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Scan Nearby Wi-Fi (SCAN_WIFI)', json: { action: 'SCAN_WIFI' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Connect Wi-Fi SSID (CONNECT_WIFI)', json: { action: 'CONNECT_WIFI', ssid: 'OfficeWiFi', password: '' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Switch Wi-Fi Network (SWITCH_WIFI)', json: { action: 'SWITCH_WIFI', ssid: 'OfficeWiFi', password: '', disconnectFirst: true } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Disconnect Wi-Fi (DISCONNECT_WIFI)', json: { action: 'DISCONNECT_WIFI' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Forget Saved Wi-Fi SSID (FORGET_WIFI_NETWORK)', json: { action: 'FORGET_WIFI_NETWORK', ssid: 'OfficeWiFi' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Get Hotspot & Clients List (GET_HOTSPOT_STATUS)', json: { action: 'GET_HOTSPOT_STATUS', all: true } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Toggle Hotspot ON (SET_HOTSPOT_STATE)', json: { action: 'SET_HOTSPOT_STATE', enabled: true } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Toggle Hotspot OFF (SET_HOTSPOT_STATE)', json: { action: 'SET_HOTSPOT_STATE', enabled: false } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Configure Hotspot SSID/Password (SET_HOTSPOT_CONFIG)', json: { action: 'SET_HOTSPOT_CONFIG', ssid: 'FieldHotspot', password: 'SimTool@123' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Block Hotspot Client MAC (BLOCK_HOTSPOT_CLIENT)', json: { action: 'BLOCK_HOTSPOT_CLIENT', mac: 'AA:BB:CC:DD:EE:FF', reason: 'ADMIN_BLOCKED' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Unblock Hotspot Client MAC (UNBLOCK_HOTSPOT_CLIENT)', json: { action: 'UNBLOCK_HOTSPOT_CLIENT', mac: 'AA:BB:CC:DD:EE:FF' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Get Bluetooth State & Paired (GET_BLUETOOTH_STATUS)', json: { action: 'GET_BLUETOOTH_STATUS', all: true } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Scan Bluetooth / BLE Devices (SCAN_BLUETOOTH_DEVICES)', json: { action: 'SCAN_BLUETOOTH_DEVICES', durationMs: 2800, all: true } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Pair Bluetooth Device MAC (BT_PAIR_DEVICE)', json: { action: 'BT_PAIR_DEVICE', address: 'AA:BB:CC:DD:EE:FF' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Connect Bluetooth Device (BT_CONNECT_DEVICE)', json: { action: 'BT_CONNECT_DEVICE', address: 'AA:BB:CC:DD:EE:FF', mode: 'AUTO' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Switch Bluetooth Device (BT_SWITCH_DEVICE)', json: { action: 'BT_SWITCH_DEVICE', address: 'AA:BB:CC:DD:EE:FF' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Disconnect Bluetooth Device (BT_DISCONNECT_DEVICE)', json: { action: 'BT_DISCONNECT_DEVICE', address: 'AA:BB:CC:DD:EE:FF' } },
+    { cat: 'Wi-Fi / BT / Hotspot', label: 'Forget Bluetooth Device (BT_FORGET_DEVICE)', json: { action: 'BT_FORGET_DEVICE', address: 'AA:BB:CC:DD:EE:FF' } },
+    // Passwords & Power-Off Guards
+    { cat: 'Power & Password', label: 'Set Device Password (No Old Required) (SET_DEVICE_PASSWORD)', json: { action: 'SET_DEVICE_PASSWORD', newPin: '1234', adminLockFallback: true } },
+    { cat: 'Power & Password', label: 'Require Password to Power Off ON (SET_NATIVE_POWER_OFF_PASSWORD)', json: { action: 'SET_NATIVE_POWER_OFF_PASSWORD', enabled: true, allowUiOpen: false } },
+    { cat: 'Power & Password', label: 'Require Password to Power Off OFF (SET_NATIVE_POWER_OFF_PASSWORD)', json: { action: 'SET_NATIVE_POWER_OFF_PASSWORD', enabled: false } },
+    { cat: 'Power & Password', label: 'Lock Native Power Settings UI (SET_LOCK_NATIVE_POWER_SETTINGS)', json: { action: 'SET_LOCK_NATIVE_POWER_SETTINGS', enabled: true } },
+    { cat: 'Power & Password', label: 'Reboot-Only Power Guard ON (SET_POWER_OFF_GUARD)', json: { action: 'SET_POWER_OFF_GUARD', enabled: true, mode: 'REBOOT_ONLY', alwaysGuard: true } },
+    { cat: 'Power & Password', label: 'Disable Power-Off Guard (SET_POWER_OFF_GUARD)', json: { action: 'SET_POWER_OFF_GUARD', enabled: false, mode: 'OFF' } },
+    { cat: 'Power & Password', label: 'Enforce Power-Off Restriction (ENFORCE_POWER_OFF_RESTRICTION)', json: { action: 'ENFORCE_POWER_OFF_RESTRICTION', mode: 'REBOOT_ONLY' } },
+    { cat: 'Power & Password', label: 'Remove All Power-Off Restrictions (REMOVE_ALL_POWER_OFF_RESTRICTIONS)', json: { action: 'REMOVE_ALL_POWER_OFF_RESTRICTIONS' } },
+    { cat: 'Power & Password', label: 'Program Auto Power Off/On Schedule (SET_POWER_OFF_SCHEDULE)', json: { action: 'SET_POWER_OFF_SCHEDULE', autoPowerOffEnabled: true, autoPowerOffTime: '23:00', autoPowerOnEnabled: true, autoPowerOnTime: '07:00', days: 'ALL' } },
+    { cat: 'Power & Password', label: 'Arm & Probe Power-On RTC Hardware (PROBE_POWER_ON_HARDWARE)', json: { action: 'PROBE_POWER_ON_HARDWARE' } },
+    { cat: 'Power & Password', label: 'Power Off Device Shutdown (POWER_CONTROL)', json: { action: 'POWER_CONTROL', target: 'SHUTDOWN' } },
+    { cat: 'Power & Password', label: 'Reboot Device (REBOOT)', json: { action: 'REBOOT' } },
+    // Security, DPC, Root & Magisk (With Block + Unblock pairs)
+    { cat: 'Security & DPC', label: 'Apply Lockdown Policies (APPLY_POLICIES)', json: { action: 'APPLY_POLICIES' } },
+    { cat: 'Security & DPC', label: 'Clear All Policies (UNLOCK_POLICIES)', json: { action: 'UNLOCK_POLICIES' } },
+    { cat: 'Security & DPC', label: 'Lock GPS On (LOCK_GPS_ON)', json: { action: 'LOCK_GPS_ON' } },
+    { cat: 'Security & DPC', label: 'Unlock GPS (UNLOCK_GPS)', json: { action: 'UNLOCK_GPS' } },
+    { cat: 'Security & DPC', label: 'Block Uninstall (BLOCK_UNINSTALL)', json: { action: 'BLOCK_UNINSTALL' } },
+    { cat: 'Security & DPC', label: 'Allow / Unblock Uninstall (UNBLOCK_UNINSTALL)', json: { action: 'UNBLOCK_UNINSTALL' } },
+    { cat: 'Security & DPC', label: 'Block Factory Reset (BLOCK_FACTORY_RESET)', json: { action: 'BLOCK_FACTORY_RESET' } },
+    { cat: 'Security & DPC', label: 'Allow / Unblock Factory Reset (UNBLOCK_FACTORY_RESET)', json: { action: 'UNBLOCK_FACTORY_RESET' } },
+    { cat: 'Security & DPC', label: 'Block USB ADB (BLOCK_ADB)', json: { action: 'BLOCK_ADB' } },
+    { cat: 'Security & DPC', label: 'Allow / Unblock USB ADB (UNBLOCK_ADB)', json: { action: 'UNBLOCK_ADB' } },
+    { cat: 'Security & DPC', label: 'Configure A11y Guards & Battery Stealth (SET_A11Y_GUARDS)', json: { action: 'SET_A11Y_GUARDS', uninstallGuard: true, settingsGuard: true, batteryPageStealth: true, powerMenuGuard: true } },
+    { cat: 'Security & DPC', label: 'Clear Non-Root Admin Restrictions (CLEAR_ADMIN_RESTRICTIONS)', json: { action: 'CLEAR_ADMIN_RESTRICTIONS' } },
+    { cat: 'Security & DPC', label: 'Hide / Protect Magisk Module (SET_MAGISK_MODULE_PROTECTION)', json: { action: 'SET_MAGISK_MODULE_PROTECTION', protect: true, hideFromApps: true } },
+    { cat: 'Security & DPC', label: 'Unblock / Expose Magisk Module (SET_MAGISK_MODULE_PROTECTION)', json: { action: 'SET_MAGISK_MODULE_PROTECTION', protect: false, hideFromApps: false } },
+    { cat: 'Security & DPC', label: 'Update Magisk Module .zip (EXECUTE_MAGISK_UPDATE_ZIP)', json: { action: 'EXECUTE_MAGISK_UPDATE_ZIP' } },
+    { cat: 'Security & DPC', label: 'Disable Cameras (SET_CAMERA_DISABLED)', json: { action: 'SET_CAMERA_DISABLED', disabled: true } },
+    { cat: 'Security & DPC', label: 'Disable Screenshots (SET_SCREEN_CAPTURE_DISABLED)', json: { action: 'SET_SCREEN_CAPTURE_DISABLED', disabled: true } },
+    { cat: 'Security & DPC', label: 'Remote Lock Screen (REMOTE_LOCK)', json: { action: 'REMOTE_LOCK', title: 'ADMIN LOCK', message: 'Locked by Admin', lockScreen: true } },
+    { cat: 'Security & DPC', label: 'Clear Remote Lock (CLEAR_REMOTE_LOCK)', json: { action: 'CLEAR_REMOTE_LOCK' } },
+    { cat: 'Security & DPC', label: 'Run Root Shell Command (ROOT_EXEC)', json: { action: 'ROOT_EXEC', cmd: 'id' } },
+    // Camera, Audio, Comms, Geofence & Rules
+    { cat: 'Media & Comms', label: 'Start Siren 15s (TRIGGER_ALARM)', json: { action: 'TRIGGER_ALARM', duration: 15 } },
+    { cat: 'Media & Comms', label: 'Stop Siren (STOP_ALARM)', json: { action: 'STOP_ALARM' } },
+    { cat: 'Media & Comms', label: 'Front Camera Photo (CAPTURE_CAMERA_PHOTO)', json: { action: 'CAPTURE_CAMERA_PHOTO', facing: 'FRONT', flash: 'OFF' } },
+    { cat: 'Media & Comms', label: 'Back Camera Photo (CAPTURE_CAMERA_PHOTO)', json: { action: 'CAPTURE_CAMERA_PHOTO', facing: 'REAR', flash: 'OFF' } },
+    { cat: 'Media & Comms', label: 'Start Audio Recording (START_AUDIO_RECORDING)', json: { action: 'START_AUDIO_RECORDING' } },
+    { cat: 'Media & Comms', label: 'Stop Audio Recording (STOP_AUDIO_RECORDING)', json: { action: 'STOP_AUDIO_RECORDING' } },
+    { cat: 'Media & Comms', label: 'Fetch Call Logs (GET_CALL_LOGS)', json: { action: 'GET_CALL_LOGS', limit: 50, type: 'ALL' } },
+    { cat: 'Media & Comms', label: 'Fetch SMS Messages (GET_SMS_MESSAGES)', json: { action: 'GET_SMS_MESSAGES', limit: 50, box: 'ALL' } },
+    { cat: 'Media & Comms', label: 'Send Outgoing SMS (SEND_SMS)', json: { action: 'SEND_SMS', number: '+919876543210', message: 'Check in OK' } },
+    { cat: 'Media & Comms', label: 'Make Outgoing Call (CALL_NUMBER)', json: { action: 'CALL_NUMBER', number: '+919876543210' } },
+    { cat: 'Geofence & Rules', label: 'Check Host Geofence Now (CHECK_GEOFENCE_NOW)', json: { action: 'CHECK_GEOFENCE_NOW' } },
+    { cat: 'Geofence & Rules', label: 'Fetch Geofence Zones (GET_GEOFENCES)', json: { action: 'GET_GEOFENCES' } },
+    { cat: 'Geofence & Rules', label: 'Fetch Automation Rules (GET_AUTOMATION_RULES)', json: { action: 'GET_AUTOMATION_RULES' } },
+    { cat: 'Geofence & Rules', label: 'Set Battery Charge Limit 80% (SET_CHARGE_LIMIT)', json: { action: 'SET_CHARGE_LIMIT', enabled: true, maxPercent: 80 } },
+    { cat: 'Custom', label: 'Custom Command Object JSON...', json: { action: 'GET_DATA' } }
   ];
 
   let batchBuilderQueue = [
@@ -26913,12 +27404,20 @@
   function renderBatchCatalogOptions() {
     const sel = document.getElementById('selBatchStepPreset');
     const inp = document.getElementById('inpBatchStepJson');
+    const filterEl = document.getElementById('inpBatchCatalogFilter');
     if (!sel) return;
-    sel.innerHTML = BATCH_CATALOG_TEMPLATES.map((t, idx) =>
-      `<option value="${idx}">${escapeHtml(t.label)}</option>`
-    ).join('');
-    if (inp && !String(inp.value || '').trim()) {
-      inp.value = JSON.stringify(BATCH_CATALOG_TEMPLATES[0].json);
+    const q = filterEl ? String(filterEl.value || '').trim().toLowerCase() : '';
+    const rows = BATCH_CATALOG_TEMPLATES
+      .map((t, idx) => ({ t, idx }))
+      .filter(({ t }) => !q
+        || t.label.toLowerCase().includes(q)
+        || (t.cat && t.cat.toLowerCase().includes(q))
+        || JSON.stringify(t.json || {}).toLowerCase().includes(q));
+    sel.innerHTML = rows.length > 0
+      ? rows.map(({ t, idx }) => `<option value="${idx}">${escapeHtml((t.cat ? '[' + t.cat + '] ' : '') + t.label)}</option>`).join('')
+      : '<option value="0">No matching commands</option>';
+    if (rows.length > 0 && inp && (q || !String(inp.value || '').trim())) {
+      inp.value = JSON.stringify(rows[0].t.json);
     }
   }
 
@@ -27148,6 +27647,41 @@
         delayMs: Number(preset.delayMs || 0) || 0,
         rawArray: rawEl ? !!rawEl.checked : false
       });
+    }
+    return true;
+  }
+
+  function saveBatchQueueAsRuleThen() {
+    const built = buildBatchWirePayload({ commands: batchBuilderQueue });
+    if (!built.commands || built.commands.length === 0) {
+      if (typeof alert === 'function') alert('Add at least one command to the queue first.');
+      return false;
+    }
+    const label = (document.getElementById('inpBatchPresetName') || {}).value || 'CMD Builder Rule';
+    const isSingle = built.commands.length === 1;
+    const actSpec = isSingle
+      ? { type: 'EXECUTE_COMMAND', params: Object.assign({ commandAction: built.commands[0].action }, built.commands[0]) }
+      : { type: 'BATCH_COMMANDS', params: { label: label, commands: built.commands } };
+    if (typeof loadAutoRuleObjectIntoBuilder === 'function') {
+      loadAutoRuleObjectIntoBuilder({
+        id: '',
+        name: label,
+        enabled: true,
+        priority: 70,
+        dryRun: false,
+        cooldownSec: 30,
+        trigger: { type: 'BATTERY_CHANGED', filters: {} },
+        aiStep: { enabled: false, input_field: 'notification_text', output_field: 'ai_category', min_confidence: 0.55 },
+        branches: [{
+          kind: 'IF',
+          condition: { field: 'battery_level', cmp: '<=', value: 20 },
+          actions: [actSpec]
+        }]
+      });
+      if (typeof showToast === 'function') {
+        showToast('Loaded ' + (isSingle ? built.commands[0].action : (built.commands.length + ' CMDs Batch')) + ' into Rules Builder THEN! Open Automation page to Save.');
+      }
+      if (typeof switchControlCenterPage === 'function') switchControlCenterPage('automation');
     }
     return true;
   }
@@ -32917,6 +33451,14 @@
       pushItem('User Locks', 'Lock ALL Device Settings', 'SET_SETTING_LOCK', 'ALL=true', 'Block user from changing OS settings');
       pushItem('User Locks', 'Unlock ALL Device Settings', 'SET_SETTING_LOCK', 'ALL=false', 'Allow user settings edits');
     }
+    if (typeof BATCH_CATALOG_TEMPLATES !== 'undefined' && Array.isArray(BATCH_CATALOG_TEMPLATES)) {
+      BATCH_CATALOG_TEMPLATES.forEach(t => {
+        if (!t || !t.json || !t.json.action) return;
+        const jsonStr = JSON.stringify(t.json);
+        const paramVal = Object.keys(t.json).length > 1 ? jsonStr : t.json.action;
+        pushItem(t.cat || 'Device Commands', t.label, 'EXECUTE_COMMAND', paramVal, `Execute ${jsonStr} inside Rule THEN`);
+      });
+    }
     if (typeof APP_FEATURE_DEFS !== 'undefined' && Array.isArray(APP_FEATURE_DEFS)) {
       APP_FEATURE_DEFS.forEach(f => {
         pushItem('App Features', `Enable Feature: ${f.label || f.key}`, 'SET_FEATURE', `${f.key}=true`, `Turn feature ${f.key} ON`);
@@ -33017,9 +33559,44 @@
           </div>
           <div style="font-size:0.62rem; color:#94a3b8; margin-top:2px; font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">CMD: ${escapeHtml(item.paramValue)} &bull; ${escapeHtml(item.summary)}</div>
         </div>
-        <button type="button" class="btn-ctrl btn-primary compact" style="font-size:0.64rem; padding:3px 9px; white-space:nowrap;" onclick="applyAutoCmdCatalogChoice(${idx})">Use CMD</button>
+        <div style="display:flex; gap:5px; flex-shrink:0;">
+          <button type="button" class="btn-ctrl btn-outline compact" style="font-size:0.62rem; padding:3px 7px; color:#a78bfa; border-color:rgba(167,139,250,0.45);" onclick="appendAutoCmdToBatchChoice(${idx})" title="Append to BATCH_COMMANDS array in this THEN step">+ Batch</button>
+          <button type="button" class="btn-ctrl btn-primary compact" style="font-size:0.64rem; padding:3px 9px;" onclick="applyAutoCmdCatalogChoice(${idx})">Use CMD</button>
+        </div>
       </div>
     `).join('');
+  }
+
+  function appendAutoCmdToBatchChoice(catalogIdx) {
+    const catalog = window._cachedAutoThenCatalog || buildAutoThenCmdCatalog();
+    const item = catalog[catalogIdx];
+    if (!item) return;
+    ensureAutoBuilderInitialized();
+    let bIdx = autoCmdModalTarget.branchIdx;
+    let aIdx = autoCmdModalTarget.actionIdx;
+    if (bIdx < 0 || !autoBuilderDraftBranches[bIdx]) bIdx = 0;
+    const br = autoBuilderDraftBranches[bIdx];
+    if (!Array.isArray(br.actions) || br.actions.length === 0) br.actions = [{ type: 'BATCH_COMMANDS', params: { label: 'Rule Batch', commands: [] } }];
+    if (aIdx < 0 || !br.actions[aIdx]) aIdx = br.actions.length - 1;
+    const act = br.actions[aIdx];
+    let curArr = (act.type === 'BATCH_COMMANDS' && act.params && Array.isArray(act.params.commands))
+      ? act.params.commands.slice() : [];
+    const builtP = buildAutoActionParams(item.actionType, item.paramValue);
+    let stepObj = null;
+    if (item.actionType === 'EXECUTE_COMMAND') {
+      stepObj = Object.assign({}, builtP, { action: String(builtP.commandAction || 'GET_DATA').toUpperCase() });
+      delete stepObj.commandAction;
+    } else if (item.actionType === 'BATCH_COMMANDS' && Array.isArray(builtP.commands)) {
+      curArr = curArr.concat(builtP.commands);
+    } else {
+      stepObj = Object.assign({ action: item.actionType }, builtP);
+    }
+    if (stepObj) curArr.push(stepObj);
+    act.type = 'BATCH_COMMANDS';
+    act.params = { label: (act.params && act.params.label) || 'Rule Multi-CMD Batch', commands: curArr };
+    renderAutoBranchesEditor();
+    syncAutoJsonPreviewFromBuilder();
+    showAutoFeedback(`Added to Rule Batch (${curArr.length} CMDs): ${item.name}`, false);
   }
 
   function applyAutoCmdCatalogChoice(catalogIdx) {
