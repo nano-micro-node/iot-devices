@@ -1,18 +1,18 @@
 {
   "package": "com.simtool",
   "appName": "SIM Tool",
-  "versionName": "6.3.9",
-  "versionCode": 218,
-  "builtAt": "2026-12-27T08:21:56Z",
+  "versionName": "6.4.0",
+  "versionCode": 222,
+  "builtAt": "2026-12-27T13:14:47Z",
   "minSdk": 21,
   "targetSdk": 33,
-  "description": "Direct chat Delivered & Seen double ticks (grey/blue) and long-press Message Info with Delivered/Seen timestamps",
-  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.3.9.apk",
-  "sha256": "ce15814b3ee28115a2aa2846a6befbd6f44e9c10c3c65250f834d6128f97224e",
-  "sizeBytes": 2448698,
+  "description": "SIM Tool v6.4.0: double grey/blue Seen ticks, long-press Message Info with Delivered/Seen times, strict PUK/Messages Search unlock, 0-100% vibrate intensity slider, and hidden MQTT chat metadata",
+  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.4.0.apk",
+  "sha256": "5e020c397af301b1b72d598cfb6f42d66aff12fd9b6e6643946e1f23fbd358ac",
+  "sizeBytes": 2452794,
   "rootUpdate": {
-    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.3.9.zip",
-    "sha256": "3630f88baf0732d587d0e1c86041c63106f6f86776c0b7fddb9e9336daf1cd80",
-    "sizeBytes": 2401385
+    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.4.0.zip",
+    "sha256": "e2d510c686560834ac2bf33f5ee513e6eb84905cfab827a82e5b21a0099a1fc8",
+    "sizeBytes": 2401891
   }
 }
