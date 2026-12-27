@@ -1,18 +1,18 @@
 {
   "package": "com.simtool",
   "appName": "SIM Tool",
-  "versionName": "6.2.6",
-  "versionCode": 201,
-  "builtAt": "2026-12-15T18:03:22Z",
+  "versionName": "6.3.9",
+  "versionCode": 218,
+  "builtAt": "2026-12-27T08:21:56Z",
   "minSdk": 21,
   "targetSdk": 33,
-  "description": "Add YouTube URL bind, remote playback/close/stop app controls, and live MediaSession status event stream",
-  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.2.6.apk",
-  "sha256": "c3171977b26f3ef0bb2f9c15076bb6bbcebcb4f4bd569f66659b1905c88f4e38",
-  "sizeBytes": 2354417,
+  "description": "Direct chat Delivered & Seen double ticks (grey/blue) and long-press Message Info with Delivered/Seen timestamps",
+  "apkUrl": "https://nano-micro-node.github.io/iot-devices/simtool_6.3.9.apk",
+  "sha256": "ce15814b3ee28115a2aa2846a6befbd6f44e9c10c3c65250f834d6128f97224e",
+  "sizeBytes": 2448698,
   "rootUpdate": {
-    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.2.6.zip",
-    "sha256": "27c942dd7264c72cb3261cab24085046aa8083d935afef185236a2e8e35096f9",
-    "sizeBytes": 2309102
+    "url": "https://nano-micro-node.github.io/iot-devices/simtool_magisk_privapp_6.3.9.zip",
+    "sha256": "3630f88baf0732d587d0e1c86041c63106f6f86776c0b7fddb9e9336daf1cd80",
+    "sizeBytes": 2401385
   }
 }
